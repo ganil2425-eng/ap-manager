@@ -2629,8 +2629,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                                         pm.dismiss();
                                         AppExecutors.runOnUiIfAlive(MainActivity.this, () -> {
                                             refreshAllPanes();
-                                            RecyclerView pane1Rv = findViewById(R.id.listViewPane1);
-                                            highlightAndFocusItem(pane1Rv, bo.outputFile.getName());
+                                            highlightAndFocusItem(pane1, bo.outputFile.getName());
                                             Extensions.showMessage(MainActivity.this,
                                                     getString(R.string.logger_saved_to, bo.outputFile.getName()));
                                         });
