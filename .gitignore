@@ -1,0 +1,57 @@
+# Gradle files
+.gradle/
+.kotlin/
+build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Log/OS Files
+*.log
+.build.pid
+
+# Android Studio generated files and folders
+captures/
+.externalNativeBuild/
+.cxx/
+output.json
+
+# IntelliJ
+*.iml
+.idea/
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
+
+# Keystore files
+*.jks
+#*.keystore
+
+# Google Services (e.g. APIs or Firebase)
+google-services.json
+
+# Android Profiling
+*.hprof
+/app/release
+
+toolpacks/
+/app/release/baselineProfiles
+app/release/output-metadata.json
+
+# Per-module release build outputs ("Build APK" etc.)
+# packs/*/release/*.apk and samples/*/release/*.apk are currently tracked;
+# left as-is pending maintainer decision.
+packs/*/release/
+samples/*/release/
+
+# Reference clones of upstream projects (local only, see docs/XPOSED_PATCHER.md)
+/NPatch-dev/
+/NeoApk/
+/LSPatch-master/
+
+# Manual backup archives (local only)
+MP-Manager.zip
+src.zip
+
+# Local emulator screenshots and UI dumps produced by theme verification.
+/outputs/
