@@ -62,7 +62,7 @@ public final class ToolRegistry {
             new Definition("frida_console", R.string.frida_console, R.string.frida_console_subtitle,
                     R.drawable.terminal_24px, R.string.cat_device, "plugins", false, false),
             new Definition("live_debugger", R.string.live_debugger_title, R.string.live_debugger_subtitle,
-                    R.drawable.terminal_24px, R.string.cat_device, "plugins", true, false),
+                    R.drawable.terminal_24px, R.string.cat_device, "plugins", false, false),
             new Definition("tool_updates", R.string.tool_updates_title, R.string.tool_updates_subtitle,
                     R.drawable.cloud_download_24px, R.string.cat_device, "tools", false, false),
             new Definition("jiagu_dumper", R.string.jiagu_dumper_title, R.string.jiagu_dumper_subtitle,
