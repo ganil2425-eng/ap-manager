@@ -47,7 +47,7 @@ import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.privilege.api.ShellSession;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
-import io.github.abdurazaaqmohammed.ui.common.util.UiFields;
+import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 import io.github.abdurazaaqmohammed.util.text.ShellQuote;
 import io.github.codehasan.colorpicker.extensions.Extensions;
@@ -332,7 +332,7 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
 
         LinearLayout btnRow = new LinearLayout(this);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
-        MaterialButton btnRead = UiButtons.create(this, R.string.apply, UiButtons.Variant.FILLED);
+        MaterialButton btnRead = UiButtons.create(this, R.string.apply, UiButtons.Variant.PRIMARY);
         btnRead.setText("Read Mem");
         btnRead.setOnClickListener(v -> readMemoryHex());
         MaterialButton btnSearch = UiButtons.create(this, R.string.search, UiButtons.Variant.OUTLINED);
@@ -395,7 +395,7 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
 
         MaterialButton btnNativeBp = UiButtons.create(this, R.string.apply, UiButtons.Variant.TONAL);
         btnNativeBp.setText("Generate Native ARM64 Breakpoint & Register Logger");
-        MaterialButton btnNativePatch = UiButtons.create(this, R.string.apply, UiButtons.Variant.FILLED);
+        MaterialButton btnNativePatch = UiButtons.create(this, R.string.apply, UiButtons.Variant.PRIMARY);
         btnNativePatch.setText("Generate Live Memory Byte-Patch Script");
         MaterialButton btnJavaHook = UiButtons.create(this, R.string.apply, UiButtons.Variant.OUTLINED);
         btnJavaHook.setText("Generate Java Method Trace / Override Hook");
@@ -471,7 +471,7 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
                     + "});\n");
         });
 
-        MaterialButton btnRunFrida = UiButtons.create(this, R.string.apply, UiButtons.Variant.FILLED);
+        MaterialButton btnRunFrida = UiButtons.create(this, R.string.apply, UiButtons.Variant.PRIMARY);
         btnRunFrida.setText("Save Hook & Open Frida Live Injector");
         btnRunFrida.setOnClickListener(v -> {
             String js = scriptPreview.getText() == null ? "" : scriptPreview.getText().toString();

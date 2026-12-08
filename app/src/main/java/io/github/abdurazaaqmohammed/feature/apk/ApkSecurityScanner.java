@@ -92,7 +92,7 @@ public final class ApkSecurityScanner {
                             .setTitle(R.string.security_scan_title)
                             .setView(scroll)
                             .setNegativeButton(android.R.string.ok, null)
-                            .setNeutralButton(R.string.copy, (d, w) -> {
+                            .setNeutralButton(android.R.string.copy, (d, w) -> {
                                 ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
                                 if (cm != null) {
                                     cm.setPrimaryClip(ClipData.newPlainText("APK Security Report", report));

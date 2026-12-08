@@ -42,7 +42,7 @@ import java.util.Set;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
-import io.github.abdurazaaqmohammed.ui.common.util.UiFields;
+import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
@@ -479,14 +479,14 @@ public final class ApkCompatPatcher {
                 MultiDexContainer.DexEntry<? extends com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile> entry =
                         container.getEntry(entryName);
                 if (entry == null) continue;
-                DexFile df = entry.getDexFile();
+                com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile df = entry.getDexFile();
                 for (ClassDef cd : df.getClasses()) {
                     String type = cd.getType();
                     if (type.startsWith("Landroid/") || type.startsWith("Landroidx/")) continue;
                     inspected++;
                     if (inspected > 1800) break;
                 }
-                for (Reference ref : df.getTypeSection()) {
+                for (Reference ref : df.getTypeReferences()) {
                     String s = ref.toString();
                     if (s.equals("Landroid/app/NotificationChannel;")) found.add("API 26+ (NotificationChannel)");
                     else if (s.equals("Ljava/nio/file/Files;")) found.add("API 26+ (java.nio.file.Files)");

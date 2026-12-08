@@ -2591,7 +2591,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
                     for (ElfParser.Section sec : elfSections) {
                         if (sec == null) continue;
                         sb.append(String.format(Locale.ROOT, "%-20s addr=0x%08X off=0x%08X size=0x%X\n",
-                                sec.name, sec.shAddr, sec.shOffset, sec.shSize));
+                                sec.name, sec.addr, sec.offset, sec.size));
                     }
                     sb.append('\n');
                 }

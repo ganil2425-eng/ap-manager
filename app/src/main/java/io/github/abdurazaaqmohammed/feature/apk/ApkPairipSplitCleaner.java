@@ -357,7 +357,7 @@ public final class ApkPairipSplitCleaner {
             if (opts.stripSplitMetadata) {
                 ResXmlAttribute splitReq = app.searchAttributeByName("isSplitRequired");
                 if (splitReq != null) {
-                    app.remove(splitReq);
+                    app.removeAttribute(splitReq);
                     edits++;
                 }
             }
@@ -388,7 +388,7 @@ public final class ApkPairipSplitCleaner {
         if (opts.stripSplitMetadata) {
             ResXmlAttribute rootSplit = manifest.getManifestElement().searchAttributeByName("isSplitRequired");
             if (rootSplit != null) {
-                manifest.getManifestElement().remove(rootSplit);
+                manifest.getManifestElement().removeAttribute(rootSplit);
                 edits++;
             }
         }

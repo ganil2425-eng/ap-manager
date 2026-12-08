@@ -15,7 +15,9 @@ import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 import io.github.abdurazaaqmohammed.util.misc.ErrorUtil;
 import io.github.abdurazaaqmohammed.ui.common.util.Haptics;
 import io.github.abdurazaaqmohammed.ui.common.util.KeyboardUtil;
+import io.github.abdurazaaqmohammed.feature.apk.PatchAuditLog;
 import io.github.abdurazaaqmohammed.feature.apk.SignWrapper;
+import io.github.abdurazaaqmohammed.utils.ApkZipAlignUtil;
 import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
 import io.github.abdurazaaqmohammed.util.misc.EditorTasks;
 import io.github.abdurazaaqmohammed.util.misc.UpdateUtil;
@@ -2627,7 +2629,8 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                                         pm.dismiss();
                                         AppExecutors.runOnUiIfAlive(MainActivity.this, () -> {
                                             refreshAllPanes();
-                                            highlightAndFocusItem(pane1, bo.outputFile.getName());
+                                            RecyclerView pane1Rv = findViewById(R.id.listViewPane1);
+                                            highlightAndFocusItem(pane1Rv, bo.outputFile.getName());
                                             Extensions.showMessage(MainActivity.this,
                                                     getString(R.string.logger_saved_to, bo.outputFile.getName()));
                                         });
@@ -4082,7 +4085,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
     }
 
     private String formatPaneDisplayPath(int pane) {
-        RecyclerView rv = pane == 1 ? pane1 : pane2;
+        RecyclerView rv = findViewById(pane == 1 ? R.id.listViewPane1 : R.id.listViewPane2);
         if (rv != null && rv.getAdapter() instanceof MainFilesArrayAdapter filesAdapter && filesAdapter.isInZip) {
             File zip = pane == 1 ? pane1Folder : pane2Folder;
             String inner = filesAdapter.currentZipPath == null ? "" : filesAdapter.currentZipPath;

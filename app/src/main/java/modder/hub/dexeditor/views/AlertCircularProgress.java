@@ -122,6 +122,10 @@ public class AlertCircularProgress {
         uiHandler.post(new DismissRunnable(this));
     }
 
+    public boolean isShowing() {
+        return alertDialog != null && alertDialog.isShowing();
+    }
+
     public static class MessageRunnable implements Runnable {
         private final AlertCircularProgress dialog;
         private final String message;

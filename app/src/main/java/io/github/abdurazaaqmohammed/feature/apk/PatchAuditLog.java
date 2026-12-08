@@ -8,6 +8,7 @@ import android.os.Environment;
 import android.text.TextUtils;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -26,7 +27,6 @@ import java.util.Locale;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
-import io.github.codehasan.colorpicker.extensions.Extensions;
 
 /**
  * Transparent audit log recording every patch, conversion, signing, and binary edit
@@ -144,7 +144,7 @@ public final class PatchAuditLog {
                     ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
                     if (cm != null) {
                         cm.setPrimaryClip(ClipData.newPlainText("patch_audit_log", report));
-                        Extensions.showMessage(context, R.string.copied_to_clipboard);
+                        Toast.makeText(context, context.getString(R.string.copied_to_clipboard, "Patch Audit Log"), Toast.LENGTH_SHORT).show();
                     }
                 })
                 .show();
@@ -158,9 +158,9 @@ public final class PatchAuditLog {
             try (FileOutputStream fos = new FileOutputStream(out)) {
                 fos.write(report.getBytes(StandardCharsets.UTF_8));
             }
-            Extensions.showMessage(context, "Saved: " + out.getAbsolutePath());
+            Toast.makeText(context, "Saved: " + out.getAbsolutePath(), Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
-            Extensions.showMessage(context, "Export failed: " + e.getMessage());
+            Toast.makeText(context, "Export failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
 }

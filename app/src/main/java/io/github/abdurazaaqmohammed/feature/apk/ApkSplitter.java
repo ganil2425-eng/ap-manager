@@ -71,7 +71,7 @@ public final class ApkSplitter {
     public static void show(MainActivity activity, DialogUtil dialogUtil, File apk) {
         if (activity == null || apk == null || !apk.isFile()) return;
         ProgressManager scanPm = new ProgressManager(activity, true);
-        scanPm.setText(R.string.loading);
+        scanPm.setText(activity.getString(R.string.loading));
         scanPm.show();
 
         AppExecutors.io().execute(() -> {
@@ -439,7 +439,9 @@ public final class ApkSplitter {
         ResXmlElement app = m.getOrCreateApplicationElement();
         app.getOrCreateAndroidAttribute("hasCode", ATTR_HAS_CODE).setValueAsBoolean(false);
         m.refresh();
-        return m.writeBytes();
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        m.writeBytes(bos);
+        return bos.toByteArray();
     }
 
     private static byte[] readAll(InputStream in) throws IOException {

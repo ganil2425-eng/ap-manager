@@ -306,7 +306,7 @@ public class ColorPreviewAnalyzeManager implements AnalyzeManager {
         return result;
     }
 
-    private static void applySmaliMethodHighlights(@NonNull Styles styles, @NonNull Content content, @Nullable EditorColorScheme scheme) {
+    private void applySmaliMethodHighlights(@NonNull Styles styles, @NonNull Content content, @Nullable EditorColorScheme scheme) {
         if (styles.lineStyles != null && !styles.lineStyles.isEmpty()) {
             for (LineStyles ls : styles.lineStyles) {
                 ls.eraseStyle(LineBackground.class);

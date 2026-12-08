@@ -13,6 +13,7 @@ import com.android.tools.smali.dexlib2.writer.pool.DexPool;
 import com.reandroid.arsc.chunk.xml.AndroidManifestBlock;
 import com.reandroid.arsc.chunk.xml.ResXmlAttribute;
 import com.reandroid.arsc.chunk.xml.ResXmlElement;
+import com.reandroid.arsc.value.ValueType;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -202,7 +203,7 @@ public final class ApkSignatureKillEngine {
             existingProvider.getOrCreateAndroidAttribute("authorities", ATTR_AUTHORITIES).setValueAsString(authority);
             existingProvider.getOrCreateAndroidAttribute("exported", ATTR_EXPORTED).setValueAsBoolean(false);
             existingProvider.getOrCreateAndroidAttribute("multiprocess", ATTR_MULTIPROCESS).setValueAsBoolean(true);
-            existingProvider.getOrCreateAndroidAttribute("initOrder", ATTR_INIT_ORDER).setValueAsInteger(Integer.MAX_VALUE);
+            existingProvider.getOrCreateAndroidAttribute("initOrder", ATTR_INIT_ORDER).setTypeAndData(ValueType.DEC, Integer.MAX_VALUE);
         }
 
         // Store original certificate in provider meta-data (update if already present)
