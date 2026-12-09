@@ -67,11 +67,11 @@ public class ViewInspectorDialog extends Dialog {
 
     public ViewInspectorDialog(Context context, AccessibilityMonitoringService.FoundView found,
                                InspectOverlayManager overlayManager) {
-        super(context, R.style.inspectorDialogTheme); //, R.style.AppTheme
+        super(context, R.style.inspectorDialogTheme);
         this.overlayManager = overlayManager;
         this.clipboardManager = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         applyFoundView(found);
-        overlayManager.setInfoDialog(this);
+        if (overlayManager != null) overlayManager.setInfoDialog(this);
     }
 
     private void applyFoundView(AccessibilityMonitoringService.FoundView found) {
@@ -82,7 +82,7 @@ public class ViewInspectorDialog extends Dialog {
 
     public void updateFoundView(AccessibilityMonitoringService.FoundView found) {
         applyFoundView(found);
-        overlayManager.setHighlight(viewInfo.getBounds());
+        if (overlayManager != null) overlayManager.setHighlight(viewInfo.getBounds());
         rebuildContent();
     }
 
@@ -122,14 +122,16 @@ public class ViewInspectorDialog extends Dialog {
 
     @Override
     public void onBackPressed() {
-        overlayManager.clearHighlight();
+        if (overlayManager != null) overlayManager.clearHighlight();
         super.dismiss();
     }
 
     public void exitInspect() {
-        overlayManager.clearHighlight();
-        overlayManager.hide();
-        overlayManager.setInfoDialog(null);
+        if (overlayManager != null) {
+            overlayManager.clearHighlight();
+            overlayManager.hide();
+            overlayManager.setInfoDialog(null);
+        }
         super.dismiss();
     }
 
@@ -149,7 +151,7 @@ public class ViewInspectorDialog extends Dialog {
 
     @Override
     public void dismiss() {
-        overlayManager.setInfoDialog(null);
+        if (overlayManager != null) overlayManager.setInfoDialog(null);
         super.dismiss();
     }
 
@@ -216,27 +218,79 @@ public class ViewInspectorDialog extends Dialog {
                 LinearLayout.LayoutParams.WRAP_CONTENT
         ));
 
-        TextView parentBtn = createBarButton(context, "â–²", "Parent");
-        TextView prevBtn = createBarButton(context, "â—€", "Prev");
-        TextView nextBtn = createBarButton(context, "â–¶", "Next");
-        TextView childBtn = createBarButton(context, "â–¼", "Child");
+        TextView parentBtn = createBarButton(context, "\u25B2", "Parent");
+        TextView prevBtn = createBarButton(context, "\u25C0", "Prev");
+        TextView nextBtn = createBarButton(context, "\u25B6", "Next");
+        TextView childBtn = createBarButton(context, "\u25BC", "Child");
+        TextView treeBtn = createBarButton(context, "\u2630", "Tree");
 
         parentBtn.setOnClickListener(v -> navigateToParent());
         prevBtn.setOnClickListener(v -> navigateToSibling(-1));
         nextBtn.setOnClickListener(v -> navigateToSibling(1));
         childBtn.setOnClickListener(v -> navigateToChild());
+        treeBtn.setOnClickListener(v -> copyRuntimeTree(context));
 
         updateBarState(parentBtn, prevBtn, nextBtn, childBtn);
 
-        TextView doneBtn = createBarButton(context, "âœ•", "Done");
+        TextView doneBtn = createBarButton(context, "\u2715", "Done");
 
         bar.addView(parentBtn);
         bar.addView(prevBtn);
         bar.addView(nextBtn);
         bar.addView(childBtn);
+        bar.addView(treeBtn);
         bar.addView(doneBtn);
         doneBtn.setOnClickListener(v -> exitInspect());
         return bar;
+    }
+
+    private void copyRuntimeTree(Context context) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== Runtime Layout Hierarchy ===\n");
+        if (viewInfo != null) {
+            sb.append("Package: ").append(viewInfo.getPackageName()).append('\n');
+            sb.append("Selected: ").append(viewInfo.getClassName()).append(" [")
+                    .append(viewInfo.getResourceId()).append("]\n\n");
+        }
+        if (rootSnapshot != null) {
+            appendSnapshotNode(rootSnapshot, 0, sb);
+        } else if (viewInfo != null) {
+            sb.append(viewInfo.getClassName()).append(" id=").append(viewInfo.getResourceId())
+                    .append(" text=\"").append(viewInfo.getText()).append('"')
+                    .append(" bounds=").append(viewInfo.getBounds()).append('\n');
+        }
+        if (clipboardManager != null) {
+            clipboardManager.setPrimaryClip(ClipData.newPlainText("Runtime Layout Tree", sb.toString()));
+        }
+        android.widget.Toast.makeText(context.getApplicationContext(),
+                "Copied full runtime view hierarchy tree", android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    private static void appendSnapshotNode(ViewNodeSnapshot node, int depth, StringBuilder sb) {
+        if (node == null || depth > 24 || sb.length() > 32768) return;
+        for (int i = 0; i < depth; i++) sb.append("  ");
+        String cls = node.className != null ? node.className : "View";
+        int dot = cls.lastIndexOf('.');
+        if (dot >= 0) cls = cls.substring(dot + 1);
+        sb.append(cls);
+        if (node.resourceId != null && !"No ID".equals(node.resourceId)) {
+            int slash = node.resourceId.indexOf('/');
+            sb.append(" #").append(slash >= 0 ? node.resourceId.substring(slash + 1) : node.resourceId);
+        }
+        if (!TextUtils.isEmpty(node.text)) {
+            String t = node.text.replace('\n', ' ');
+            if (t.length() > 40) t = t.substring(0, 40) + "...";
+            sb.append(" text=\"").append(t).append('"');
+        }
+        if (node.bounds != null) {
+            sb.append(" ").append(node.bounds.toShortString());
+        }
+        sb.append('\n');
+        if (node.children != null) {
+            for (ViewNodeSnapshot child : node.children) {
+                appendSnapshotNode(child, depth + 1, sb);
+            }
+        }
     }
 
     private View createChildrenSection(Context context) {
@@ -270,7 +324,12 @@ public class ViewInspectorDialog extends Dialog {
             String name = child.className != null ? child.className : "Unknown";
             int dot = name.lastIndexOf('.');
             if (dot >= 0) name = name.substring(dot + 1);
-            String id = child.resourceId != null && !"No ID".equals(child.resourceId) ? "  (R.id." + child.resourceId.split(File.separator)[1] + ")" : "";
+            String id = "";
+            if (child.resourceId != null && !"No ID".equals(child.resourceId) && !child.resourceId.isEmpty()) {
+                int slash = child.resourceId.indexOf('/');
+                String shortId = slash >= 0 ? child.resourceId.substring(slash + 1) : child.resourceId;
+                id = "  (R.id." + shortId + ")";
+            }
             childRow.setText(context.getString(R.string.child_el_tx, name, id));
             childRow.setTextSize(13f);
             childRow.setTextColor(ContextCompat.getColor(context, R.color.md_theme_primary));
@@ -506,11 +565,9 @@ public class ViewInspectorDialog extends Dialog {
             copyBtn.setPadding(16, 8, 8, 8);
             copyBtn.setOnClickListener(v -> {
                 ClipData clip = ClipData.newPlainText(label, value);
-                clipboardManager.setPrimaryClip(clip);
-                View root = getWindow() != null ? getWindow().getDecorView().getRootView() : null;
-                if (root != null) {
-                    Snackbar.make(root, context.getString(R.string.copied_to_clipboard, label), Snackbar.LENGTH_SHORT).show();
-                }
+                if (clipboardManager != null) clipboardManager.setPrimaryClip(clip);
+                android.widget.Toast.makeText(context.getApplicationContext(),
+                        context.getString(R.string.copied_to_clipboard, label), android.widget.Toast.LENGTH_SHORT).show();
             });
             valueContainer.addView(copyBtn);
         }

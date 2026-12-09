@@ -553,6 +553,19 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
                     }
                 }
             }
+            if (list.isEmpty()) {
+                // Standard non-root fallback without Shizuku: list installed user/debuggable apps
+                // so users can target them via Frida Gadget (127.0.0.1:27042) or dumps.
+                try {
+                    for (ApplicationInfo ai : pm.getInstalledApplications(0)) {
+                        boolean isSys = (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+                        boolean dbg = (ai.flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+                        if (!isSys || dbg) {
+                            list.add(new ProcEntry("non-root", dbg ? "debuggable" : "user-app", ai.packageName, dbg));
+                        }
+                    }
+                } catch (Throwable ignored) {}
+            }
             AppExecutors.runOnUiIfAlive(this, () -> {
                 statusBanner.setText(banner);
                 allProcs.clear();
@@ -583,6 +596,10 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
     private void loadMemoryMaps() {
         if (attachedPid.isEmpty()) {
             Extensions.showMessage(this, "Attach to a running process first");
+            return;
+        }
+        if (!attachedPid.matches("\\d+")) {
+            appendConsole("Process '" + attachedPkg + "' loaded in non-privileged mode (no numeric PID). Use Frida Gadget / Breakpoints & Hooks tab, or start Shizuku for live PID maps.\n");
             return;
         }
         AppExecutors.io().execute(() -> {
@@ -723,12 +740,19 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
     }
 
     private byte[] readProcMemBytes(BigInteger addr, int count) throws Exception {
-        if (!PrivilegeManager.Root.isRootAvailable(this)) {
-            throw new IllegalStateException("Root access required for /proc/<pid>/mem");
-        }
-        String su = PrivilegeManager.Root.suBinary(this);
+        boolean hasRoot = PrivilegeManager.Root.isRootAvailable(this);
+        boolean hasShizuku = PrivilegeManager.Shizuku.ready() || PrivilegeManager.shizuku().isGranted();
         String body = "dd if=/proc/" + attachedPid + "/mem bs=1 skip=" + addr.toString() + " count=" + count + " 2>/dev/null";
-        Process p = new ProcessBuilder(su == null || su.isEmpty() ? "su" : su, "-c", body).start();
+        Process p;
+        if (hasRoot) {
+            String su = PrivilegeManager.Root.suBinary(this);
+            p = new ProcessBuilder(su == null || su.isEmpty() ? "su" : su, "-c", body).start();
+        } else if (hasShizuku && attachedDebuggable && !attachedPkg.isEmpty() && attachedPid.matches("\\d+")) {
+            p = PrivilegeManager.shizuku().startProcess("run-as " + ShellQuote.escapeShellArg(attachedPkg) + " " + body);
+            if (p == null) throw new IllegalStateException("Shizuku process start failed");
+        } else {
+            throw new IllegalStateException("Requires Root OR Shizuku + Debuggable APK (patch app with Debuggable first)");
+        }
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         try (InputStream is = p.getInputStream()) {
             byte[] buf = new byte[4096];
@@ -765,6 +789,10 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
         }
         if (attachedPid.isEmpty()) {
             Extensions.showMessage(this, "Attach to a process first");
+            return;
+        }
+        if (!attachedPid.matches("\\d+")) {
+            appendConsole("[Logcat requires active numeric PID via Shizuku or Root]\n");
             return;
         }
         AppExecutors.io().execute(() -> {

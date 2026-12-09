@@ -157,13 +157,26 @@ public class GraphFragment extends Fragment {
         WebView webView = view.findViewById(R.id.webView);
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
+        webSettings.setAllowFileAccess(true);
         webSettings.setBuiltInZoomControls(true);
         webSettings.setDisplayZoomControls(false);
         webSettings.setUseWideViewPort(true);
         webSettings.setLoadWithOverviewMode(true);
-        webSettings.setDomStorageEnabled(true);
+        webSettings.setDomStorageEnabled(false);
 
-        String base64Dot = Base64.encodeToString(dotContent.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+        webView.setWebViewClient(new android.webkit.WebViewClient() {
+            @Override
+            public boolean onRenderProcessGone(WebView view1, android.webkit.RenderProcessGoneDetail detail) {
+                try {
+                    view1.loadData("<html><body style='font-family:monospace;padding:16px;background:#141A20;color:#EAF0F6;'>Flowchart too large for WebView WASM memory. Try a smaller method or view in Smali/Java mode.</body></html>", "text/html", "UTF-8");
+                } catch (Throwable ignored) {}
+                return true;
+            }
+        });
+
+        String safeDot = dotContent != null ? dotContent : "digraph Empty { empty [label=\"No graph data\"] }";
+        boolean useLightFallback = safeDot.length() > 26000;
+        String base64Dot = Base64.encodeToString(safeDot.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
 
         boolean dark = true;
         if (getActivity() instanceof DexEditorActivity dexActivity) {
@@ -173,67 +186,86 @@ public class GraphFragment extends Fragment {
                     == Configuration.UI_MODE_NIGHT_YES;
         }
 
+        String fgColor = dark ? "#EAF0F6" : "#1B1B1F";
+        String bgColor = dark ? "#141A20" : "#F5F7FA";
+        String cardBg = dark ? "#202832" : "#FFFFFF";
+        String borderCol = dark ? "#3A4859" : "#D0D7DE";
+
         String html = "<!DOCTYPE html>\n" +
                 "<html>\n" +
                 "<head>\n" +
                 "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
                 "    <style>\n" +
-                "        body { margin: 0; padding: 10px; display: flex; justify-content: center; background: " + (dark ? "#1c1b1f" : "#f5f5f5") + "; }\n" +
+                "        body { margin: 0; padding: 10px; background: " + bgColor + "; color: " + fgColor + "; font-family: monospace; }\n" +
                 "        #graph { width: 100%; text-align: center; }\n" +
                 "        svg { width: 100%; height: auto; }\n" +
                 (dark
                         ? "        svg { background: transparent; }\n"
-                        + "        svg > g > polygon { fill: #1c1b1f; }\n"
-                        + "        svg text { fill: #e6e1e5; }\n"
-                        + "        svg g.node polygon, svg g.node ellipse { fill: #2d2d30; stroke: #9e9e9e; }\n"
-                        + "        svg g.node path { stroke: #9e9e9e; }\n"
-                        + "        svg g.edge path { stroke: #b0b0b0; }\n"
-                        + "        svg g.edge polygon { fill: #b0b0b0; stroke: #b0b0b0; }\n"
-                        + "        svg g.cluster polygon { fill: #26262a; stroke: #6f6f74; }\n"
+                        + "        svg > g > polygon { fill: #141A20; }\n"
+                        + "        svg text { fill: #EAF0F6; }\n"
+                        + "        svg g.node polygon, svg g.node ellipse { fill: #202832; stroke: #42A5F5; }\n"
+                        + "        svg g.node path { stroke: #42A5F5; }\n"
+                        + "        svg g.edge path { stroke: #8CA0B3; }\n"
+                        + "        svg g.edge polygon { fill: #8CA0B3; stroke: #8CA0B3; }\n"
+                        + "        svg g.cluster polygon { fill: #1A222C; stroke: #3A4859; }\n"
                         : "") +
-                "        .error { color: red; font-family: monospace; padding: 20px; text-align: left; background: #ffebee; border: 1px solid #ffcdd2; }\n" +
+                "        .node-card { text-align:left; margin:8px auto; max-width:680px; padding:10px; border-radius:8px; background:" + cardBg + "; border:1px solid " + borderCol + "; white-space:pre-wrap; word-break:break-word; font-size:12px; }\n" +
+                "        .edge-arrow { text-align:center; color:#42A5F5; font-size:12px; margin:2px 0; }\n" +
+                "        .error { color: #FF6B6B; font-family: monospace; padding: 14px; text-align: left; border: 1px solid #FF6B6B; border-radius:8px; }\n" +
                 "    </style>\n" +
                 "</head>\n" +
                 "<body>\n" +
-                "    <div id=\"graph\">Rendering Graph...</div>\n" +
-                "    <script src=\"file:///android_asset/viz-standalone.js\"></script>\n" +
+                "    <div id=\"graph\">Rendering Flow Chart...</div>\n" +
+                (useLightFallback ? "" : "    <script src=\"viz-standalone.js\"></script>\n") +
                 "    <script>\n" +
                 "        (function() {\n" +
-                "            var base64Dot = '" + base64Dot + "';\n" +
-                "            var dot = decodeURIComponent(escape(window.atob(base64Dot)));\n" +
-                "            \n" +
+                "            function b64ToUtf8(b64) {\n" +
+                "                var bin = window.atob(b64);\n" +
+                "                var bytes = new Uint8Array(bin.length);\n" +
+                "                for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);\n" +
+                "                return new TextDecoder('utf-8').decode(bytes);\n" +
+                "            }\n" +
+                "            var dot = b64ToUtf8('" + base64Dot + "');\n" +
+                "            function renderLightweight(reason) {\n" +
+                "                var out = '<div class=\"node-card\"><strong>AP Manager Low-RAM Flow View</strong><br/>' + reason + '</div>';\n" +
+                "                var lines = dot.split(/\\r?\\n/);\n" +
+                "                var count = 0;\n" +
+                "                for (var i = 0; i < lines.length && count < 180; i++) {\n" +
+                "                    var t = lines[i].trim();\n" +
+                "                    if (!t || t.startsWith('digraph') || t === '}' || t.startsWith('node ') || t.startsWith('edge ')) continue;\n" +
+                "                    var safe = t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\n" +
+                "                    if (safe.indexOf('->') !== -1) out += '<div class=\"edge-arrow\">&#8595; ' + safe + '</div>';\n" +
+                "                    else out += '<div class=\"node-card\">' + safe + '</div>';\n" +
+                "                    count++;\n" +
+                "                }\n" +
+                "                document.getElementById('graph').innerHTML = out;\n" +
+                "            }\n" +
                 "            function render() {\n" +
-                "                if (typeof Viz === 'undefined') {\n" +
-                "                    document.getElementById('graph').innerHTML = '<div class=\"error\">Error: Viz library not found in assets.</div>';\n" +
+                "                if (" + (useLightFallback ? "true" : "false") + " || typeof Viz === 'undefined') {\n" +
+                "                    renderLightweight(" + (useLightFallback ? "'Large method auto-switched to crash-proof Low-RAM flow cards.'" : "'Using lightweight flow cards.'") + ");\n" +
                 "                    return;\n" +
                 "                }\n" +
-                "                \n" +
-                "                Viz.instance().then(function(viz) {\n" +
-                "                    var svg = viz.renderSVGElement(dot);\n" +
-                "                    var graphDiv = document.getElementById('graph');\n" +
-                "                    graphDiv.innerHTML = '';\n" +
-                "                    graphDiv.appendChild(svg);\n" +
-                "                }).catch(function(err) {\n" +
-                "                    document.getElementById('graph').innerHTML = '<div class=\"error\">Viz Error: ' + err.message + '</div>';\n" +
-                "                });\n" +
+                "                try {\n" +
+                "                    Viz.instance().then(function(viz) {\n" +
+                "                        var svg = viz.renderSVGElement(dot);\n" +
+                "                        var graphDiv = document.getElementById('graph');\n" +
+                "                        graphDiv.innerHTML = '';\n" +
+                "                        graphDiv.appendChild(svg);\n" +
+                "                    }).catch(function(err) {\n" +
+                "                        renderLightweight('Switched to Low-RAM view (' + (err && err.message ? err.message : 'render error') + ')');\n" +
+                "                    });\n" +
+                "                } catch (e) {\n" +
+                "                    renderLightweight('Switched to Low-RAM view');\n" +
+                "                }\n" +
                 "            }\n" +
-                "\n" +
-                "            if (window.Viz) {\n" +
-                "                render();\n" +
-                "            } else {\n" +
-                "                window.onload = render;\n" +
-                "                setTimeout(function() {\n" +
-                "                    if (document.getElementById('graph').innerHTML.indexOf('Loading') !== -1) {\n" +
-                "                        render();\n" +
-                "                    }\n" +
-                "                }, 5000);\n" +
-                "            }\n" +
+                "            if (document.readyState === 'complete' || window.Viz) render();\n" +
+                "            else window.addEventListener('load', render);\n" +
                 "        })();\n" +
                 "    </script>\n" +
                 "</body>\n" +
                 "</html>";
 
-        webView.setBackgroundColor(dark ? 0xFF1C1B1F : 0xFFF5F5F5);
-        webView.loadDataWithBaseURL("https://cdn.jsdelivr.net", html, "text/html", "UTF-8", null);
+        webView.setBackgroundColor(dark ? 0xFF141A20 : 0xFFF5F7FA);
+        webView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
     }
 }

@@ -211,7 +211,7 @@ public final class ApkSecurityScanner {
 
         try {
             MultiDexContainer<? extends DexBackedDexFile> container =
-                    DexFileFactory.loadDexContainer(apk, Opcodes.getDefault());
+                    DexFileFactory.loadDexContainer(apk, null);
             for (String entryName : container.getDexEntryNames()) {
                 MultiDexContainer.DexEntry<? extends DexBackedDexFile> entry = container.getEntry(entryName);
                 if (entry == null) continue;

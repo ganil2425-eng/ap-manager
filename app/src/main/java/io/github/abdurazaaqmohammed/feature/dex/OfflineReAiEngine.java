@@ -33,6 +33,8 @@ public final class OfflineReAiEngine {
 
     public static final String DEFAULT_LOCAL_ENDPOINT = "http://127.0.0.1:8080/v1/chat/completions";
     private static final int MAX_CONTEXT_CHARS = 4200;
+    private static final Pattern LOCALS_PATTERN = Pattern.compile("(?m)^\\s*\\.(locals|registers)\\s+(\\d+)");
+    private static final Pattern REG_PATTERN = Pattern.compile("\\b([vp]\\d+)\\b");
 
     private OfflineReAiEngine() {}
 
@@ -97,9 +99,9 @@ public final class OfflineReAiEngine {
             hasHook = true;
         }
         if (combined.contains("billingclient") || combined.contains("purchase")
-                || combined.contains("ispro") || combined.contains("ispremium") || combined.contains("license")) {
-            capabilities.add("Billing / License / Entitlement");
-            guides.add("5. Entitlement / Billing: Inspect return value with Patch Suggestions (note: server-validated purchases cannot be patched client-side).");
+                || combined.contains("license")) {
+            capabilities.add("Billing / License Reference (Audit Only)");
+            guides.add("5. Store / License Reference: Keep server-verified entitlement & billing classes untouched.");
         }
         if (combined.contains("javax/crypto/cipher") || combined.contains("secretkeyspec")
                 || combined.contains("ivparameterspec")) {
@@ -135,6 +137,7 @@ public final class OfflineReAiEngine {
                 : new ArrayList<>();
 
         for (DexPatchSuggester.Suggestion s : suggestions) {
+            if (s.category != null && s.category.contains("Billing")) continue;
             frida.append("  // Auto-detected [").append(s.category).append("] ").append(s.methodName).append("()\n");
             if ("Z".equals(s.returnType)) {
                 boolean retVal = !"Anti-Tamper / Root / Frida".equals(s.category) && !"Ads / Update Blocker".equals(s.category);
@@ -201,7 +204,7 @@ public final class OfflineReAiEngine {
         int relCursor = safePos - methodStart;
 
         int declaredLocals = 0;
-        Matcher locMatcher = Pattern.compile("(?m)^\\s*\\.(locals|registers)\\s+(\\d+)").matcher(methodBlock);
+        Matcher locMatcher = LOCALS_PATTERN.matcher(methodBlock);
         boolean isRegistersDirective = false;
         if (locMatcher.find()) {
             isRegistersDirective = "registers".equals(locMatcher.group(1));
@@ -210,7 +213,7 @@ public final class OfflineReAiEngine {
 
         Set<String> usedBefore = new LinkedHashSet<>();
         Set<String> usedAfter = new LinkedHashSet<>();
-        Matcher regMatcher = Pattern.compile("\\b([vp]\\d+)\\b").matcher(methodBlock);
+        Matcher regMatcher = REG_PATTERN.matcher(methodBlock);
         while (regMatcher.find()) {
             String reg = regMatcher.group(1);
             if (regMatcher.start() < relCursor) usedBefore.add(reg);
@@ -305,6 +308,67 @@ public final class OfflineReAiEngine {
         } finally {
             conn.disconnect();
         }
+    }
+
+    /**
+     * Built-in Offline AI Crash, Compatibility & Code Diagnoser (0 MB model, 100% offline).
+     */
+    public static String diagnoseOfflineInput(String rawInput) {
+        if (rawInput == null || rawInput.trim().isEmpty()) {
+            return "Paste any Smali method, Java class, ARM64 instruction, or Android crash log / stacktrace to analyze offline.";
+        }
+        String lower = rawInput.toLowerCase(Locale.ROOT);
+        StringBuilder out = new StringBuilder();
+        boolean matchedCrash = false;
+
+        out.append("=== AP Manager Built-In Offline AI Diagnostic ===\n\n");
+
+        if (lower.contains("verifyerror") || lower.contains("register index") || lower.contains("stack size")) {
+            matchedCrash = true;
+            out.append("[1] Dalvik / ART VerifyError Detected\n");
+            out.append("Cause: Method bytecode has mismatched .locals/.registers, invalid branch offset, stale try/catch range, or v > 255 register in const-string.\n");
+            out.append("Fix: Use AP Manager -> Register Analyzer inside DEX Editor, keep .locals >= used v-regs, and re-compile clean.\n\n");
+        }
+        if (lower.contains("unsatisfiedlinkerror") || lower.contains("dlopen failed") || lower.contains("no matching abis")) {
+            matchedCrash = true;
+            out.append("[2] Native Library / ABI Load Failure\n");
+            out.append("Cause: Device ABI missing (e.g., arm64-v8a vs armeabi-v7a), extractNativeLibs mismatch on Android 5/6 (API < 23), or .so not 4KB/16KB aligned.\n");
+            out.append("Fix: Run Performance & Stability Fixer (16KB ZIP alignment) or Cross-Version Compat Patch (extractNativeLibs=true for API < 23).\n\n");
+        }
+        if (lower.contains("resources.arsc") || lower.contains("notfoundexception") || lower.contains("targeting s+")) {
+            matchedCrash = true;
+            out.append("[3] Manifest / Resource Table Error\n");
+            out.append("Cause: Compressed resources.arsc (banned on Android 11+), missing android:exported on Android 12+, or broken split config.\n");
+            out.append("Fix: Run APK Performance & Stability Fixer or Compat Patcher (Android 5+ to 17+ presets).\n\n");
+        }
+        if (lower.contains("linkageerror") || lower.contains("noclassdeffounderror") || lower.contains("classnotfoundexception")) {
+            matchedCrash = true;
+            out.append("[4] Class Resolution / LinkageError / ProGuard Keep Issue\n");
+            out.append("Cause: Missing multidex class, split APK class missing after merge, or R8 desugar mismatch.\n");
+            out.append("Fix: Check APK Flow & Controller Map to verify base + split DEX merge completeness.\n\n");
+        }
+        if (lower.contains("cleartext") || lower.contains("ssl") || lower.contains("certpathvalidatorexception")) {
+            matchedCrash = true;
+            out.append("[5] Network TLS / Cleartext Restriction\n");
+            out.append("Cause: App blocks http:// cleartext or uses custom CertificatePinner on Android 9+.\n");
+            out.append("Fix: Use Debuggable + MITM CA Patcher for authorized local traffic analysis.\n\n");
+        }
+        if (lower.contains(".method ") || lower.contains("invoke-") || lower.contains("const-")) {
+            AnalysisReport r = analyzeClass("Snippet", rawInput, rawInput);
+            out.append("[Smali / Method Analysis]\n");
+            out.append(r.summary).append("\n\n");
+            out.append("[Registers Near End]\n");
+            out.append(analyzeAvailableRegisters(rawInput, rawInput.length() / 2)).append("\n\n");
+            if (!r.stepByStepGuide.isEmpty()) {
+                out.append("[Guides]\n").append(r.stepByStepGuide).append("\n");
+            }
+            matchedCrash = true;
+        }
+        if (!matchedCrash) {
+            AnalysisReport r = analyzeClass("InputSnippet", rawInput, rawInput);
+            out.append(r.summary).append("\n\n").append(r.stepByStepGuide);
+        }
+        return out.toString().trim();
     }
 
     public static String sliceFocusedContext(String code) {

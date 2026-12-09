@@ -1839,10 +1839,13 @@ public class ArscEditorPlusActivity extends BaseActivity {
             return new Holder(row, text, revertBtn);
         }
 
+        private final ThreadLocal<SimpleDateFormat> timeFormat =
+                ThreadLocal.withInitial(() -> new SimpleDateFormat("HH:mm:ss", Locale.US));
+
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
             ArscData.HistoryEntry entry = items.get(position);
-            holder.text.setText(new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date(entry.time)) + "  " + entry.desc);
+            holder.text.setText(timeFormat.get().format(new Date(entry.time)) + "  " + entry.desc);
             if (entry.revert == null) {
                 holder.revert.setVisibility(View.GONE);
             } else {

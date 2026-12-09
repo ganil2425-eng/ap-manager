@@ -170,15 +170,26 @@ public class APKExtractorActivity extends BaseActivity {
         return getAppFolder();
     }
 
+    private static final ThreadLocal<SimpleDateFormat> DEFAULT_DATE_FMT =
+            ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()));
+    private static final ThreadLocal<Map<String, SimpleDateFormat>> PATTERN_DATE_FMTS =
+            ThreadLocal.withInitial(java.util.HashMap::new);
+
     public static String formatDate(long millis, String pattern) {
         if (pattern == null || pattern.isEmpty() || pattern.equals("default")) {
-            return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date(millis));
+            return DEFAULT_DATE_FMT.get().format(new Date(millis));
         }
         if (pattern.equals("locale")) return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(new Date(millis));
         try {
-            return new SimpleDateFormat(pattern, Locale.getDefault()).format(new Date(millis));
+            Map<String, SimpleDateFormat> map = PATTERN_DATE_FMTS.get();
+            SimpleDateFormat fmt = map.get(pattern);
+            if (fmt == null) {
+                fmt = new SimpleDateFormat(pattern, Locale.getDefault());
+                map.put(pattern, fmt);
+            }
+            return fmt.format(new Date(millis));
         } catch (Exception e) {
-            return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date(millis));
+            return DEFAULT_DATE_FMT.get().format(new Date(millis));
         }
     }
 
@@ -874,8 +885,12 @@ public class APKExtractorActivity extends BaseActivity {
             actionIds.add(110);
         }
 
-        if (PrivilegeManager.Root.isRootExtractorEnabled(this)
-                && PrivilegeManager.Root.isRootAvailable(this)) {
+        boolean shizukuReady = false;
+        try {
+            shizukuReady = PrivilegeManager.Shizuku.ready() || PrivilegeManager.shizuku().isGranted();
+        } catch (Throwable ignored) {}
+        if (shizukuReady || (PrivilegeManager.Root.isRootExtractorEnabled(this)
+                && PrivilegeManager.Root.isRootAvailable(this))) {
             displayList.add(getString(R.string.clear_app_data));
             iconList.add(R.drawable.baseline_delete_24);
             actionIds.add(200);
@@ -1191,7 +1206,7 @@ public class APKExtractorActivity extends BaseActivity {
         int n = Math.min(targets.size(), 10);
         for (int i = 0; i < n; i++) {
             if (i > 0) sb.append('\n');
-            sb.append("â€¢ ").append(targets.get(i).name).append(" (").append(targets.get(i).packageName).append(')');
+            sb.append("\u2022 ").append(targets.get(i).name).append(" (").append(targets.get(i).packageName).append(')');
         }
         if (targets.size() > n) sb.append('\n').append(getString(R.string.and_n_more, targets.size() - n));
         return sb.toString();

@@ -10,7 +10,9 @@ import android.graphics.Canvas;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
+import android.util.LruCache;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -21,6 +23,10 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 public final class ApkIconHelper {
+    private static final int MAX_ICON_PX = 192;
+    private static final long MAX_BUNDLE_THUMB_EXTRACT_BYTES = 32L * 1024L * 1024L;
+    private static final LruCache<String, Bitmap> MEMORY_CACHE = new LruCache<>(64);
+
     private ApkIconHelper() {}
 
     public static boolean isApkLikeExt(String extWithDot) {
@@ -63,11 +69,19 @@ public final class ApkIconHelper {
         long mtime = 0;
         long size = 0;
         try { mtime = src.lastModified(); size = src.length(); } catch (Exception ignored) {}
+        String cacheKey = path + "|" + mtime + "|" + size;
+        Bitmap memHit = MEMORY_CACHE.get(cacheKey);
+        if (memHit != null && !memHit.isRecycled()) {
+            return new BitmapDrawable(context.getResources(), memHit);
+        }
         File cached = diskCacheFile(context, path, mtime, size);
         if (cached != null && cached.isFile() && cached.length() > 0) {
             try {
-                Bitmap bm = BitmapFactory.decodeFile(cached.getAbsolutePath());
-                if (bm != null) return new BitmapDrawable(context.getResources(), bm);
+                Bitmap bm = decodeBoundedFile(cached, MAX_ICON_PX);
+                if (bm != null) {
+                    MEMORY_CACHE.put(cacheKey, bm);
+                    return new BitmapDrawable(context.getResources(), bm);
+                }
             } catch (Exception ignored) {}
         }
         Drawable icon = null;
@@ -79,8 +93,12 @@ public final class ApkIconHelper {
                 icon = loadFromSplitContainer(context, path);
             }
         } catch (Exception ignored) { icon = null; }
-        if (icon != null && cached != null) {
-            try { saveDrawableToFile(context, icon, cached); } catch (Exception ignored) {}
+        if (icon != null) {
+            Bitmap bm = drawableToBitmap(icon);
+            if (bm != null) MEMORY_CACHE.put(cacheKey, bm);
+            if (cached != null) {
+                try { saveDrawableToFile(context, icon, cached); } catch (Exception ignored) {}
+            }
         }
         return icon;
     }
@@ -120,14 +138,10 @@ public final class ApkIconHelper {
                 }
             }
             if (iconEntry != null) {
-                InputStream is = null;
-                try {
-                    is = zf.getInputStream(iconEntry);
-                    Bitmap bm = BitmapFactory.decodeStream(is);
+                try (InputStream is = zf.getInputStream(iconEntry)) {
+                    Bitmap bm = decodeBoundedStream(is, MAX_ICON_PX);
                     if (bm != null) return new BitmapDrawable(context.getResources(), bm);
                 } catch (Exception ignored) {
-                } finally {
-                    try { if (is != null) is.close(); } catch (Exception ignored) {}
                 }
             }
             en = zf.entries();
@@ -146,7 +160,7 @@ public final class ApkIconHelper {
                 if (eBase && !fBase) { firstApkEntry = e; firstApkName = n; bestSize = e.getSize(); }
                 else if (!eBase && !fBase && e.getSize() > bestSize) { firstApkEntry = e; firstApkName = n; bestSize = e.getSize(); }
             }
-            if (firstApkEntry == null) return null;
+            if (firstApkEntry == null || firstApkEntry.getSize() > MAX_BUNDLE_THUMB_EXTRACT_BYTES) return null;
             File tmp = null;
             try {
                 File dir = new File(context.getCacheDir(), "apk_icon_tmp");
@@ -208,13 +222,48 @@ public final class ApkIconHelper {
             }
             int w = d.getIntrinsicWidth();
             int h = d.getIntrinsicHeight();
-            if (w <= 0) w = 192;
-            if (h <= 0) h = 192;
-            Bitmap bm = Bitmap.createBitmap(Math.min(w, 512), Math.min(h, 512), Bitmap.Config.ARGB_8888);
+            if (w <= 0) w = MAX_ICON_PX;
+            if (h <= 0) h = MAX_ICON_PX;
+            Bitmap bm = Bitmap.createBitmap(Math.min(w, MAX_ICON_PX), Math.min(h, MAX_ICON_PX), Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(bm);
             d.setBounds(0, 0, c.getWidth(), c.getHeight());
             d.draw(c);
             return bm;
         } catch (Exception ignored) { return null; }
+    }
+
+    private static Bitmap decodeBoundedFile(File file, int maxDim) {
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(file.getAbsolutePath(), opts);
+        opts.inSampleSize = calcSampleSize(opts.outWidth, opts.outHeight, maxDim);
+        opts.inJustDecodeBounds = false;
+        opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
+        return BitmapFactory.decodeFile(file.getAbsolutePath(), opts);
+    }
+
+    private static Bitmap decodeBoundedStream(InputStream is, int maxDim) throws Exception {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384];
+        int n;
+        while ((n = is.read(buf)) != -1) {
+            bos.write(buf, 0, n);
+            if (bos.size() > 8 * 1024 * 1024) return null;
+        }
+        byte[] bytes = bos.toByteArray();
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
+        opts.inSampleSize = calcSampleSize(opts.outWidth, opts.outHeight, maxDim);
+        opts.inJustDecodeBounds = false;
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
+    }
+
+    private static int calcSampleSize(int width, int height, int maxDim) {
+        int inSample = 1;
+        while ((width / inSample) > maxDim * 2 || (height / inSample) > maxDim * 2) {
+            inSample *= 2;
+        }
+        return inSample;
     }
 }

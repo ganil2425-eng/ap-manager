@@ -988,6 +988,12 @@ public class ApkInfoDialogs {
             ApkIntentDeepLinkTester.show(context, dialogUtil, file);
         } else if (ApkMoreMenuOrder.PATCH_ADVISOR.equals(actionId)) {
             ApkPatchAdvisor.show(context, dialogUtil, this, file);
+        } else if (ApkMoreMenuOrder.APK_FLOW.equals(actionId)) {
+            ApkArchitectureFlowAnalyzer.show(context, dialogUtil, file);
+        } else if (ApkMoreMenuOrder.PERF_FIXER.equals(actionId)) {
+            ApkPerformanceFixer.show(context, dialogUtil, file);
+        } else if (ApkMoreMenuOrder.PROTECTION_REMOVER.equals(actionId)) {
+            ApkProtectionRemover.show(context, dialogUtil, file);
         } else if (ApkMoreMenuOrder.PATCH_AUDIT.equals(actionId)) {
             PatchAuditLog.showDialog(context, fileName);
         } else if (ApkMoreMenuOrder.DUMP_HUB.equals(actionId)) {

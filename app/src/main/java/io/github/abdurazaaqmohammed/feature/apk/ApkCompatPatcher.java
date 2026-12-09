@@ -154,7 +154,7 @@ public final class ApkCompatPatcher {
         if (!report.highApiRisks.isEmpty()) {
             sb.append("\n\nHigher-API refs detected (note if downgrading minSdk):");
             for (String risk : report.highApiRisks) {
-                sb.append("\nâ€¢ ").append(risk);
+                sb.append("\n\u2022 ").append(risk);
             }
         }
         info.setText(sb.toString());
@@ -164,9 +164,9 @@ public final class ApkCompatPatcher {
         RadioGroup modeGroup = new RadioGroup(activity);
         modeGroup.setPadding(0, pad / 2, 0, pad / 2);
         RadioButton rbOldToNew = new RadioButton(activity);
-        rbOldToNew.setText("Make Old APK Run on New Android (12â€“16+)");
+        rbOldToNew.setText("Make Old APK Run on New Android (13\u201317+)");
         RadioButton rbNewToOld = new RadioButton(activity);
-        rbNewToOld.setText("Make New APK Run on Older Device (API " + Math.min(28, Build.VERSION.SDK_INT) + " / RN7Pro / <minSdk)");
+        rbNewToOld.setText("Make Android 15/16 APK Run on Older Device (API " + Math.min(28, Build.VERSION.SDK_INT) + " / 5+ / 7+ / 9+ / 11+)");
         RadioButton rbCustom = new RadioButton(activity);
         rbCustom.setText("Custom Compatibility Tweaks");
         modeGroup.addView(rbOldToNew);
@@ -191,8 +191,52 @@ public final class ApkCompatPatcher {
         CheckBox cbStripSplits = new CheckBox(activity);
         cbStripSplits.setText("Strip isSplitRequired / requiredSplitTypes / <uses-split>");
         CheckBox cbExtractLibs = new CheckBox(activity);
-        cbExtractLibs.setText("Set extractNativeLibs=\"true\" (old Android / low-overhead unpack)");
+        cbExtractLibs.setText("Set extractNativeLibs=\"true\" (required for Android 5-6 & compat)");
         CheckBox cbAlign16K = new CheckBox(activity);
+
+        TextView presetHdr = new TextView(activity);
+        presetHdr.setText("One-Tap Android Version Presets (5+ to 17+):");
+        presetHdr.setTextSize(12);
+        presetHdr.setPadding(0, pad / 3, 0, pad / 4);
+        root.addView(presetHdr);
+
+        android.widget.HorizontalScrollView presetScroll = new android.widget.HorizontalScrollView(activity);
+        LinearLayout presetRow = new LinearLayout(activity);
+        presetRow.setOrientation(LinearLayout.HORIZONTAL);
+        int[][] presets = {
+                {21, 0, 1}, // Android 5+ (min 21, extractLibs)
+                {24, 0, 1}, // Android 7+ (min 24)
+                {28, 0, 1}, // Android 9+ (min 28)
+                {30, 0, 1}, // Android 11+ (min 30)
+                {33, 0, 0}, // Android 13+ (min 33)
+                {0, 35, 0}, // Android 15+ target
+                {0, 36, 0}  // Android 16/17+ target
+        };
+        String[] presetLabels = {"Android 5+", "Android 7+", "Android 9+", "Android 11+", "Android 13+", "Target 15+", "Target 17+"};
+        for (int i = 0; i < presetLabels.length; i++) {
+            final int pMin = presets[i][0];
+            final int pTgt = presets[i][1];
+            final boolean pExt = presets[i][2] == 1;
+            com.google.android.material.button.MaterialButton btn = new com.google.android.material.button.MaterialButton(activity);
+            btn.setText(presetLabels[i]);
+            btn.setTextSize(11.5f);
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            blp.marginEnd = Math.round(6 * activity.getResources().getDisplayMetrics().density);
+            btn.setLayoutParams(blp);
+            btn.setOnClickListener(v -> {
+                rbCustom.setChecked(true);
+                if (pMin > 0) minInput.setText(String.valueOf(pMin));
+                if (pTgt > 0) tgtInput.setText(String.valueOf(pTgt));
+                cbStripSplits.setChecked(true);
+                cbExported.setChecked(true);
+                cbExtractLibs.setChecked(pExt);
+                cbAlign16K.setChecked(pTgt >= 35);
+            });
+            presetRow.addView(btn);
+        }
+        presetScroll.addView(presetRow);
+        root.addView(presetScroll);
         cbAlign16K.setText("16KB align uncompressed .so (Android 15/16+ compatibility)");
         CheckBox cbCleartext = new CheckBox(activity);
         cbCleartext.setText("Allow cleartext HTTP & legacy external storage");
@@ -338,9 +382,11 @@ public final class ApkCompatPatcher {
             }
 
             ResXmlElement appEl = manifest.getOrCreateApplicationElement();
-            if (opts.forceExtractNativeLibs) {
+            boolean needExtractForOldSdk = opts.setMinSdk && opts.newMinSdk < 23;
+            if (opts.forceExtractNativeLibs || needExtractForOldSdk) {
                 manifest.setExtractNativeLibs(true);
-                if (changeLog != null) changeLog.add("extractNativeLibs=true");
+                if (changeLog != null) changeLog.add("extractNativeLibs=true"
+                        + (needExtractForOldSdk ? " (auto-enabled for minSdk < 23)" : ""));
             } else if (opts.align16KbAndStoreNative) {
                 manifest.setExtractNativeLibs(false);
                 if (changeLog != null) changeLog.add("extractNativeLibs=false + 16KB align");
@@ -362,7 +408,8 @@ public final class ApkCompatPatcher {
             Map<String, File> replacements = Collections.singletonMap("AndroidManifest.xml", patchedManifest);
             String base = inputApk.getName().replaceFirst("(?i)\\.apk$", "");
             File outApk = FileUtils.getUnusedFile(new File(context.getCacheDir(), base + "_compat_unsigned.apk"));
-            boolean storeNative = opts.align16KbAndStoreNative && !opts.forceExtractNativeLibs;
+            boolean storeNative = opts.align16KbAndStoreNative && !opts.forceExtractNativeLibs
+                    && !(opts.setMinSdk && opts.newMinSdk < 23);
             ApkZipAlignUtil.rebuildApk(inputApk, outApk, replacements, null, null, null, storeNative);
             if (changeLog != null && changeLog.isEmpty()) changeLog.add("Rebuilt & aligned APK");
             return outApk;
@@ -497,9 +544,11 @@ public final class ApkCompatPatcher {
                     else if (s.equals("Landroid/os/OutcomeReceiver;")) found.add("API 31+ (OutcomeReceiver)");
                     else if (s.equals("Landroid/window/OnBackInvokedCallback;")) found.add("API 33+ (PredictiveBack)");
                     else if (s.startsWith("Landroid/health/connect/")) found.add("API 34+ (HealthConnect)");
-                    if (found.size() >= 6) break;
+                    else if (s.equals("Landroid/app/ForegroundServiceStartNotAllowedException;")) found.add("API 31+ (ForegroundServiceStart)");
+                    else if (s.contains("ActivityResultContracts$PickVisualMedia")) found.add("AndroidX/API 33+ (PhotoPicker)");
+                    if (found.size() >= 10) break;
                 }
-                if (found.size() >= 6) break;
+                if (found.size() >= 10) break;
             }
         } catch (Throwable ignored) {}
         out.addAll(found);

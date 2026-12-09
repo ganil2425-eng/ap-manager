@@ -146,13 +146,17 @@ public final class ApkSignatureKillEngine {
     private static File buildHookDex(File ownApk, File workDir) throws IOException {
         List<ClassDef> classes = new ArrayList<>();
         MultiDexContainer<? extends DexBackedDexFile> container =
-                DexFileFactory.loadDexContainer(ownApk, Opcodes.getDefault());
+                DexFileFactory.loadDexContainer(ownApk, null);
+        Opcodes detectedOpcodes = null;
         for (String entryName : container.getDexEntryNames()) {
             MultiDexContainer.DexEntry<? extends DexBackedDexFile> entry = container.getEntry(entryName);
             if (entry == null) continue;
             for (ClassDef cd : entry.getDexFile().getClasses()) {
                 if (cd.getType().startsWith(PACKAGE_PREFIX)) {
                     classes.add(cd);
+                    if (detectedOpcodes == null) {
+                        detectedOpcodes = entry.getDexFile().getOpcodes();
+                    }
                 }
             }
         }
@@ -164,9 +168,9 @@ public final class ApkSignatureKillEngine {
             }
         }
         if (!hasProvider) {
-            throw new IOException(PROVIDER_CLASS + " is missing from MP-Manager dex");
+            throw new IOException(PROVIDER_CLASS + " is missing from AP Manager dex");
         }
-        DexPool pool = new DexPool(Opcodes.getDefault());
+        DexPool pool = new DexPool(detectedOpcodes != null ? detectedOpcodes : Opcodes.getDefault());
         for (ClassDef cd : classes) pool.internClass(cd);
         MemoryDataStore store = new MemoryDataStore();
         pool.writeTo(store);

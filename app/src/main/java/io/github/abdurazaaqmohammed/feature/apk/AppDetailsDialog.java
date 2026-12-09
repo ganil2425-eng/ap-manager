@@ -424,10 +424,15 @@ public final class AppDetailsDialog {
         Integer actionId = getActionId(id);
         if (actionId == null) return;
 
-        // Skip root actions if root not available
+        // Skip elevated actions only if neither Root nor Shizuku is available
         if (actionId >= 200 && actionId <= 204) {
-            if (!PrivilegeManager.Root.isRootExtractorEnabled(act)
-                    || !PrivilegeManager.Root.isRootAvailable(act)) return;
+            boolean hasRoot = PrivilegeManager.Root.isRootExtractorEnabled(act)
+                    && PrivilegeManager.Root.isRootAvailable(act);
+            boolean hasShizuku = false;
+            try {
+                hasShizuku = PrivilegeManager.Shizuku.ready() || PrivilegeManager.shizuku().isGranted();
+            } catch (Throwable ignored) {}
+            if (!hasRoot && !hasShizuku) return;
         }
 
         // Special split condition

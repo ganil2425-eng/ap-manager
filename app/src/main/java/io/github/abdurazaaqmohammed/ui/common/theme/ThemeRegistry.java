@@ -364,9 +364,9 @@ public final class ThemeRegistry {
                 } catch (Exception ignored) {
                 }
             }
-            return BuiltInThemes.SYSTEM_DEFAULT_ID;
+            return BuiltInThemes.MT_SLATE_ID;
         } catch (Exception e) {
-            return BuiltInThemes.SYSTEM_DEFAULT_ID;
+            return BuiltInThemes.MT_SLATE_ID;
         }
     }
 

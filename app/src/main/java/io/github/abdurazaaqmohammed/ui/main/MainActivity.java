@@ -622,18 +622,19 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
             }
             return;
         }
-        if (resultCode == 0) if (doesNotHaveStoragePerm(this)) {
-            Extensions.showMessage(this, R.string.storage_perm_needed);
-        } else {
-            // Editor was closed without returning a modified file (back press /
-            // discard in ARSC, text or dex editors). Refresh the listing in place;
-            // recreate() would drop the user back at the home folder.
-            try {
-                refreshPane(lastPaneSelected == 1);
-            } catch (Exception ignored) {
+        if (resultCode == 0) {
+            if (requestCode == 0 && doesNotHaveStoragePerm(this)) {
+                Extensions.showMessage(this, R.string.storage_perm_needed);
+            } else {
+                // Editor was closed without returning a modified file (back press /
+                // discard in ARSC, text or dex editors). Refresh the listing in place;
+                // recreate() would drop the user back at the home folder.
+                try {
+                    refreshPane(lastPaneSelected == 1);
+                } catch (Exception ignored) {
+                }
             }
-        }
-        else {
+        } else {
             boolean pane1 = lastPaneSelected == 1;
             if (requestCode == 11 && resultCode == RESULT_OK) {
                 String dirToLoad = data.getStringExtra("dirToLoad");
@@ -1122,7 +1123,9 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
             if (prefs.contains(ThemeRegistry.PREF_KEY)) return;
             String id;
-            if (prefs.getBoolean("systemTheme", true)) {
+            if (!prefs.contains("systemTheme") && !prefs.contains("theme")) {
+                id = BuiltInThemes.MT_SLATE_ID;
+            } else if (prefs.getBoolean("systemTheme", true)) {
                 id = BuiltInThemes.SYSTEM_DEFAULT_ID;
             } else {
                 int legacy = prefs.getInt("theme", 0);

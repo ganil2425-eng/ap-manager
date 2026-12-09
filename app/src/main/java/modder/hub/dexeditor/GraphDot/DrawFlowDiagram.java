@@ -67,9 +67,7 @@ public class DrawFlowDiagram {
 	}
 
 	private void parseClassInSmali() {
-		try  {
-
-			BufferedReader smaliFile = new BufferedReader(new FileReader(smaliFilePath));
+		try (BufferedReader smaliFile = new BufferedReader(new FileReader(smaliFilePath))) {
 			String line;
 			int lineIndex = 0;
 			while ((line = smaliFile.readLine()) != null) {

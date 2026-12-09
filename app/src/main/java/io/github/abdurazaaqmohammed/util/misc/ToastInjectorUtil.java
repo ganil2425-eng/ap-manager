@@ -116,7 +116,8 @@ public class ToastInjectorUtil {
                                                 List<String> classNames, String toastMessage,
                                                 APKLogger logger) throws Exception {
         byte[] dexBytes = readZipEntry(inputApk, entryName);
-        Opcodes opcodes = Opcodes.getDefault();
+        int api = FastDexPatch.detectDexApi(inputApk, entryName);
+        Opcodes opcodes = Opcodes.forApi(api);
         DexBackedDexFile dexFile = new DexBackedDexFile(opcodes, dexBytes);
 
         Set<String> classDescriptors = new LinkedHashSet<>();
@@ -282,9 +283,8 @@ public class ToastInjectorUtil {
     public static File removeAllToasts(Context context, File inputApk, APKLogger logger) throws Exception {
         File workDir = createTempDir(context, "remove_toast");
         try {
-            Opcodes opcodes = Opcodes.getDefault();
             MultiDexContainer<? extends DexBackedDexFile> container =
-                    DexFileFactory.loadDexContainer(inputApk, opcodes);
+                    DexFileFactory.loadDexContainer(inputApk, null);
             Set<String> toastMethods = new LinkedHashSet<>(Arrays.asList("makeText", "show"));
             BaksmaliOptions baksmaliOptions =
                     FastDexPatch.defaultBaksmaliOptions();
@@ -364,8 +364,7 @@ public class ToastInjectorUtil {
                                                         List<String> classNames, APKLogger logger) throws IOException {
         Set<String> result = new LinkedHashSet<>();
         if (classNames == null || classNames.isEmpty()) return result;
-        Opcodes opcodes =  Opcodes.getDefault();
-        MultiDexContainer<? extends DexBackedDexFile> container = DexFileFactory.loadDexContainer(inputApk, opcodes);
+        MultiDexContainer<? extends DexBackedDexFile> container = DexFileFactory.loadDexContainer(inputApk, null);
         Set<String> classDescriptors = new LinkedHashSet<>();
         for (String className : classNames) {
             classDescriptors.add("L" + className.replace('.', '/') + ";");

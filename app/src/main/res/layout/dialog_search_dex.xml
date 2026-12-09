@@ -26,7 +26,13 @@
                 android:id="@+id/et_find"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:minHeight="42dp"
                 android:layout_weight="1"
+                android:background="@drawable/bg_hex_search_input"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
                 android:hint="@string/text_to_find"
                 android:inputType="text" />
 
@@ -82,7 +88,13 @@
             android:id="@+id/et_path"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:minHeight="40dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_hex_search_input"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
             android:inputType="text"
             android:text="/"
             tools:ignore="HardcodedText" />

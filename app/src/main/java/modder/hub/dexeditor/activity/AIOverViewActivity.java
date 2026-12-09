@@ -56,6 +56,7 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.textfield.TextInputLayout;
 
 import org.json.JSONArray;
@@ -89,18 +90,16 @@ Code fixed comments by ChatGPT
 */
 
 public class AIOverViewActivity extends BaseActivity {
-    private static final long DOUBLE_PRESS_INTERVAL = 2000;
-    private AppBarLayout appBarLayout;
-    private CoordinatorLayout coordinatorLayout;
     private Toolbar toolbar;
+    private TabLayout aiModeTabs;
     private TextView markdownText;
     private ScrollView scrollView;
+    private Markwon markwon;
     private String smaliCode = "";
     private String GEMINI_API_KEY = "";
     private String GEMINI_MODEL = "gemini-3.5-flash-lite";
     private AlertCircularProgress progressDialog;
     private final String DefaultMsg = "Analyze this Smali method and explain the register usage:\n\nMethod:\n";
-    private long lastBackPressTime = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -122,21 +121,55 @@ public class AIOverViewActivity extends BaseActivity {
 
         toolbar.setNavigationOnClickListener(view -> onBackPressed());
 
+        aiModeTabs = findViewById(R.id.aiModeTabs);
         markdownText = findViewById(R.id.markdownText);
         scrollView = findViewById(R.id.scrollView);
+        markwon = Markwon.create(this);
+
+        if (aiModeTabs != null) {
+            aiModeTabs.addTab(aiModeTabs.newTab().setText("Offline AI (Built-in)"));
+            aiModeTabs.addTab(aiModeTabs.newTab().setText("Online AI (Gemini)"));
+            aiModeTabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+                @Override
+                public void onTabSelected(TabLayout.Tab tab) {
+                    if (tab.getPosition() == 0) {
+                        runOfflineAnalysis();
+                    } else {
+                        GEMINI_API_KEY = SettingsFragment.getChatGptApiKey(AIOverViewActivity.this);
+                        GEMINI_MODEL = SettingsFragment.getGeminiModel(AIOverViewActivity.this);
+                        if (TextUtils.isEmpty(GEMINI_API_KEY)) {
+                            renderMarkdown("## Online AI Not Configured\n\nNo Gemini API key found in Editor Settings.\n\n- Switch back to **Offline AI (Built-in)** tab for instant analysis with 0 internet.\n- Or set a Gemini API key in **Settings -> Editor Settings**.");
+                        } else if (getSharedPreferences("editor_prefs", MODE_PRIVATE).getBoolean("ai_disclaimer_accepted", false)) {
+                            runAiRequest();
+                        } else {
+                            showAiDisclaimerDialog();
+                        }
+                    }
+                }
+                @Override public void onTabUnselected(TabLayout.Tab tab) {}
+                @Override public void onTabReselected(TabLayout.Tab tab) { onTabSelected(tab); }
+            });
+        }
     }
 
     private void initializeLogic() {
         setTitle(R.string.ai_explanation);
         markdownText.setTextIsSelectable(true);
         smaliCode = getIntent().getStringExtra("smali");
+        if (smaliCode == null) smaliCode = "";
         GEMINI_API_KEY = SettingsFragment.getChatGptApiKey(this);
         GEMINI_MODEL = SettingsFragment.getGeminiModel(this);
         markdownText.setTextColor(MaterialColors.getColor(markdownText, android.R.attr.textColorPrimary));
         if (TextUtils.isEmpty(GEMINI_API_KEY)) {
-            Intent settingsIntent = new Intent(AIOverViewActivity.this, EditorSettingsActivity.class);
-            settingsIntent.putExtra("from_dex", true);
-            startActivity(settingsIntent);
+            if (aiModeTabs != null && aiModeTabs.getTabCount() > 0) {
+                aiModeTabs.selectTab(aiModeTabs.getTabAt(0));
+            } else {
+                runOfflineAnalysis();
+            }
+            return;
+        }
+        if (aiModeTabs != null && aiModeTabs.getTabCount() > 1) {
+            aiModeTabs.selectTab(aiModeTabs.getTabAt(1));
             return;
         }
         if (getSharedPreferences("editor_prefs", MODE_PRIVATE).getBoolean("ai_disclaimer_accepted", false)) {
@@ -144,6 +177,24 @@ public class AIOverViewActivity extends BaseActivity {
         } else {
             showAiDisclaimerDialog();
         }
+    }
+
+    private void runOfflineAnalysis() {
+        io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine.AnalysisReport report =
+                io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine.analyzeClass("", smaliCode, "");
+        String safetyGuide = modder.hub.dexeditor.smali.DexPatchSuggester.buildWhereToPatchGuide(smaliCode);
+        String regInfo = io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine.analyzeAvailableRegisters(smaliCode, 0);
+
+        StringBuilder md = new StringBuilder();
+        md.append("## AP Manager Offline AI Explainer\n\n");
+        md.append("**Tags:** `").append(report.protectionTags).append("`\n\n");
+        md.append("### Code & Mechanism Summary\n```\n").append(report.summary).append("\n```\n\n");
+        md.append("### Where to Patch & Safety Guide\n```\n").append(safetyGuide).append("\n```\n\n");
+        md.append("### Step-by-Step Reverse Engineering Guide\n").append(report.stepByStepGuide).append("\n\n");
+        md.append("### Registers & Locals\n```\n").append(regInfo).append("\n```\n\n");
+        md.append("### Frida Hook Template\n```javascript\n").append(report.fridaSnippet).append("```\n\n");
+        md.append("> *Running 100% Offline (0 MB extra RAM). Tip: Configure a local `127.0.0.1` GGUF server or Gemini key in Editor Settings for natural-language Q&A.*\n");
+        renderMarkdown(md.toString());
     }
 
     private void runAiRequest() {
@@ -241,37 +292,36 @@ public class AIOverViewActivity extends BaseActivity {
                         @Override
                         public void run() {
                             progressDialogShow(false);
-                            markdownText.setText("Network error: " + e.getMessage());
+                            runOfflineAnalysis();
                         }
                     });
                 }
 
                 @Override
                 public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
-                    String responseBody = response.body().string();
-                    AppExecutors.runOnUiIfAlive(AIOverViewActivity.this, new Runnable() {
-                        @SuppressLint("SetTextI18n")
-                        @Override
-                        public void run() {
-                            try {
-                                JSONObject jsonResponse = new JSONObject(responseBody);
-                                if (jsonResponse.has("candidates")) {
-                                    String generatedText = jsonResponse.getJSONArray("candidates")
-                                            .getJSONObject(0)
-                                            .getJSONObject("content")
-                                            .getJSONArray("parts")
-                                            .getJSONObject(0)
-                                            .getString("text");
+                    final String responseBody;
+                    try (Response res = response) {
+                        responseBody = res.body() != null ? res.body().string() : "";
+                    }
+                    AppExecutors.runOnUiIfAlive(AIOverViewActivity.this, () -> {
+                        try {
+                            JSONObject jsonResponse = new JSONObject(responseBody);
+                            if (jsonResponse.has("candidates")) {
+                                String generatedText = jsonResponse.getJSONArray("candidates")
+                                        .getJSONObject(0)
+                                        .getJSONObject("content")
+                                        .getJSONArray("parts")
+                                        .getJSONObject(0)
+                                        .getString("text");
 
-                                    renderMarkdown(generatedText);
-                                } else {
-                                    markdownText.setText("Error: No candidates in response");
-                                }
-                            } catch (Exception e) {
-                                markdownText.setText("Error parsing response");
+                                renderMarkdown(generatedText);
+                            } else {
+                                renderMarkdown("### Online AI Error\n```\n" + responseBody + "\n```");
                             }
-                            progressDialogShow(false);
+                        } catch (Exception e) {
+                            markdownText.setText("Error parsing response: " + e.getMessage());
                         }
+                        progressDialogShow(false);
                     });
                 }
             });
@@ -282,19 +332,13 @@ public class AIOverViewActivity extends BaseActivity {
     }
 
     private void renderMarkdown(String content) {
-        Markwon markwon = Markwon.create(AIOverViewActivity.this);
-        markwon.setMarkdown(markdownText, content);
+        if (markwon == null) markwon = Markwon.create(this);
+        markwon.setMarkdown(markdownText, content != null ? content : "");
     }
 
     @Override
     public void onBackPressed() {
-        long currentTime = System.currentTimeMillis();
-        if (currentTime - lastBackPressTime < DOUBLE_PRESS_INTERVAL) {
-            super.onBackPressed();
-        } else {
-            lastBackPressTime = currentTime;
-            Extensions.showMessage(this, "Press back again to exit");
-        }
+        super.onBackPressed();
     }
 
     private void progressDialogShow(boolean show) {

@@ -242,6 +242,12 @@ public class RightMenuController {
             case RightMenuOrder.ARCHIVE_REPAIR_CHECKSUM:
                 ArchiveRepairBatchChecksum.show(activity);
                 return true;
+            case RightMenuOrder.OFFLINE_AI:
+                io.github.abdurazaaqmohammed.feature.dex.OfflineAiStudioDialog.show(activity, activity.dialogUtil);
+                return true;
+            case RightMenuOrder.FEATURE_GUIDE:
+                io.github.abdurazaaqmohammed.feature.system.FeatureGuideDialog.show(activity, activity.dialogUtil);
+                return true;
             case RightMenuOrder.SHOW_SYSTEM_HIDDEN:
                 toggleHiddenPref(prefs, "show_system_hidden", R.string.menu_show_system_hidden);
                 return true;

@@ -251,36 +251,47 @@
                     android:visibility="gone" />
 
                 <!-- Terminal Output Container with Horizontal and Vertical Scrolling -->
-                <androidx.core.widget.NestedScrollView
-                    android:id="@+id/output_vertical_scroll"
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_weight="1"
-                    android:layout_marginBottom="5dp"
+                    android:layout_marginBottom="6dp"
                     android:layout_marginStart="10dp"
                     android:layout_marginEnd="10dp"
-                    android:fillViewport="true"
-                    android:scrollbars="vertical">
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="?attr/colorOutlineVariant">
 
-                    <HorizontalScrollView
-                        android:id="@+id/output_horizontal_scroll"
+                    <androidx.core.widget.NestedScrollView
+                        android:id="@+id/output_vertical_scroll"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
+                        android:padding="4dp"
                         android:fillViewport="true"
-                        android:scrollbars="horizontal">
+                        android:scrollbars="vertical">
 
-                        <com.google.android.material.textview.MaterialTextView
-                            android:id="@+id/terminal_output_tv"
-                            android:layout_width="wrap_content"
+                        <HorizontalScrollView
+                            android:id="@+id/output_horizontal_scroll"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:textSize="12sp"
-                            android:textColor="?android:attr/textColorPrimary"
-                            android:padding="6dp"
-                            android:textIsSelectable="true"
-                            android:gravity="top|start" />
-                    </HorizontalScrollView>
-                </androidx.core.widget.NestedScrollView>
+                            android:fillViewport="true"
+                            android:scrollbars="horizontal">
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:id="@+id/terminal_output_tv"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:textSize="12sp"
+                                android:textColor="?android:attr/textColorPrimary"
+                                android:padding="8dp"
+                                android:textIsSelectable="true"
+                                android:gravity="top|start" />
+                        </HorizontalScrollView>
+                    </androidx.core.widget.NestedScrollView>
+                </com.google.android.material.card.MaterialCardView>
             </androidx.appcompat.widget.LinearLayoutCompat>
 
             <!-- Scroll to Top / Bottom Buttons -->

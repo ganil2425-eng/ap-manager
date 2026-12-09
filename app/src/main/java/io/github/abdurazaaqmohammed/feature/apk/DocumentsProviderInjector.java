@@ -118,8 +118,9 @@ public final class DocumentsProviderInjector {
 
     /** {@link #buildProviderDex(Context, File)} against an explicit APK file. */
     public static File buildProviderDex(File ownApk, File workDir) throws IOException {
-        List<ClassDef> providerClasses = findProviderClasses(ownApk);
-        DexPool pool = new DexPool(Opcodes.getDefault());
+        Opcodes[] detectedOpcodes = {null};
+        List<ClassDef> providerClasses = findProviderClasses(ownApk, detectedOpcodes);
+        DexPool pool = new DexPool(detectedOpcodes[0] != null ? detectedOpcodes[0] : Opcodes.getDefault());
         for (ClassDef classDef : providerClasses) pool.internClass(classDef);
         MemoryDataStore store = new MemoryDataStore();
         pool.writeTo(store);
@@ -131,15 +132,20 @@ public final class DocumentsProviderInjector {
     }
 
     /** Every class compiled from the provider's package, outer class first. */
-    private static List<ClassDef> findProviderClasses(File ownApk) throws IOException {
+    private static List<ClassDef> findProviderClasses(File ownApk, Opcodes[] detectedOpcodes) throws IOException {
         List<ClassDef> found = new ArrayList<>();
         MultiDexContainer<? extends DexBackedDexFile> container =
-                DexFileFactory.loadDexContainer(ownApk, Opcodes.getDefault());
+                DexFileFactory.loadDexContainer(ownApk, null);
         for (String entryName : container.getDexEntryNames()) {
             MultiDexContainer.DexEntry<? extends DexBackedDexFile> entry = container.getEntry(entryName);
             if (entry == null) continue;
             for (ClassDef classDef : entry.getDexFile().getClasses()) {
-                if (classDef.getType().startsWith(PROVIDER_PACKAGE_PREFIX)) found.add(classDef);
+                if (classDef.getType().startsWith(PROVIDER_PACKAGE_PREFIX)) {
+                    found.add(classDef);
+                    if (detectedOpcodes != null && detectedOpcodes.length > 0 && detectedOpcodes[0] == null) {
+                        detectedOpcodes[0] = entry.getDexFile().getOpcodes();
+                    }
+                }
             }
         }
         boolean hasOuter = false;

@@ -80,6 +80,7 @@ public class CommandShellActivity extends BaseActivity {
     private static final String KEY_BOOKMARKS = "bookmarks";
     private static final String KEY_HISTORY = "history";
     private static final int REQUEST_CODE_PICK_FILE = 2026;
+    private static final int MAX_OUTPUT_LINES = 2500;
 
     private TabLayout tabLayout;
     private View shellTabView;
@@ -110,7 +111,7 @@ public class CommandShellActivity extends BaseActivity {
     private RecyclerView filesRv;
 
     // Adapters & Data
-    private final List<String> outputLines = new CopyOnWriteArrayList<>();
+    private final List<String> outputLines = new ArrayList<>();
     private final List<String> filteredLines = new ArrayList<>();
     private CommandSuggestionAdapter suggestionAdapter;
     private BreadcrumbAdapter breadcrumbAdapter;
@@ -119,6 +120,7 @@ public class CommandShellActivity extends BaseActivity {
 
     private final List<String> currentPathSegments = new ArrayList<>();
     private String currentDirectoryPath = "/sdcard";
+    private String shellWorkingDir = "/sdcard";
 
     private SharedPreferences prefs;
     private final Set<String> bookmarkSet = new HashSet<>();
@@ -616,7 +618,17 @@ public class CommandShellActivity extends BaseActivity {
         updateQuickButtonsState();
 
         final String nativeCmd = translateToDeviceShell(cmd);
-        appendOutputLine("$ " + cmd);
+        if ("clear".equals(nativeCmd) || "cls".equals(nativeCmd)) {
+            clearOutput();
+            commandEdit.setText("");
+            return;
+        }
+        if ("cd".equals(nativeCmd) || nativeCmd.startsWith("cd ")) {
+            handleWorkingDirChange(nativeCmd);
+            commandEdit.setText("");
+            return;
+        }
+        appendOutputLine("[" + shellWorkingDir + "] $ " + cmd);
         if (!nativeCmd.equals(cmd)) {
             appendOutputLine("[Auto-translated] > " + nativeCmd);
         }
@@ -672,22 +684,51 @@ public class CommandShellActivity extends BaseActivity {
         });
     }
 
+    private void handleWorkingDirChange(String cmd) {
+        String arg = cmd.length() <= 2 ? "/sdcard" : cmd.substring(2).trim();
+        if ((arg.startsWith("\"") && arg.endsWith("\"")) || (arg.startsWith("'") && arg.endsWith("'"))) {
+            if (arg.length() >= 2) arg = arg.substring(1, arg.length() - 1);
+        }
+        if (arg.isEmpty() || "~".equals(arg)) {
+            arg = "/sdcard";
+        }
+        File target = arg.startsWith("/") ? new File(arg) : new File(shellWorkingDir, arg);
+        String resolved;
+        try {
+            resolved = target.getCanonicalPath();
+        } catch (IOException e) {
+            resolved = target.getAbsolutePath();
+        }
+        if (target.isDirectory() || resolved.startsWith("/")) {
+            shellWorkingDir = resolved;
+            appendOutputLine("[cwd] " + shellWorkingDir);
+        } else {
+            appendOutputLine("[cd: no such directory] " + arg);
+        }
+    }
+
+    private String withWorkingDir(String cmd) {
+        if (TextUtils.isEmpty(shellWorkingDir)) return cmd;
+        return "cd " + ShellQuote.quote(shellWorkingDir) + " 2>/dev/null; " + cmd;
+    }
+
     private void executeRootProcess(String cmd) throws Exception {
         String suBinary = PrivilegeManager.Root.suBinary(this);
         if (suBinary == null || suBinary.trim().isEmpty()) {
             suBinary = "su";
         }
-        ProcessBuilder pb = new ProcessBuilder(suBinary, "-c", "export MP_SHELL_INTERACTIVE=1; " + cmd);
+        ProcessBuilder pb = new ProcessBuilder(suBinary, "-c", "export MP_SHELL_INTERACTIVE=1; " + withWorkingDir(cmd));
         runStreamingProcess(pb.start(), "Process");
     }
 
     private void executeShizukuCommand(String cmd) throws Exception {
-        Process proc = PrivilegeManager.shizuku().startProcess("export MP_SHELL_INTERACTIVE=1; " + cmd);
+        String wrapped = withWorkingDir(cmd);
+        Process proc = PrivilegeManager.shizuku().startProcess("export MP_SHELL_INTERACTIVE=1; " + wrapped);
         if (proc != null) {
             runStreamingProcess(proc, "Shizuku");
             return;
         }
-        ShellSession.Result result = PrivilegeManager.shizuku().exec(cmd, 300);
+        ShellSession.Result result = PrivilegeManager.shizuku().exec(wrapped, 300);
         if (result != null) {
             if (!TextUtils.isEmpty(result.stdout)) {
                 appendOutputChunk(result.stdout);
@@ -703,7 +744,11 @@ public class CommandShellActivity extends BaseActivity {
     }
 
     private void executeStandardProcess(String cmd) throws Exception {
-        ProcessBuilder pb = new ProcessBuilder("sh", "-c", cmd);
+        ProcessBuilder pb = new ProcessBuilder("sh", "-c", withWorkingDir(cmd));
+        File cwd = new File(shellWorkingDir);
+        if (cwd.isDirectory()) {
+            pb.directory(cwd);
+        }
         pb.environment().put("MP_SHELL_INTERACTIVE", "1");
         runStreamingProcess(pb.start(), "Process");
     }
@@ -864,10 +909,11 @@ public class CommandShellActivity extends BaseActivity {
     }
 
     private void appendOutputLine(String line) {
+        final String clean = ShellScriptOptionHelper.stripAnsi(line != null ? line : "");
         mainHandler.post(() -> {
             hasPartialLine = false;
             lastCharWasCr = false;
-            appendNewLineOnUi(line);
+            appendNewLineOnUi(clean);
             outputVerticalScroll.post(() -> outputVerticalScroll.fullScroll(View.FOCUS_DOWN));
             updateQuickButtonsState();
         });
@@ -875,10 +921,12 @@ public class CommandShellActivity extends BaseActivity {
 
     private void appendStderrChunk(String chunk) {
         if (TextUtils.isEmpty(chunk)) return;
+        final String stripped = ShellScriptOptionHelper.stripAnsi(chunk);
+        if (TextUtils.isEmpty(stripped)) return;
         mainHandler.post(() -> {
             hasPartialLine = false;
             lastCharWasCr = false;
-            String normalized = chunk.replace("\r\n", "\n").replace('\r', '\n');
+            String normalized = stripped.replace("\r\n", "\n").replace('\r', '\n');
             String[] parts = normalized.split("\n", -1);
             for (int i = 0; i < parts.length; i++) {
                 if (i == parts.length - 1 && parts[i].isEmpty()) break;
@@ -891,13 +939,15 @@ public class CommandShellActivity extends BaseActivity {
 
     private void appendOutputChunk(String chunk) {
         if (TextUtils.isEmpty(chunk)) return;
+        final String cleanChunk = ShellScriptOptionHelper.stripAnsi(chunk);
+        if (TextUtils.isEmpty(cleanChunk)) return;
         mainHandler.post(() -> {
             int start = 0;
-            for (int i = 0; i < chunk.length(); i++) {
-                char ch = chunk.charAt(i);
+            for (int i = 0; i < cleanChunk.length(); i++) {
+                char ch = cleanChunk.charAt(i);
                 if (ch == '\r') {
                     if (i > start) {
-                        appendSegmentToPartialOnUi(chunk.substring(start, i));
+                        appendSegmentToPartialOnUi(cleanChunk.substring(start, i));
                     }
                     flushPartialLineOnUi();
                     lastCharWasCr = true;
@@ -910,7 +960,7 @@ public class CommandShellActivity extends BaseActivity {
                     }
                     lastCharWasCr = false;
                     if (i > start) {
-                        appendSegmentToPartialOnUi(chunk.substring(start, i));
+                        appendSegmentToPartialOnUi(cleanChunk.substring(start, i));
                     }
                     flushPartialLineOnUi();
                     start = i + 1;
@@ -918,8 +968,8 @@ public class CommandShellActivity extends BaseActivity {
                     lastCharWasCr = false;
                 }
             }
-            if (start < chunk.length()) {
-                appendSegmentToPartialOnUi(chunk.substring(start));
+            if (start < cleanChunk.length()) {
+                appendSegmentToPartialOnUi(cleanChunk.substring(start));
             }
             outputVerticalScroll.post(() -> outputVerticalScroll.fullScroll(View.FOCUS_DOWN));
             updateQuickButtonsState();
@@ -938,6 +988,12 @@ public class CommandShellActivity extends BaseActivity {
 
     private void appendNewLineOnUi(String line) {
         outputLines.add(line);
+        if (outputLines.size() > MAX_OUTPUT_LINES) {
+            int dropCount = Math.max(250, outputLines.size() - MAX_OUTPUT_LINES);
+            outputLines.subList(0, dropCount).clear();
+            filterOutput(currentSearchQuery());
+            return;
+        }
         String query = currentSearchQuery();
         if (matchesCurrentFilter(line, query)) {
             filteredLines.add(line);

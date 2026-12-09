@@ -79,8 +79,20 @@ public final class ApkAdDialogKiller {
     };
 
     private static final String[] AD_VOID_METHODS = {
-            "loadAd", "load", "show", "initialize", "init", "showInterstitial", "showRewarded"
+            "loadAd", "loadBanner", "loadNativeAd", "loadInterstitial", "showInterstitial", "initialize"
     };
+
+    private static boolean hasListenerOrCallbackParam(MethodReference mr) {
+        if (mr == null) return false;
+        for (CharSequence p : mr.getParameterTypes()) {
+            String ps = p.toString().toLowerCase(java.util.Locale.ROOT);
+            if (ps.contains("listener") || ps.contains("callback") || ps.contains("reward")
+                    || ps.contains("runnable") || ps.contains("handler") || ps.contains("function")) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private ApkAdDialogKiller() {}
 
@@ -226,6 +238,8 @@ public final class ApkAdDialogKiller {
 
         String owner = mr.getDefiningClass();
         String name = mr.getName();
+        // Never NOP calls accepting callbacks/listeners, otherwise UI buttons waiting on callbacks stop responding.
+        if (hasListenerOrCallbackParam(mr)) return false;
 
         if (opts.killAdMob) {
             for (String prefix : ADMOB_PREFIXES) {
@@ -240,8 +254,7 @@ public final class ApkAdDialogKiller {
         if (opts.killAlertDialogs && "show".equals(name)) {
             if ("Landroid/app/Dialog;".equals(owner)
                     || "Landroid/app/AlertDialog;".equals(owner)
-                    || "Landroidx/appcompat/app/AlertDialog;".equals(owner)
-                    || "Lcom/google/android/material/dialog/MaterialAlertDialogBuilder;".equals(owner)) {
+                    || "Landroidx/appcompat/app/AlertDialog;".equals(owner)) {
                 return true;
             }
         }

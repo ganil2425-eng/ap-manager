@@ -53,7 +53,8 @@ public final class JiaguDumpDialog {
         if (!PrivilegeManager.Root.isRootAvailable(activity)) {
             new MaterialAlertDialogBuilder(activity)
                     .setTitle(R.string.jiagu_dumper_title)
-                    .setMessage(R.string.jiagu_root_required)
+                    .setMessage(activity.getString(R.string.jiagu_root_required)
+                            + "\n\nNon-Root Alternative: Use AP Manager's Static Jiagu Unpack, Dump Hub (APK/DEX/Resources), or Frida Gadget Injection (127.0.0.1) without root.")
                     .setPositiveButton(android.R.string.ok, null)
                     .show();
             return;

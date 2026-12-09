@@ -371,7 +371,7 @@ public final class ApkTelemetrySanitizer {
                 String str = sr.getString();
                 if (isTelemetryUrl(str)) {
                     if (mut == null) mut = new MutableMethodImplementation(impl);
-                    ImmutableStringReference sink = new ImmutableStringReference("http://127.0.0.1:0");
+                    ImmutableStringReference sink = new ImmutableStringReference("https://127.0.0.1");
                     mut.replaceInstruction(i, op == Opcode.CONST_STRING_JUMBO
                             ? new BuilderInstruction31c(Opcode.CONST_STRING_JUMBO, ori.getRegisterA(), sink)
                             : new BuilderInstruction21c(Opcode.CONST_STRING, ori.getRegisterA(), sink));
@@ -390,8 +390,8 @@ public final class ApkTelemetrySanitizer {
             String name = mr.getName();
             String ret = mr.getReturnType();
 
-            // 2a. Analytics SDK void methods
-            if (opts.stripAnalyticsSdks && "V".equals(ret) && isTrackerSdk(owner)) {
+            // 2a. Analytics SDK void methods (skip methods taking callbacks/listeners so UI actions never hang)
+            if (opts.stripAnalyticsSdks && "V".equals(ret) && isTrackerSdk(owner) && !hasCallbackParam(mr)) {
                 if (mut == null) mut = new MutableMethodImplementation(impl);
                 mut.replaceInstruction(i, new BuilderInstruction10x(Opcode.NOP));
                 counts[0]++;
@@ -417,7 +417,7 @@ public final class ApkTelemetrySanitizer {
                 Instruction next = orig.get(i + 1);
                 if ("Lcom/google/android/gms/ads/identifier/AdvertisingIdClient$Info;".equals(owner)) {
                     if ("getId".equals(name) && next.getOpcode() == Opcode.MOVE_RESULT_OBJECT
-                            && next instanceof OneRegisterInstruction nextOri) {
+                            && next instanceof OneRegisterInstruction nextOri && nextOri.getRegisterA() <= 255) {
                         if (mut == null) mut = new MutableMethodImplementation(impl);
                         mut.replaceInstruction(i, new BuilderInstruction10x(Opcode.NOP));
                         mut.replaceInstruction(i + 1, new BuilderInstruction21c(
@@ -433,7 +433,7 @@ public final class ApkTelemetrySanitizer {
                 } else if ("Landroid/telephony/TelephonyManager;".equals(owner)
                         && TELEPHONY_BLANK_METHODS.contains(name)
                         && next.getOpcode() == Opcode.MOVE_RESULT_OBJECT
-                        && next instanceof OneRegisterInstruction nextOri) {
+                        && next instanceof OneRegisterInstruction nextOri && nextOri.getRegisterA() <= 255) {
                     if (mut == null) mut = new MutableMethodImplementation(impl);
                     mut.replaceInstruction(i, new BuilderInstruction10x(Opcode.NOP));
                     mut.replaceInstruction(i + 1, new BuilderInstruction21c(
@@ -468,6 +468,16 @@ public final class ApkTelemetrySanitizer {
     private static boolean isTrackerSdk(String owner) {
         for (String p : TRACKER_SDK_PREFIXES) {
             if (owner.startsWith(p)) return true;
+        }
+        return false;
+    }
+
+    private static boolean hasCallbackParam(MethodReference mr) {
+        for (CharSequence p : mr.getParameterTypes()) {
+            String ps = p.toString().toLowerCase(Locale.ROOT);
+            if (ps.contains("listener") || ps.contains("callback") || ps.contains("runnable") || ps.contains("handler")) {
+                return true;
+            }
         }
         return false;
     }

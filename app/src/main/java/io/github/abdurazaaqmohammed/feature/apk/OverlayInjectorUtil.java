@@ -225,10 +225,10 @@ public class OverlayInjectorUtil {
                         FastDexPatch.defaultBaksmaliOptions();
                 for (String entry : targetEntries) {
                     byte[] origBytes = FastDexPatch.readDexBytes(inputApk, entry);
+                    int api = detectDexApi(inputApk, entry);
                     DexBackedDexFile dex =
                             new DexBackedDexFile(
-                                    Opcodes.getDefault(), origBytes);
-                    int api = detectDexApi(inputApk, entry);
+                                    Opcodes.forApi(api), origBytes);
                     File patchDir = new File(workDir, "patch_" + entry.replace('/', '_').replace('.', '_'));
                     Map<String, File> smaliFiles =
                             FastDexPatch.disassembleClasses(context, dex, descriptors, patchDir, baksmaliOptions, logger);
@@ -2494,8 +2494,7 @@ public class OverlayInjectorUtil {
                                                         List<String> classNames, APKLogger logger) throws IOException {
         Set<String> result = new LinkedHashSet<>();
         if (classNames == null || classNames.isEmpty()) return result;
-        Opcodes opcodes = Opcodes.getDefault();
-        MultiDexContainer<? extends DexBackedDexFile> container = DexFileFactory.loadDexContainer(inputApk, opcodes);
+        MultiDexContainer<? extends DexBackedDexFile> container = DexFileFactory.loadDexContainer(inputApk, null);
         Set<String> classDescriptors = new LinkedHashSet<>();
         for (String className : classNames) classDescriptors.add("L" + className.replace('.', '/') + ";");
         for (String entryName : container.getDexEntryNames()) {

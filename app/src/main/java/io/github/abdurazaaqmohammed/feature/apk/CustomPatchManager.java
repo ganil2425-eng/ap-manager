@@ -402,8 +402,9 @@ public final class CustomPatchManager {
                         if (recipe.findText.equals(val)) {
                             if (mut == null) mut = new MutableMethodImplementation(impl);
                             int reg = ((com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction) ins).getRegisterA();
+                            boolean useJumbo = ins.getOpcode() == com.android.tools.smali.dexlib2.Opcode.CONST_STRING_JUMBO || reg > 255;
                             mut.replaceInstruction(idx,
-                                    ins.getOpcode() == com.android.tools.smali.dexlib2.Opcode.CONST_STRING_JUMBO
+                                    useJumbo
                                             ? new com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction31c(
                                                     com.android.tools.smali.dexlib2.Opcode.CONST_STRING_JUMBO,
                                                     reg, new ImmutableStringReference(nonNull(recipe.replaceText)))

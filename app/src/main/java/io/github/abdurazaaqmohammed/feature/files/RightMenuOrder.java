@@ -34,6 +34,8 @@ public final class RightMenuOrder {
     public static final String BATCH_REPLACE = "batch_replace";
     public static final String REGEX_TESTER = "regex_tester";
     public static final String ARCHIVE_REPAIR_CHECKSUM = "archive_repair_checksum";
+    public static final String OFFLINE_AI = "offline_ai";
+    public static final String FEATURE_GUIDE = "feature_guide";
     public static final String PREFERENCES = "preferences";
     public static final String EXIT = "exit";
 
@@ -53,6 +55,8 @@ public final class RightMenuOrder {
             BATCH_REPLACE,
             REGEX_TESTER,
             ARCHIVE_REPAIR_CHECKSUM,
+            OFFLINE_AI,
+            FEATURE_GUIDE,
             SHOW_SYSTEM_HIDDEN,
             SHOW_MANUAL_HIDDEN,
             SHOW_FOLDER_SIZE,
@@ -138,6 +142,8 @@ public final class RightMenuOrder {
             case BATCH_REPLACE: return context.getString(R.string.batch_find_replace);
             case REGEX_TESTER: return context.getString(R.string.regex_tester_title);
             case ARCHIVE_REPAIR_CHECKSUM: return context.getString(R.string.integrity_repair_tools);
+            case OFFLINE_AI: return "Offline AI Studio";
+            case FEATURE_GUIDE: return "Feature Guide & Flow Chart";
             case PREFERENCES: return context.getString(R.string.preferences);
             case EXIT: return context.getString(R.string.exit);
             default: return id;
@@ -162,6 +168,8 @@ public final class RightMenuOrder {
             case BATCH_REPLACE: return R.drawable.baseline_search_24;
             case REGEX_TESTER: return R.drawable.code_24px;
             case ARCHIVE_REPAIR_CHECKSUM: return R.drawable.ic_shield_24;
+            case OFFLINE_AI: return R.drawable.code_24px;
+            case FEATURE_GUIDE: return R.drawable.baseline_info_24;
             case SHOW_SYSTEM_HIDDEN:
             case SHOW_MANUAL_HIDDEN: return R.drawable.visibility_off_24px;
             case SHOW_FOLDER_SIZE: return R.drawable.folder_24px;

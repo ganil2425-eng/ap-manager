@@ -303,9 +303,8 @@ public final class Il2CppDumperUtil {
             throw new IOException("Could not find an Application or launcher activity class in the manifest");
         }
         String descriptor = "L" + targetClass.replace('.', '/') + ";";
-        Opcodes opcodes = Opcodes.getDefault();
         MultiDexContainer<? extends DexBackedDexFile> container =
-                DexFileFactory.loadDexContainer(inputApk, opcodes);
+                DexFileFactory.loadDexContainer(inputApk, null);
 
         String targetEntry = null;
         DexBackedDexFile targetDex = null;

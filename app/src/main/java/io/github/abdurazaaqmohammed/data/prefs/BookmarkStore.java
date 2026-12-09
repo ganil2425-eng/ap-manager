@@ -77,7 +77,7 @@ public final class BookmarkStore {
         try {
             List<String> paths = new ArrayList<>();
             for (File f : files) if (f != null && f.getPath() != null) paths.add(f.getPath());
-            prefs().edit().putString("bookmarks", gson.toJson(paths)).commit();
+            prefs().edit().putString("bookmarks", gson.toJson(paths)).apply();
         } catch (Exception ignored) {
         }
     }
@@ -96,7 +96,7 @@ public final class BookmarkStore {
 
     public void saveLabels(Map<String, String> labels) {
         try {
-            prefs().edit().putString("bookmark_labels", gson.toJson(labels)).commit();
+            prefs().edit().putString("bookmark_labels", gson.toJson(labels)).apply();
         } catch (Exception ignored) {
         }
     }
@@ -115,7 +115,7 @@ public final class BookmarkStore {
 
     public void saveGroups(List<String> groups) {
         try {
-            prefs().edit().putString("bookmark_groups", gson.toJson(groups)).commit();
+            prefs().edit().putString("bookmark_groups", gson.toJson(groups)).apply();
         } catch (Exception ignored) {
         }
     }
@@ -139,7 +139,7 @@ public final class BookmarkStore {
         try {
             List<String> paths = new ArrayList<>();
             for (File f : files) paths.add(f.getPath());
-            prefs().edit().putString("bookmarks_group_" + group, gson.toJson(paths)).commit();
+            prefs().edit().putString("bookmarks_group_" + group, gson.toJson(paths)).apply();
         } catch (Exception ignored) {
         }
     }

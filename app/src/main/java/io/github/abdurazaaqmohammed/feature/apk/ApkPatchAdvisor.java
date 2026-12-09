@@ -192,6 +192,15 @@ public final class ApkPatchAdvisor {
         List<String> labels = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
 
+        labels.add("All-in-One Protection Remover (PairIP / Anti-Tamper / SigKill / Privacy / Ads)");
+        actions.add(() -> ApkProtectionRemover.show(activity, dialogUtil, apk));
+
+        labels.add("APK Flow & Controller Map (Classes / JNI .so / .io / Network)");
+        actions.add(() -> ApkArchitectureFlowAnalyzer.show(activity, dialogUtil, apk));
+
+        labels.add("APK Performance & Stability Fixer (Alignment / Exported / ABI Slim)");
+        actions.add(() -> ApkPerformanceFixer.show(activity, dialogUtil, apk));
+
         labels.add("Kill Signature Verification (Patches Manifest + SigKill DEX + Re-signs)");
         actions.add(() -> new ApkSignatureTools(activity, dialogUtil, activity.uiHelper, true).killSignatureVerification(apk));
 

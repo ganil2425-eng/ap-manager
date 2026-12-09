@@ -867,7 +867,7 @@ public class ApkOverlayTools {
             if (overlayImageBase64 != null && !overlayImageBase64.isEmpty()
                     && context.rss.getString(R.string.media_picture).equals(mode)) {
                 byte[] bytes = Base64.decode(overlayImageBase64, Base64.DEFAULT);
-                Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                Bitmap bitmap = decodeBoundedBitmap(bytes, 720);
                 if (bitmap != null) {
                     f.dlgPreviewImage.setImageBitmap(bitmap);
                     f.dlgPreviewImage.setVisibility(View.VISIBLE);
@@ -881,6 +881,20 @@ public class ApkOverlayTools {
         } catch (Exception ignored) {
         }
         f.dlgPreviewImage.setVisibility(View.GONE);
+    }
+
+    private static Bitmap decodeBoundedBitmap(byte[] bytes, int maxDimPx) {
+        if (bytes == null || bytes.length == 0) return null;
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
+        int sample = 1;
+        while ((opts.outWidth / sample) > maxDimPx * 2 || (opts.outHeight / sample) > maxDimPx * 2) {
+            sample *= 2;
+        }
+        opts.inSampleSize = sample;
+        opts.inJustDecodeBounds = false;
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
     }
 
     private void setupStyleControls(View view, OverlayForm f, Runnable updatePreview) {
@@ -1527,7 +1541,7 @@ public class ApkOverlayTools {
                 if (w.imageB64 != null && !w.imageB64.isEmpty()) {
                     try {
                         byte[] bytes = Base64.decode(w.imageB64, Base64.DEFAULT);
-                        Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                        Bitmap bitmap = decodeBoundedBitmap(bytes, 512);
                         if (bitmap != null) thumb.setImageBitmap(bitmap);
                     } catch (Exception ignored) {
                     }
@@ -1910,7 +1924,7 @@ public class ApkOverlayTools {
                     if (w.imageB64 != null && !w.imageB64.isEmpty()) {
                         try {
                             byte[] bytes = Base64.decode(w.imageB64, Base64.DEFAULT);
-                            Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                            Bitmap bitmap = decodeBoundedBitmap(bytes, 512);
                             if (bitmap != null) iv.setImageBitmap(bitmap);
                         } catch (Exception ignored) {
                         }

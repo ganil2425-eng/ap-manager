@@ -48,6 +48,9 @@ public final class ApkMoreMenuOrder {
     public static final String PAIRIP_SPLIT = "pairip_split";
     public static final String SPLIT_APK = "split_apk";
     public static final String PATCH_ADVISOR = "patch_advisor";
+    public static final String APK_FLOW = "apk_flow";
+    public static final String PERF_FIXER = "perf_fixer";
+    public static final String PROTECTION_REMOVER = "protection_remover";
     public static final String PATCH_AUDIT = "patch_audit";
     public static final String DUMP_HUB = "dump_hub";
     public static final String LIVE_PATCH = "live_patch";
@@ -56,7 +59,7 @@ public final class ApkMoreMenuOrder {
 
     public static final String[] DEFAULT_ORDER = {
             SIGN, OPT, AAPT2_OPT, DECOMPILE, JADX_JAVA, REFACTOR, PROTECT, CLONE,
-            PATCH_ADVISOR, PATCH_AUDIT, DUMP_HUB, LIVE_PATCH, COMPAT_PATCH,
+            PATCH_ADVISOR, APK_FLOW, PERF_FIXER, PROTECTION_REMOVER, PATCH_AUDIT, DUMP_HUB, LIVE_PATCH, COMPAT_PATCH,
             ADD_TOAST, REMOVE_TOASTS, KILL_ADS, REMOVE_TELEMETRY, ENCRYPT_STRINGS, KILL_SIG, REMOVE_SIG, SIG_HEALTH, SECURITY_SCAN,
             QUICK_EDIT, MANIFEST_TOGGLES, DEBUG_MITM, PERMISSIONS, COMPONENTS, INTENT_TESTER, XPOSED_PATCH, MULTIPLEX,
             IL2CPP, PATCH_LIBS, FLUTTER, FRIDA, JIAGU, PAIRIP_SPLIT, SPLIT_APK
@@ -164,6 +167,9 @@ public final class ApkMoreMenuOrder {
             case PAIRIP_SPLIT: return context.getString(R.string.pairip_split_remove);
             case SPLIT_APK: return "APK -> APKS / APKM / XAPK";
             case PATCH_ADVISOR: return "Smart Patch Suggestions";
+            case APK_FLOW: return "APK Flow & Controller Map";
+            case PERF_FIXER: return "Performance & Stability Fixer";
+            case PROTECTION_REMOVER: return "Protection Remover (All-in-One)";
             case PATCH_AUDIT: return "Patch Audit Log";
             case DUMP_HUB: return "Dump Hub (APK / DEX / Memory)";
             case LIVE_PATCH: return "Live Patch Running APK";
@@ -220,6 +226,9 @@ public final class ApkMoreMenuOrder {
             case PAIRIP_SPLIT: return R.drawable.ic_shield_24;
             case SPLIT_APK: return R.drawable.stacks_24px;
             case PATCH_ADVISOR: return R.drawable.ic_shield_24;
+            case APK_FLOW: return R.drawable.code_24px;
+            case PERF_FIXER: return R.drawable.gavel_24px;
+            case PROTECTION_REMOVER: return R.drawable.ic_shield_24;
             case PATCH_AUDIT: return R.drawable.baseline_info_24;
             case DUMP_HUB: return R.drawable.terminal_24px;
             case LIVE_PATCH: return R.drawable.terminal_24px;

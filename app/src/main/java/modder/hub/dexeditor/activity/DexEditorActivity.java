@@ -973,6 +973,8 @@ public class DexEditorActivity extends BaseActivity {
             if (aiAdvisorItem != null) aiAdvisorItem.setVisible(isCodeEditable);
             MenuItem customPatchItem = menu.findItem(R.id.dex_custom_patch);
             if (customPatchItem != null) customPatchItem.setVisible(isSmali);
+            MenuItem findUsagesItem = menu.findItem(R.id.dex_find_usages);
+            if (findUsagesItem != null) findUsagesItem.setVisible(isCodeEditable);
             MenuItem regAnalyzerItem = menu.findItem(R.id.smali_register_analyzer);
             if (regAnalyzerItem != null) regAnalyzerItem.setVisible(isSmali);
             MenuItem patchAuditItem = menu.findItem(R.id.dex_patch_audit);
@@ -1186,6 +1188,11 @@ public class DexEditorActivity extends BaseActivity {
             } else if (id == R.id.dex_custom_patch) {
                 if (currentTabIndex >= 0 && currentTabIndex < tabs.size()) {
                     showCleanCustomPatchDialog(tabs.get(currentTabIndex), editorFragment);
+                }
+                return true;
+            } else if (id == R.id.dex_find_usages) {
+                if (currentTabIndex >= 0 && currentTabIndex < tabs.size()) {
+                    findUsagesFromEditorCursor(tabs.get(currentTabIndex), editorFragment);
                 }
                 return true;
             } else if (id == R.id.smali_register_analyzer) {
@@ -2395,17 +2402,64 @@ public class DexEditorActivity extends BaseActivity {
     }
 
     public void goTo(String text, String currentClassName) {
-        if (!text.contains(";->")) {
-            String targetClass = SmaliHelper.smali2OnlySlash(text);
+        if (text == null || text.trim().isEmpty() || classTree == null || classTree.classMap == null) return;
+        String trimmed = text.trim();
+        if (!trimmed.contains(";->")) {
+            // Support Java Mode identifiers (methods, fields, classes, strings) as well as Smali class names
+            String cleanToken = trimmed.replace("()", "").trim();
+            if (cleanToken.endsWith(";")) cleanToken = cleanToken.substring(0, cleanToken.length() - 1);
+            if (cleanToken.startsWith("L")) cleanToken = cleanToken.substring(1);
+            String targetClass = SmaliHelper.smali2OnlySlash(cleanToken.replace('.', '/'));
+
             if (targetClass.equals(currentClassName)) {
                 Extensions.showMessage(this, " You are already in this class");
-            } else if (classTree.classMap.get(targetClass) != null) {
+                return;
+            }
+            if (classTree.classMap.get(targetClass) != null) {
                 openClass(targetClass);
+                return;
+            }
+
+            // 1. Match simple class name across DEX (e.g., "MainActivity" in Java mode)
+            if (!cleanToken.contains("/") && !cleanToken.contains(".")) {
+                for (String key : classTree.classMap.keySet()) {
+                    if (key != null && (key.equals(cleanToken) || key.endsWith("/" + cleanToken))) {
+                        if (!key.equals(currentClassName)) {
+                            openClass(key);
+                            return;
+                        }
+                    }
+                }
+            }
+
+            // 2. Match method or field inside currentClassName -> run Find Usages directly
+            ClassDef curDef = currentClassName != null ? classTree.classMap.get(currentClassName) : null;
+            if (curDef != null) {
+                for (com.android.tools.smali.dexlib2.iface.Method m : curDef.getMethods()) {
+                    if (cleanToken.equals(m.getName())) {
+                        String proto = buildMethodProto(m);
+                        searchMethodUsages(currentClassName, m.getName(), proto, false);
+                        return;
+                    }
+                }
+                for (com.android.tools.smali.dexlib2.iface.Field f : curDef.getFields()) {
+                    if (cleanToken.equals(f.getName())) {
+                        searchFieldUsages(currentClassName, f.getName(), f.getType(), 0);
+                        return;
+                    }
+                }
+            }
+
+            // 3. Fall back to DEX-wide string/reference search
+            if (trimmed.startsWith("\"") && trimmed.endsWith("\"") && trimmed.length() >= 2) {
+                searchStringInClasses(trimmed.substring(1, trimmed.length() - 1));
+            } else if (!cleanToken.isEmpty()) {
+                searchStringInClasses(cleanToken);
             } else {
                 showClassNotfound(targetClass);
             }
         } else {
-            String[] split = text.split("->");
+            String[] split = trimmed.split("->");
             String className = SmaliHelper.smali2OnlySlash(split[0]);
             String methodName = split[1];
             if (className.equals(currentClassName)) {
@@ -2419,6 +2473,69 @@ public class DexEditorActivity extends BaseActivity {
                 showClassNotfound(className);
             }
         }
+    }
+
+    private void findUsagesFromEditorCursor(EditorTab tab, UnifiedEditorFragment fragment) {
+        if (tab == null || fragment == null || fragment.getEditor() == null || classTree == null) return;
+        CodeEditor ed = fragment.getEditor();
+        Cursor cur = ed.getCursor();
+        Content content = ed.getText();
+        String query = "";
+        if (cur.isSelected()) {
+            query = content.subSequence(cur.getLeft(), cur.getRight()).toString().trim();
+        } else {
+            int lineIdx = cur.getLeftLine();
+            int col = cur.getLeftColumn();
+            String line = content.getLineString(lineIdx);
+            if (!line.isEmpty()) {
+                int s = Math.min(col, line.length());
+                int e = s;
+                while (s > 0 && isIdentChar(line.charAt(s - 1))) s--;
+                while (e < line.length() && isIdentChar(line.charAt(e))) e++;
+                query = line.substring(s, e).trim();
+            }
+        }
+        if (query.isEmpty()) {
+            Extensions.showMessage(this, "Select or place cursor on a method, field, class, or string first.");
+            return;
+        }
+        ClassDef curDef = classTree.classMap != null ? classTree.classMap.get(tab.className) : null;
+        if (curDef != null) {
+            for (com.android.tools.smali.dexlib2.iface.Method m : curDef.getMethods()) {
+                if (query.equals(m.getName())) {
+                    searchMethodUsages(tab.className, m.getName(), buildMethodProto(m), true);
+                    return;
+                }
+            }
+            for (com.android.tools.smali.dexlib2.iface.Field f : curDef.getFields()) {
+                if (query.equals(f.getName())) {
+                    searchFieldUsages(tab.className, f.getName(), f.getType(), 0);
+                    return;
+                }
+            }
+        }
+        if (classTree.classMap != null) {
+            for (String key : classTree.classMap.keySet()) {
+                if (key != null && (key.equals(query) || key.endsWith("/" + query) || key.equals(query.replace('.', '/')))) {
+                    searchClassUsages(key);
+                    return;
+                }
+            }
+        }
+        searchStringInClasses(query);
+    }
+
+    private static boolean isIdentChar(char c) {
+        return Character.isLetterOrDigit(c) || c == '_' || c == '$' || c == '.';
+    }
+
+    private static String buildMethodProto(com.android.tools.smali.dexlib2.iface.Method m) {
+        StringBuilder sb = new StringBuilder("(");
+        for (com.android.tools.smali.dexlib2.iface.MethodParameter p : m.getParameters()) {
+            sb.append(p.getType());
+        }
+        sb.append(')').append(m.getReturnType());
+        return sb.toString();
     }
 
     public void showClassNotfound(String targetClass) {
