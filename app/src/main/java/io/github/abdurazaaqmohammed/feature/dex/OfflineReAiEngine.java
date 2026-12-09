@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import java.io.BufferedReader;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -77,28 +78,28 @@ public final class OfflineReAiEngine {
         boolean hasHook = false;
 
         if (combined.contains("com/pairip") || combined.contains("pairip")) {
-            capabilities.add("Google PairIP / Play Integrity");
-            guides.add("1. PairIP Check: Run AP Manager -> Auto PairIP Remove + Enhanced SigKill Hook (restores orig signature & disables LicenseClient/SignatureCheck).");
+            capabilities.add("Play Integrity / PairIP Protection Signal");
+            guides.add("1. Integrity Signal (Audit Only): App references PairIP/License verification classes. Verify app signing and Play Integrity verdicts on your backend.");
         }
         if (combined.contains("get_signatures") || combined.contains("signinginfo")
                 || combined.contains("checksignatures") || combined.contains("messagedigest")) {
-            capabilities.add("APK Signature Verification");
-            guides.add("2. Signature Verification: Run APK Signature Kill (Enhanced orig APK) or return SIGNATURE_MATCH/true in verification method.");
+            capabilities.add("APK Signature / Signing-Cert Verification");
+            guides.add("2. Signature Verification (Audit Only): Class reads PackageManager signatures or MessageDigest to validate release signing keys.");
         }
         if (combined.contains("certificatepinner") || combined.contains("x509trustmanager")
                 || combined.contains("checkservertrusted") || combined.contains("hostnameverifier")
                 || combined.contains("sslerror")) {
-            capabilities.add("SSL / Certificate Pinning");
-            guides.add("3. SSL Pinning: Use 'Patch Suggestions' to bypass checkServerTrusted/CertificatePinner, or run Debug/MITM Patcher on the APK.");
-            frida.append("  // Bypass X509TrustManager / CertificatePinner if present:\n");
-            frida.append("  try { Cls.checkServerTrusted.implementation = function() { console.log('[SSL] checkServerTrusted bypassed'); }; } catch(e) {}\n");
+            capabilities.add("SSL / Certificate Pinning & TLS Audit");
+            guides.add("3. TLS / Pinning (Audit Only): Verify backup pin rotation, confirm HostnameVerifier never blindly returns true, and confirm checkServerTrusted enforces strict validation.");
+            frida.append("  // Diagnostic trace only — inspect TLS pinning calls without weakening trust:\n");
+            frida.append("  try { Cls.checkServerTrusted.implementation = function(c, t) { console.log('[TLS] checkServerTrusted auth=' + t); return this.checkServerTrusted(c, t); }; } catch(e) {}\n");
             hasHook = true;
         }
         if (combined.contains("/system/bin/su") || combined.contains("magisk")
                 || combined.contains("re.frida") || combined.contains("xposedbridge")
                 || combined.contains("isdebuggerconnected") || combined.contains("tracerpid")) {
-            capabilities.add("Root / Frida / Debugger Check");
-            guides.add("4. Anti-Tamper / Root / Frida: Apply Smart Patch Suggestion -> force detection boolean method to return false (0x0).");
+            capabilities.add("Environment / Debugger Detection Signal");
+            guides.add("4. Anti-Tamper Signal (Audit Only): Heuristic root/debugger/hook checks detected in this class. Treat client-side checks strictly as defense-in-depth alongside server checks.");
             hasHook = true;
         }
         if (combined.contains("com/android/billingclient") || combined.contains("billingclient")
@@ -141,11 +142,11 @@ public final class OfflineReAiEngine {
         if (combined.contains("talsec") || combined.contains("freerasp") || combined.contains("appguard")
                 || combined.contains("liapp") || combined.contains("appsealing") || combined.contains("promon")) {
             capabilities.add("Commercial RASP Shield (Talsec/AppGuard/LIAPP/Promon)");
-            guides.add("9. RASP Shield: Combine Signature Kill (Enhanced) + Frida Gadget Hook + Root/Frida check bypass rather than patching only one Java check.");
+            guides.add("9. RASP Shield (Audit Only): Third-party runtime shielding SDK detected; verify event telemetry callbacks and server policy.");
         }
         if (combined.contains("flutter") || combined.contains("libflutter")) {
             capabilities.add("Flutter / BoringSSL");
-            guides.add("10. Flutter Engine: Use AP Manager -> Flutter SSL Patcher to patch native ssl_crypto_x509_session_verify_cert_chain in libflutter.so.");
+            guides.add("10. Flutter Engine (Audit Only): Native libflutter.so handles TLS via bundled BoringSSL rather than Java TrustManager.");
         }
         if (capabilities.isEmpty()) {
             capabilities.add("Standard Application Logic");
@@ -157,17 +158,14 @@ public final class OfflineReAiEngine {
                 : new ArrayList<>();
 
         for (DexPatchSuggester.Suggestion s : suggestions) {
-            if (s.category != null && s.category.contains("Billing")) continue;
-            frida.append("  // Auto-detected [").append(s.category).append("] ").append(s.methodName).append("()\n");
-            if ("Z".equals(s.returnType)) {
-                boolean retVal = !"Anti-Tamper / Root / Frida".equals(s.category) && !"Ads / Update Blocker".equals(s.category);
-                frida.append("  try { Cls.").append(s.methodName).append(".overload().implementation = function() { return ")
-                        .append(retVal).append("; }; } catch(e) {}\n");
-                hasHook = true;
-            } else if ("V".equals(s.returnType)) {
-                frida.append("  try { Cls.").append(s.methodName).append(".implementation = function() {}; } catch(e) {}\n");
-                hasHook = true;
+            if (s.category != null && (s.category.contains("Billing") || s.category.contains("Security")
+                    || s.category.contains("SSL") || s.category.contains("Signature"))) {
+                continue;
             }
+            frida.append("  // Diagnostic trace [").append(s.category).append("] ").append(s.methodName).append("()\n");
+            frida.append("  try { Cls.").append(s.methodName).append(".implementation = function() { console.log('[Trace] ")
+                    .append(s.methodName).append(" called'); return this.").append(s.methodName).append(".apply(this, arguments); }; } catch(e) {}\n");
+            hasHook = true;
         }
         if (!hasHook) {
             frida.append("  // Example: hook any method and trace return value:\n");

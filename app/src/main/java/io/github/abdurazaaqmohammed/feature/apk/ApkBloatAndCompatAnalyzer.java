@@ -153,7 +153,7 @@ public final class ApkBloatAndCompatAnalyzer {
 
         StringBuilder sb = new StringBuilder();
         sb.append("=== APK BLOAT, 16KB ELF & COMPATIBILITY AUDIT ===\n");
-        sb.append("File: ").append(apk.getName()).append(" (").append(FileSize.format(apk.length())).append(")\n\n");
+        sb.append("File: ").append(apk.getName()).append(" (").append(FileSize.getHumanReadableFileSize(apk.length())).append(")\n\n");
 
         sb.append("=== 1. Size Breakdown (Compressed / Uncompressed) ===\n");
         appendSizeLine(sb, "DEX Code", dexComp, dexRaw);
@@ -165,7 +165,7 @@ public final class ApkBloatAndCompatAnalyzer {
         if (!abiComp.isEmpty()) {
             sb.append("\n=== 2. Native ABI Weight ===\n");
             for (Map.Entry<String, Long> e : abiComp.entrySet()) {
-                sb.append("  • ").append(e.getKey()).append(": ").append(FileSize.format(e.getValue())).append('\n');
+                sb.append("  • ").append(e.getKey()).append(": ").append(FileSize.getHumanReadableFileSize(e.getValue())).append('\n');
             }
         }
 
@@ -173,8 +173,8 @@ public final class ApkBloatAndCompatAnalyzer {
         int topLimit = Math.min(12, largest.size());
         for (int i = 0; i < topLimit; i++) {
             FileHeader fh = largest.get(i);
-            sb.append("  • ").append(FileSize.format(fh.getCompressedSize()))
-                    .append(" (raw ").append(FileSize.format(fh.getUncompressedSize())).append(") -> ")
+            sb.append("  • ").append(FileSize.getHumanReadableFileSize(fh.getCompressedSize()))
+                    .append(" (raw ").append(FileSize.getHumanReadableFileSize(fh.getUncompressedSize())).append(") -> ")
                     .append(fh.getFileName()).append('\n');
         }
 
@@ -194,7 +194,7 @@ public final class ApkBloatAndCompatAnalyzer {
             }
         }
         sb.append("\n=== 4. Duplicate Content Check ===\n");
-        sb.append("Estimated duplicate compressed weight (>4KB): ").append(FileSize.format(wastedBytes)).append('\n');
+        sb.append("Estimated duplicate compressed weight (>4KB): ").append(FileSize.getHumanReadableFileSize(wastedBytes)).append('\n');
         if (dupNotes.isEmpty()) sb.append("  (no significant duplicates)\n");
         else for (String dn : dupNotes) sb.append("  • ").append(dn).append('\n');
 
@@ -377,7 +377,7 @@ public final class ApkBloatAndCompatAnalyzer {
 
     private static void appendSizeLine(StringBuilder sb, String label, long comp, long raw) {
         sb.append("  • ").append(label).append(": ")
-                .append(FileSize.format(comp)).append(" / raw ").append(FileSize.format(raw)).append('\n');
+                .append(FileSize.getHumanReadableFileSize(comp)).append(" / raw ").append(FileSize.getHumanReadableFileSize(raw)).append('\n');
     }
 
     private static boolean getBoolAttr(ResXmlElement el, int attrId) {

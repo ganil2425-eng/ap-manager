@@ -48,7 +48,20 @@ public final class ExtractorIconCache {
         try {
             File f = fileOf(dir(context), pkg, versionCode);
             if (!f.isFile()) return null;
-            Bitmap bm = BitmapFactory.decodeFile(f.getAbsolutePath());
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(f.getAbsolutePath(), bounds);
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+                try { f.delete(); } catch (Exception ignored) {}
+                return null;
+            }
+            BitmapFactory.Options decodeOpts = new BitmapFactory.Options();
+            int sample = 1;
+            while ((bounds.outWidth / sample) > 256 || (bounds.outHeight / sample) > 256) {
+                sample <<= 1;
+            }
+            decodeOpts.inSampleSize = sample;
+            Bitmap bm = BitmapFactory.decodeFile(f.getAbsolutePath(), decodeOpts);
             if (bm == null) {
                 try { f.delete(); } catch (Exception ignored) {}
                 return null;
@@ -58,7 +71,7 @@ public final class ExtractorIconCache {
                 memory.put(keyOf(pkg, versionCode), d);
             }
             return d;
-        } catch (Exception ignored) {
+        } catch (Throwable ignored) {
             return null;
         }
     }
@@ -72,10 +85,13 @@ public final class ExtractorIconCache {
             File d = dir(context);
             File f = fileOf(d, pkg, versionCode);
             if (f.isFile()) return;
-            Bitmap bm = toBitmap(icon);
+            Bitmap owned = (icon instanceof BitmapDrawable bd) ? bd.getBitmap() : null;
+            Bitmap bm = owned != null ? owned : toBitmap(icon);
             if (bm == null) return;
             try (OutputStream os = new FileOutputStream(f)) {
                 bm.compress(Bitmap.CompressFormat.PNG, 100, os);
+            } finally {
+                if (owned == null) bm.recycle();
             }
             prune(d);
         } catch (Exception ignored) {}
@@ -98,8 +114,8 @@ public final class ExtractorIconCache {
                 Bitmap b = ((BitmapDrawable) drawable).getBitmap();
                 if (b != null) return b;
             }
-            int w = drawable.getIntrinsicWidth();
-            int h = drawable.getIntrinsicHeight();
+            int w = Math.min(256, drawable.getIntrinsicWidth());
+            int h = Math.min(256, drawable.getIntrinsicHeight());
             if (w <= 0) w = 96;
             if (h <= 0) h = 96;
             Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);

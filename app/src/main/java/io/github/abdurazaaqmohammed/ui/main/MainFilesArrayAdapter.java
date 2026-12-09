@@ -1386,10 +1386,26 @@ final View.OnClickListener originalClickListener;
                             Object sel = values[cmdPos];
                             if (sel instanceof File cf && cf.isFile()) checksumFiles.add(cf);
                         }
-                    } else if (file.isDirectory()) {
-                        File[] kids = file.listFiles();
-                        if (kids != null) for (File k : kids) if (k.isFile()) checksumFiles.add(k);
-                    } else {
+                    } else if (file != null && file.isDirectory()) {
+                        final File dir = file;
+                        AppExecutors.io().execute(() -> {
+                            List<File> dirFiles = new ArrayList<>();
+                            File[] kids = dir.listFiles();
+                            if (kids != null) {
+                                for (File k : kids) {
+                                    if (k.isFile()) dirFiles.add(k);
+                                }
+                            }
+                            AppExecutors.runOnUiIfAlive(context, () -> {
+                                if (dirFiles.isEmpty()) {
+                                    Extensions.showMessage(context, R.string.no_files_found);
+                                    return;
+                                }
+                                checksumDialogs.showChecksumsDialog(dirFiles);
+                            });
+                        });
+                        return;
+                    } else if (file != null) {
                         checksumFiles.add(file);
                     }
                     if (checksumFiles.isEmpty()) {

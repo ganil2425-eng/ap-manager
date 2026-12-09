@@ -544,20 +544,31 @@ public class ImageEditActivity extends BaseActivity {
         ProgressManager pm = new ProgressManager(this, true).show();
         AppExecutors.io().execute(() -> {
             try {
+                BitmapFactory.Options bounds = new BitmapFactory.Options();
+                bounds.inJustDecodeBounds = true;
+                BitmapFactory.decodeFile(workingFile.getAbsolutePath(), bounds);
+                int maxDim = 2048;
+                int sample = 1;
+                while (bounds.outWidth > 0 && bounds.outHeight > 0
+                        && ((bounds.outWidth / sample) > maxDim || (bounds.outHeight / sample) > maxDim)) {
+                    sample <<= 1;
+                }
+
                 BitmapFactory.Options opts = new BitmapFactory.Options();
                 opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
+                opts.inSampleSize = sample;
                 Bitmap src = BitmapFactory.decodeFile(workingFile.getAbsolutePath(), opts);
                 if (src == null) throw new Exception("Cannot decode image");
 
-                int cx = Math.max(0, Math.min(cropX, src.getWidth() - 1));
-                int cy = Math.max(0, Math.min(cropY, src.getHeight() - 1));
-                int cw = Math.max(1, Math.min(cropW, src.getWidth() - cx));
-                int ch = Math.max(1, Math.min(cropH, src.getHeight() - cy));
+                float sx = bounds.outWidth > 0 ? (src.getWidth() / (float) bounds.outWidth) : 1f;
+                float sy = bounds.outHeight > 0 ? (src.getHeight() / (float) bounds.outHeight) : 1f;
+                int cx = Math.max(0, Math.min(Math.round(cropX * sx), src.getWidth() - 1));
+                int cy = Math.max(0, Math.min(Math.round(cropY * sy), src.getHeight() - 1));
+                int cw = Math.max(1, Math.min(Math.round(cropW * sx), src.getWidth() - cx));
+                int ch = Math.max(1, Math.min(Math.round(cropH * sy), src.getHeight() - cy));
 
                 Bitmap cropped = Bitmap.createBitmap(src, cx, cy, cw, ch);
                 if (cropped != src) src.recycle();
-
-                int maxDim = 2048;
                 int pw = targetW;
                 int ph = targetH;
                 if (pw > maxDim || ph > maxDim) {
@@ -589,8 +600,10 @@ public class ImageEditActivity extends BaseActivity {
                             .show();
                 });
             } catch (Throwable e) {
-                pm.dismiss();
-                AppExecutors.runOnUiIfAlive(ImageEditActivity.this, () -> showError(e.getMessage() != null ? e.getMessage() : e.toString()));
+                AppExecutors.runOnUiIfAlive(ImageEditActivity.this, () -> {
+                    pm.dismiss();
+                    showError(e.getMessage() != null ? e.getMessage() : e.toString());
+                });
             }
         });
     }
@@ -654,8 +667,10 @@ public class ImageEditActivity extends BaseActivity {
                     updateInfo();
                 });
             } catch (Throwable e) {
-                pm.dismiss();
-                AppExecutors.runOnUiIfAlive(ImageEditActivity.this, () -> showError(e.getMessage() != null ? e.getMessage() : e.toString()));
+                AppExecutors.runOnUiIfAlive(ImageEditActivity.this, () -> {
+                    pm.dismiss();
+                    showError(e.getMessage() != null ? e.getMessage() : e.toString());
+                });
             }
         });
     }

@@ -114,8 +114,8 @@ public final class ApkDiffComparator {
 
         StringBuilder sb = new StringBuilder();
         sb.append("=== APK v1 vs v2 DIFF REPORT ===\n");
-        sb.append("Base (A):   ").append(a.name).append(" (").append(FileSize.format(a.fileBytes)).append(")\n");
-        sb.append("Target (B): ").append(b.name).append(" (").append(FileSize.format(b.fileBytes)).append(")\n");
+        sb.append("Base (A):   ").append(a.name).append(" (").append(FileSize.getHumanReadableFileSize(a.fileBytes)).append(")\n");
+        sb.append("Target (B): ").append(b.name).append(" (").append(FileSize.getHumanReadableFileSize(b.fileBytes)).append(")\n");
         long totalDelta = b.fileBytes - a.fileBytes;
         sb.append("Size Delta: ").append(formatSignedBytes(totalDelta)).append("\n\n");
 
@@ -306,7 +306,7 @@ public final class ApkDiffComparator {
 
     private static String formatSignedBytes(long delta) {
         if (delta == 0) return "0 B (no change)";
-        return (delta > 0 ? "+" : "-") + FileSize.format(Math.abs(delta));
+        return (delta > 0 ? "+" : "-") + FileSize.getHumanReadableFileSize(Math.abs(delta));
     }
 
     private static String toJavaName(String dexDesc) {

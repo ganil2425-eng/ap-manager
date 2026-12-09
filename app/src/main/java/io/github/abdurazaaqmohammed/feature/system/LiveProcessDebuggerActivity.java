@@ -920,12 +920,6 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
         });
     }
 
-    @Override
-    protected void onDestroy() {
-        stopLiveLogcat();
-        super.onDestroy();
-    }
-
     private void stopLiveLogcat() {
         Process p = logcatProc;
         logcatProc = null;

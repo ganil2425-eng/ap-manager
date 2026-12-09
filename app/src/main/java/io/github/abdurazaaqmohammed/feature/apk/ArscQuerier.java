@@ -29,6 +29,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.reandroid.arsc.chunk.PackageBlock;
 import com.reandroid.arsc.model.ResourceEntry;
 
+import java.lang.ref.WeakReference;
 import java.util.Locale;
 
 import com.apmanager.app.R;
@@ -36,7 +37,7 @@ import io.github.abdurazaaqmohammed.ui.UiFields;
 
 public final class ArscQuerier {
 
-    private static View floatButton;
+    private static WeakReference<View> floatButtonRef;
     private static final Handler handler = new Handler(Looper.getMainLooper());
     private static Runnable snapTask;
 
@@ -52,7 +53,8 @@ public final class ArscQuerier {
     }
 
     public static void toggleFloat(ArscEditorPlusActivity activity) {
-        if (floatButton != null && floatButton.getVisibility() == View.VISIBLE) {
+        View cur = floatButtonRef != null ? floatButtonRef.get() : null;
+        if (cur != null && cur.getVisibility() == View.VISIBLE) {
             hideFloat(activity);
             return;
         }
@@ -79,7 +81,7 @@ public final class ArscQuerier {
         params.rightMargin = (int) (16 * density);
         ViewGroup root = activity.findViewById(android.R.id.content);
         root.addView(button, params);
-        floatButton = button;
+        floatButtonRef = new WeakReference<>(button);
         final float[] down = new float[2];
         final int[] orig = new int[2];
         final boolean[] moved = new boolean[1];
@@ -134,14 +136,23 @@ public final class ArscQuerier {
             snap = true;
         }
         if (!snap) return;
+        final WeakReference<ArscEditorPlusActivity> actRef = new WeakReference<>(activity);
+        final WeakReference<View> btnRef = new WeakReference<>(button);
         snapTask = () -> {
             try {
-                ViewGroup root = activity.findViewById(android.R.id.content);
-                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) button.getLayoutParams();
+                ArscEditorPlusActivity act = actRef.get();
+                View btn = btnRef.get();
+                if (act == null || act.isFinishing() || act.isDestroyed() || btn == null) {
+                    snapTask = null;
+                    return;
+                }
+                ViewGroup root = act.findViewById(android.R.id.content);
+                if (root == null) return;
+                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) btn.getLayoutParams();
                 lp.gravity = Gravity.START | Gravity.TOP;
-                int centerX = lp.leftMargin + button.getWidth() / 2;
-                lp.leftMargin = centerX < root.getWidth() / 2 ? 0 : Math.max(0, root.getWidth() - button.getWidth());
-                button.setLayoutParams(lp);
+                int centerX = lp.leftMargin + btn.getWidth() / 2;
+                lp.leftMargin = centerX < root.getWidth() / 2 ? 0 : Math.max(0, root.getWidth() - btn.getWidth());
+                btn.setLayoutParams(lp);
             } catch (Exception ignored) {
             }
             snapTask = null;
@@ -152,13 +163,13 @@ public final class ArscQuerier {
     public static void hideFloat(ArscEditorPlusActivity activity) {
         cancelSnap();
         try {
-            if (floatButton != null) {
-                ViewGroup parent = (ViewGroup) floatButton.getParent();
-                if (parent != null) parent.removeView(floatButton);
+            View cur = floatButtonRef != null ? floatButtonRef.get() : null;
+            if (cur != null && cur.getParent() instanceof ViewGroup parent) {
+                parent.removeView(cur);
             }
         } catch (Exception ignored) {
         }
-        floatButton = null;
+        floatButtonRef = null;
     }
 
     public static void showDialog(ArscEditorPlusActivity activity) {

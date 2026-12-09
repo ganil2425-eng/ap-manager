@@ -109,7 +109,7 @@ public final class FolderDiffSyncDialog {
             if (rf == null) {
                 res.onlyLeft.add(rel);
             } else if (lf.length() != rf.length()) {
-                res.changed.add(rel + " (" + FileSize.format(lf.length()) + " vs " + FileSize.format(rf.length()) + ")");
+                res.changed.add(rel + " (" + FileSize.getHumanReadableFileSize(lf.length()) + " vs " + FileSize.getHumanReadableFileSize(rf.length()) + ")");
             } else {
                 res.identicalCount++;
             }
