@@ -178,22 +178,23 @@ public final class FeatureGuideDialog {
         ));
 
         list.add(new GuideSection(
-                "3. Offline AI RE Explainer & Register Analyzer",
-                "Offline AI (Zero Internet Needed)",
-                "[Open Class / Method] -> [AI Overview / Offline Advisor]\n"
-                        + "    -> [Opcode & Risk Analysis] -> [Free Register Check] -> [Safe Recipe]",
-                "Kya milta hai:\n"
-                        + "- Bina API key ya internet ke OfflineReAiEngine class structure, ARM64/Smali opcodes, aur safe vs risky patch locations batata hai.\n"
-                        + "- Register Analyzer `.locals` aur parameter registers (`p0..pN`) ginkar batata hai ki naya logic daalte waqt crash se kaise bachen."
+                "3. AI Studio (Online Multi-API + Offline RE Engine)",
+                "Online + Offline AI",
+                "[DEX / Class / Method] -> [AI Overview: Offline Tab or Online API Tab]\n"
+                        + "    |-- Offline: 0ms Logic Explain + Flag Scan + ARM64 Hex + Crash Fix\n"
+                        + "    |-- Online: Gemini 2.5 / OpenAI / Groq / OpenRouter / DeepSeek + Q&A Bar",
+                "Kaise use karein:\n"
+                        + "- Online AI ke liye Settings me API Key paste karein (`AIza...` Gemini ke liye, ya `sk-`/`gsk_`/`sk-or-` OpenAI/Groq/OpenRouter ke liye) aur neeche Ask AI bar me apna sawal likhein.\n"
+                        + "- Bina internet ke Offline tab aur Offline AI Studio dialog instant Smali/Java logic, config/preference flags, register usage, aur crash-cause samjhate hain."
         ));
 
         list.add(new GuideSection(
                 "4. APKS / APKM / XAPK <-> APK Converter + Splitter",
                 "App Bundles & Split Merging",
-                "[.apks/.apkm/.xapk] -> [Extract Base + Config Splits] -> [Unify Manifest & Res]\n"
-                        + "    -> [Inject SigKill + Keep Orig Cert] -> [ZipAlign + Re-Sign .apk]",
+                "[.apks/.apkm/.xapk] -> [ArchiveFile / Zip4j Extract] -> [Merge + Fallback]\n"
+                        + "    -> [Strip Vending Splits + Inject SigKill] -> [ZipAlign + Re-Sign .apk]",
                 "Kya karta hai:\n"
-                        + "- Split bundles ko single installable APK me merge karta hai aur split-required metadata clean karta hai.\n"
+                        + "- Split bundles ko single installable APK me merge karta hai aur saare Play Split metadata tags clean karta hai (duplicate-entry fallback + Zip4j safety ke saath).\n"
                         + "- Reverse mode (APK Splitter) kisi universal APK ko ABI / DPI / Language ke hisaab se lightweight .apks/.apkm/.xapk me tod sakta hai."
         ));
 
@@ -240,14 +241,14 @@ public final class FeatureGuideDialog {
         ));
 
         list.add(new GuideSection(
-                "9. APK Flow & Controller Map + Layout Tree Inspector",
-                "Architecture & Runtime UI",
-                "[AndroidManifest + classes*.dex + lib/*.so]\n"
-                        + "    -> [Entry Flow: Application -> Launcher] -> [.so JNI Bridge Map]\n"
-                        + "    -> [.io / Network / DB / UI Controllers] + [Runtime Tree Dump]",
+                "9. APK Flow & Live Flag Tracer (Running Side-by-Side)",
+                "Architecture & Live Runtime",
+                "[AndroidManifest + App DEX Classes (Max 3000)] -> [Fast Flow Cards]\n"
+                        + "[Live Process Debugger] -> [Trace Foreground Activity + Pref Flags]",
                 "Kya dikhata hai:\n"
-                        + "- Pata lagayein kaunsa class/method network, file `.io`, database, JNI `.so` library, ya UI layout control kar raha hai.\n"
-                        + "- Runtime Layout Inspector me `Tree` button se kisi bhi live screen ki view hierarchy copy karein."
+                        + "- Heavy SDK noise (Google/Ads/OkHttp) skip karke fast flow cards aur flag/pref keys dikhata hai bina OOM crash ke.\n"
+                        + "- App ke saath Live Process Debugger me `Trace Foreground Activity & Prefs` ya `Live Activity & Flag Observer` hook chala kar dekh sakte hain kaunsi screen aur flag control kar raha hai.\n"
+                        + "- Right Menu Drawer me `Switch to Dark / Day Theme` se 1-tap theme switch karein."
         ));
 
         list.add(new GuideSection(

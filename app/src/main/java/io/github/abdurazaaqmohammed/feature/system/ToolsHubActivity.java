@@ -3,6 +3,7 @@ package io.github.abdurazaaqmohammed.feature.system;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -25,6 +26,7 @@ import androidx.annotation.NonNull;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -227,6 +229,9 @@ public class ToolsHubActivity extends BaseActivity {
         List<Object> rows = buildRows(tools);
         List<PackDescriptor> filteredPacks = new ArrayList<>();
         for (PackDescriptor pack : catalog) {
+            boolean alreadyInstalled = PackManager.isInstalled(this, pack.id);
+            // Hide uninstalled lightweight packs whose functionality ships built-in; keep OCR + installed packs.
+            if (!alreadyInstalled && !"ocr".equals(pack.id)) continue;
             boolean matching = matches(pack.id, pack.title, pack.description,
                     ToolRegistry.localizeCategory(this, pack.category));
             for (PackDescriptor.ToolMeta tool : pack.tools) {
@@ -810,11 +815,13 @@ public class ToolsHubActivity extends BaseActivity {
                 bindPackCard(holder.itemView, (PackDescriptor) row);
             } else if (holder instanceof HeaderHolder) {
                 Header header = (Header) row;
-                ((HeaderHolder) holder).label.setText(header.title + "  Â·  " + header.count);
+                ((HeaderHolder) holder).label.setText(header.title + "  \u2022  " + header.count);
             } else if (holder instanceof ToolViewHolder h
                     && row instanceof PluginHost.ExternalPlugin ext) {
                 h.badge.setVisibility(View.GONE);
                 h.card.setOnLongClickListener(null);
+                h.icon.setBackground(null);
+                h.icon.setPadding(0, 0, 0, 0);
                 android.graphics.drawable.Drawable cachedIcon = PackageMetaCache.peekIcon(ext.packageName);
                 if (cachedIcon != null) {
                     h.icon.setTag(null);
@@ -843,14 +850,13 @@ public class ToolsHubActivity extends BaseActivity {
                     trusted = PluginHost.isTrusted(h.card.getContext(), ext.packageName);
                 } catch (Exception ignored) {
                 }
-                h.subtitle.setText(ext.packageName + "  â€¢  " + ToolsHubActivity.this.getString(
+                h.subtitle.setText(ext.packageName + "  \u2022  " + ToolsHubActivity.this.getString(
                         trusted ? R.string.tools_hub_trusted : R.string.tools_hub_not_trusted));
                 h.card.setOnClickListener(v -> showExternalDialog(ext));
             } else if (holder instanceof ToolViewHolder h && row instanceof PackTool entry) {
                 ToolPlugin plugin = PluginRegistry.findCustom(entry.tool.id);
                 h.icon.setImageResource(plugin == null ? R.drawable.tools_24px : plugin.iconRes(ToolsHubActivity.this));
-                ImageViewCompat.setImageTintList(h.icon, ColorStateList.valueOf(
-                        MaterialColors.getColor(h.card, android.R.attr.colorPrimary)));
+                applyToolBadge(h.icon, colorForTool(entry.tool.id));
                 h.title.setText(packToolTitle(entry.tool));
                 h.subtitle.setText(packToolSubtitle(entry.tool));
                 h.badge.setVisibility(View.GONE);
@@ -862,8 +868,7 @@ public class ToolsHubActivity extends BaseActivity {
                 });
             } else if (holder instanceof ToolViewHolder h && row instanceof SidebarAction extension) {
                 h.icon.setImageResource(ExtensionIcons.resId(ToolsHubActivity.this, extension.iconName(), R.drawable.tools_24px));
-                ImageViewCompat.setImageTintList(h.icon, ColorStateList.valueOf(
-                        MaterialColors.getColor(h.card, android.R.attr.colorPrimary)));
+                applyToolBadge(h.icon, 0xFF00ACC1);
                 h.title.setText(extension.title());
                 h.subtitle.setText(extension.id());
                 h.badge.setVisibility(View.GONE);
@@ -874,7 +879,7 @@ public class ToolsHubActivity extends BaseActivity {
                 h.card.setOnClickListener(v -> extension.open(ToolsHubActivity.this));
             } else if (holder instanceof ToolViewHolder h && row instanceof ToolPlugin plugin) {
                 h.icon.setImageResource(plugin.iconRes(ToolsHubActivity.this));
-                ImageViewCompat.setImageTintList(h.icon, ColorStateList.valueOf(MaterialColors.getColor(h.card, android.R.attr.colorPrimary)));
+                applyToolBadge(h.icon, colorForTool(plugin.id()));
                 h.title.setText(plugin.title(ToolsHubActivity.this));
                 h.subtitle.setText(plugin.subtitle(ToolsHubActivity.this));
                 h.badge.setVisibility(View.GONE);
@@ -892,7 +897,7 @@ public class ToolsHubActivity extends BaseActivity {
             } else if (holder instanceof ToolViewHolder h) {
                 ToolRegistry.ToolItem item = (ToolRegistry.ToolItem) row;
                 h.icon.setImageResource(item.iconRes());
-                ImageViewCompat.setImageTintList(h.icon, ColorStateList.valueOf(MaterialColors.getColor(h.card.getContext(), android.R.attr.colorPrimary, 0xFF000000)));
+                applyToolBadge(h.icon, colorForTool(item.id()));
                 h.title.setText(item.title());
                 h.subtitle.setText(item.subtitle());
                 boolean needsPack = "screen_ocr".equals(item.id())
@@ -909,6 +914,31 @@ public class ToolsHubActivity extends BaseActivity {
         public int getItemCount() {
             return rows.size();
         }
+    }
+
+    private void applyToolBadge(ImageView icon, int accentColor) {
+        float d = icon.getResources().getDisplayMetrics().density;
+        int pad = Math.round(9 * d);
+        icon.setPadding(pad, pad, pad, pad);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(11f * d);
+        bg.setColor(ColorUtils.setAlphaComponent(accentColor, 44));
+        icon.setBackground(bg);
+        ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(accentColor));
+    }
+
+    private static int colorForTool(String id) {
+        if (id == null) return 0xFF42A5F5;
+        return switch (id) {
+            case "mcp_server", "web_preview_studio", "web_live_reload", "web_responsive_inspector",
+                    "web_js_console", "web_project_preview", "screen_ocr",
+                    "dev_workbench", "ssl_pin_generator", "folder_diff" -> 0xFF00ACC1; // Cyan
+            case "frida_console", "live_debugger", "logcat", "layout", "jiagu_dumper",
+                    "elf_inspector" -> 0xFF8E24AA; // Purple
+            case "file_crypto", "recycle_bin", "partition_dumper" -> 0xFFE53935; // Red
+            case "extract", "app_ops", "set_edit", "sqlite_editor", "tool_updates" -> 0xFFFB8C00; // Amber
+            default -> 0xFF1E88E5; // Electric Blue (documents, ftp_server, network_client, wifi, storagemanager, shell)
+        };
     }
     private static class PackHolder extends RecyclerView.ViewHolder {
         PackHolder(@NonNull View itemView) {

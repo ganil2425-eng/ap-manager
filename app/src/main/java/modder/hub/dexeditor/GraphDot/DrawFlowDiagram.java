@@ -73,7 +73,7 @@ public class DrawFlowDiagram {
 			while ((line = smaliFile.readLine()) != null) {
 				String trimLine = line.trim();
 				if (!trimLine.isEmpty()) {
-					String[] splitLine = trimLine.split(" ");
+					String[] splitLine = trimLine.split("\\s+");
 					if (".class".equals(splitLine[0])) {
 						classInSmali.setClassName(splitLine[splitLine.length - 1]);
 					} else if (".method".equals(splitLine[0])) {
@@ -83,7 +83,7 @@ public class DrawFlowDiagram {
 						} else {
 							curMethodName = null;
 						}
-					} else if (".end method".equals(splitLine[0])) {
+					} else if (".end".equals(splitLine[0]) && splitLine.length > 1 && "method".equals(splitLine[1])) {
 						curMethodName = null;
 					} else {
 						addMethodIns(trimLine, lineIndex + 1);
@@ -97,11 +97,15 @@ public class DrawFlowDiagram {
 	}
 
 	private boolean containsMethod(String methodName) {
-		if (methodsToDraw != null) {
-			for (String method : methodsToDraw) {
-				if (method.equals(methodName) || method.equals(methodName.substring(0, methodName.indexOf("(")))) {
-					return true;
-				}
+		if (methodsToDraw == null || methodName == null) return false;
+		int paren = methodName.indexOf('(');
+		String shortName = paren > 0 ? methodName.substring(0, paren) : methodName;
+		for (String method : methodsToDraw) {
+			if (method == null) continue;
+			int mParen = method.indexOf('(');
+			String mShort = mParen > 0 ? method.substring(0, mParen) : method;
+			if (method.equals(methodName) || method.equals(shortName) || mShort.equals(shortName)) {
+				return true;
 			}
 		}
 		return false;
@@ -124,9 +128,10 @@ public class DrawFlowDiagram {
 	}
 
 	public String drawMethodFlowDiagram(Method method) {
-		String methodName = method.getMethodName();
+		if (method == null) return "digraph G { start[label=\"start\"] }";
 		StringBuilder dotStr = new StringBuilder("digraph G{\n\tstart[label=\"start\"]\n");
-		for (int index = 0; index < method.getInstructions().size(); index++) {
+		int maxIns = Math.min(method.getInstructions().size(), 600);
+		for (int index = 0; index < maxIns; index++) {
 			Instruction ins = method.getInstructions().get(index);
 			if (index == 0) {
 				dotStr.append("\tnode[shape=record];\n");
@@ -174,8 +179,19 @@ public class DrawFlowDiagram {
 		"\tedge[color=black]\n";
 	}
 
+	private static String escapeDotLabel(String s) {
+		if (s == null) return "";
+		return s.replace("\\", "\\\\")
+				.replace("\"", "\\\"")
+				.replace("<", "\\<")
+				.replace(">", "\\>")
+				.replace("{", "\\{")
+				.replace("}", "\\}")
+				.replace("|", "\\|");
+	}
+
 	private String getDotStrForNode(Instruction instruction) {
 		String label = instruction.getIns().startsWith("return") ? "style=filled,fillcolor=yellow" : "";
-		return "\tnode_" + instruction.getLineNum() + " [label=\"<f0>" + instruction.getLineNum() + "|<f1>" + instruction.getIns() + "\"" + label + "];\n";
+		return "\tnode_" + instruction.getLineNum() + " [label=\"<f0>" + instruction.getLineNum() + "|<f1>" + escapeDotLabel(instruction.getIns()) + "\"" + label + "];\n";
 	}
 }

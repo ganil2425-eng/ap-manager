@@ -158,6 +158,7 @@ import modder.hub.dexeditor.utils.RegexGuard;
 import modder.hub.dexeditor.utils.UIHelper;
 import modder.hub.dexeditor.views.AlertCircularProgress;
 import modder.hub.dexeditor.views.AlertProgress;
+import modder.hub.dexeditor.views.DexMethodXrefDialog;
 import modder.hub.dexeditor.views.FastScrollerRecyclerView;
 import modder.hub.dexeditor.views.SmaliInstructionsDialog;
 import modder.hub.dexeditor.views.TextActionWindow;
@@ -561,6 +562,7 @@ public class DexEditorActivity extends BaseActivity {
         ImageButton btnUndo = findViewById(R.id.btn_undo);
         ImageButton btnRedo = findViewById(R.id.btn_redo);
         ImageButton btnSave = findViewById(R.id.btn_save);
+        ImageButton btnSearch = findViewById(R.id.btn_search);
         ImageButton btnEdit = findViewById(R.id.btn_edit);
         ImageButton btnFile = findViewById(R.id.btn_file);
 
@@ -570,7 +572,7 @@ public class DexEditorActivity extends BaseActivity {
         ColorStateList buttonTint = new ColorStateList(
                 new int[][]{ {-android.R.attr.state_enabled}, {} },
                 new int[]{ (onSurfaceColor() & 0x00FFFFFF) | 0x61000000, onSurfaceColor() });
-        ImageButton[] toolbarButtons = {btnUndo, btnRedo, btnSave, btnEdit, btnFile};
+        ImageButton[] toolbarButtons = {btnUndo, btnRedo, btnSave, btnSearch, btnEdit, btnFile};
         for (ImageButton button : toolbarButtons) {
             if (button != null) button.setImageTintList(buttonTint);
         }
@@ -590,6 +592,10 @@ public class DexEditorActivity extends BaseActivity {
             }
         });
         if (btnSave != null) btnSave.setOnClickListener(v -> saveCurrentTab());
+        if (btnSearch != null) btnSearch.setOnClickListener(v -> {
+            UnifiedEditorFragment f = getCurrentFragment();
+            if (f != null) f.toggleOrShowSearchPanel();
+        });
         if (btnEdit != null) btnEdit.setOnClickListener(v -> {
             UnifiedEditorFragment f = getCurrentFragment();
             if (f != null) f.showEditMenu(btnEdit);
@@ -674,7 +680,9 @@ public class DexEditorActivity extends BaseActivity {
 
         new TabLayoutMediator(explorerTabLayout, explorerViewPager, (tab, position) -> {
             String[] titles = {getString(R.string.explorer), getString(R.string.history_tab), getString(R.string.search_tab), getString(R.string.strings_tab)};
+            int[] icons = {R.drawable.ic_folder_mt, R.drawable.ic_history, R.drawable.baseline_search_24, R.drawable.ic_translate_mt};
             tab.setText(titles[position]);
+            tab.setIcon(icons[position]);
         }).attach();
 
         explorerTabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
@@ -867,6 +875,8 @@ public class DexEditorActivity extends BaseActivity {
         findViewById(R.id.btn_undo).setVisibility(smaliBtnVis);
         findViewById(R.id.btn_redo).setVisibility(smaliBtnVis);
         findViewById(R.id.btn_save).setVisibility(smaliBtnVis);
+        View searchBtn = findViewById(R.id.btn_search);
+        if (searchBtn != null) searchBtn.setVisibility(showFileBtn ? View.VISIBLE : View.GONE);
         findViewById(R.id.btn_edit).setVisibility(smaliBtnVis);
         findViewById(R.id.btn_file).setVisibility(showFileBtn ? View.VISIBLE : View.GONE);
 
@@ -975,6 +985,8 @@ public class DexEditorActivity extends BaseActivity {
             if (customPatchItem != null) customPatchItem.setVisible(isSmali);
             MenuItem findUsagesItem = menu.findItem(R.id.dex_find_usages);
             if (findUsagesItem != null) findUsagesItem.setVisible(isCodeEditable);
+            MenuItem xrefsItem = menu.findItem(R.id.dex_method_xrefs);
+            if (xrefsItem != null) xrefsItem.setVisible(isCodeEditable);
             MenuItem regAnalyzerItem = menu.findItem(R.id.smali_register_analyzer);
             if (regAnalyzerItem != null) regAnalyzerItem.setVisible(isSmali);
             MenuItem patchAuditItem = menu.findItem(R.id.dex_patch_audit);
@@ -1193,6 +1205,12 @@ public class DexEditorActivity extends BaseActivity {
             } else if (id == R.id.dex_find_usages) {
                 if (currentTabIndex >= 0 && currentTabIndex < tabs.size()) {
                     findUsagesFromEditorCursor(tabs.get(currentTabIndex), editorFragment);
+                }
+                return true;
+            } else if (id == R.id.dex_method_xrefs) {
+                if (currentTabIndex >= 0 && currentTabIndex < tabs.size()) {
+                    EditorTab curTab = tabs.get(currentTabIndex);
+                    DexMethodXrefDialog.showForClassOrCursor(this, curTab.className, extractTokenAtCursor(editorFragment));
                 }
                 return true;
             } else if (id == R.id.smali_register_analyzer) {
@@ -2475,26 +2493,28 @@ public class DexEditorActivity extends BaseActivity {
         }
     }
 
-    private void findUsagesFromEditorCursor(EditorTab tab, UnifiedEditorFragment fragment) {
-        if (tab == null || fragment == null || fragment.getEditor() == null || classTree == null) return;
+    private String extractTokenAtCursor(UnifiedEditorFragment fragment) {
+        if (fragment == null || fragment.getEditor() == null) return "";
         CodeEditor ed = fragment.getEditor();
         Cursor cur = ed.getCursor();
         Content content = ed.getText();
-        String query = "";
         if (cur.isSelected()) {
-            query = content.subSequence(cur.getLeft(), cur.getRight()).toString().trim();
-        } else {
-            int lineIdx = cur.getLeftLine();
-            int col = cur.getLeftColumn();
-            String line = content.getLineString(lineIdx);
-            if (!line.isEmpty()) {
-                int s = Math.min(col, line.length());
-                int e = s;
-                while (s > 0 && isIdentChar(line.charAt(s - 1))) s--;
-                while (e < line.length() && isIdentChar(line.charAt(e))) e++;
-                query = line.substring(s, e).trim();
-            }
+            return content.subSequence(cur.getLeft(), cur.getRight()).toString().trim();
         }
+        int lineIdx = cur.getLeftLine();
+        int col = cur.getLeftColumn();
+        String line = content.getLineString(lineIdx);
+        if (line.isEmpty()) return "";
+        int s = Math.min(col, line.length());
+        int e = s;
+        while (s > 0 && isIdentChar(line.charAt(s - 1))) s--;
+        while (e < line.length() && isIdentChar(line.charAt(e))) e++;
+        return line.substring(s, e).trim();
+    }
+
+    private void findUsagesFromEditorCursor(EditorTab tab, UnifiedEditorFragment fragment) {
+        if (tab == null || fragment == null || fragment.getEditor() == null || classTree == null) return;
+        String query = extractTokenAtCursor(fragment);
         if (query.isEmpty()) {
             Extensions.showMessage(this, "Select or place cursor on a method, field, class, or string first.");
             return;
@@ -2542,7 +2562,7 @@ public class DexEditorActivity extends BaseActivity {
         Notify_MT.Notify(this, getString(R.string.error), "Class not found: " + targetClass, "Close");
     }
 
-    private void openClassWithMethod(String className, String methodName) {
+    public void openClassWithMethod(String className, String methodName) {
         openClass(className);
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             UnifiedEditorFragment fragment = getCurrentFragment();

@@ -87,16 +87,15 @@ public final class McpZipTools {
                 throw new McpJson.McpToolException("Entry not found in archive: " + entry);
             }
             return header;
-        } catch (ZipException e) {
+        } catch (IOException e) {
             throw new McpJson.McpToolException("ZIP error: " + e.getMessage());
         }
     }
 
     public JsonObject list(JsonObject args) throws McpJson.McpToolException {
         File zipPath = resolveZip(McpJson.reqStr(args, "zip"), false);
-        ZipFile zf = zip(zipPath, passwordOf(args));
         JsonArray entries = new JsonArray();
-        try {
+        try (ZipFile zf = zip(zipPath, passwordOf(args))) {
             if (!zf.isValidZipFile()) {
                 throw new McpJson.McpToolException("Not a valid ZIP archive: " + zipPath.getPath());
             }
@@ -116,7 +115,7 @@ public final class McpZipTools {
                 entry.addProperty("modified", header.getLastModifiedTimeEpoch());
                 entries.add(entry);
             }
-        } catch (ZipException e) {
+        } catch (IOException e) {
             throw new McpJson.McpToolException("ZIP error: " + e.getMessage());
         }
         JsonObject result = new JsonObject();
@@ -129,8 +128,7 @@ public final class McpZipTools {
     public JsonObject read(JsonObject args) throws McpJson.McpToolException {
         File zipPath = resolveZip(McpJson.reqStr(args, "zip"), false);
         String entry = McpJson.reqStr(args, "entry");
-        ZipFile zf = zip(zipPath, passwordOf(args));
-        try {
+        try (ZipFile zf = zip(zipPath, passwordOf(args))) {
             FileHeader header = header(zf, entry);
             if (header.isDirectory()) {
                 throw new McpJson.McpToolException("Entry is a directory: " + entry);
@@ -145,7 +143,7 @@ public final class McpZipTools {
             result.addProperty("size", bytes.length);
             result.addProperty("content", new String(bytes, StandardCharsets.UTF_8));
             return result;
-        } catch (ZipException e) {
+        } catch (IOException e) {
             throw new McpJson.McpToolException("ZIP error (wrong password?): " + e.getMessage());
         }
     }
@@ -153,8 +151,7 @@ public final class McpZipTools {
     public JsonObject readBytes(JsonObject args) throws McpJson.McpToolException {
         File zipPath = resolveZip(McpJson.reqStr(args, "zip"), false);
         String entry = McpJson.reqStr(args, "entry");
-        ZipFile zf = zip(zipPath, passwordOf(args));
-        try {
+        try (ZipFile zf = zip(zipPath, passwordOf(args))) {
             FileHeader header = header(zf, entry);
             if (header.getUncompressedSize() > McpFileTools.MAX_TRANSFER_BYTES) {
                 throw new McpJson.McpToolException("Entry too large (" + header.getUncompressedSize()
@@ -167,7 +164,7 @@ public final class McpZipTools {
             result.addProperty("size", bytes.length);
             result.addProperty("base64", Base64.encodeToString(bytes, Base64.NO_WRAP));
             return result;
-        } catch (ZipException e) {
+        } catch (IOException e) {
             throw new McpJson.McpToolException("ZIP error (wrong password?): " + e.getMessage());
         }
     }

@@ -37,6 +37,8 @@ import android.graphics.Canvas;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -80,6 +82,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -563,16 +566,25 @@ public class ApkInfoDialogs {
                 label.setText(ApkMoreMenuOrder.labelFor(context, actionId));
 
                 int iconRes = ApkMoreMenuOrder.iconFor(actionId);
+                int badgeColor = ApkMoreMenuOrder.colorFor(actionId);
                 Drawable drawable = ResourcesCompat.getDrawable(
                         context.getResources(), iconRes, context.getTheme());
+                Drawable startBadge = null;
+                int boxSize = Extensions.dp2px(context, 34);
                 if (drawable != null) {
                     drawable = DrawableCompat.wrap(drawable).mutate();
-                    int size = Extensions.dp2px(context, 24);
-                    drawable.setBounds(0, 0, size, size);
-                    DrawableCompat.setTint(drawable, MaterialColors.getColor(label, android.R.attr.colorPrimary));
+                    DrawableCompat.setTint(drawable, badgeColor);
+                    GradientDrawable badgeBg = new GradientDrawable();
+                    badgeBg.setCornerRadius(Extensions.dp2px(context, 9));
+                    badgeBg.setColor(ColorUtils.setAlphaComponent(badgeColor, 42));
+                    LayerDrawable layer = new LayerDrawable(new Drawable[]{badgeBg, drawable});
+                    int inset = Extensions.dp2px(context, 6);
+                    layer.setLayerInset(1, inset, inset, inset, inset);
+                    layer.setBounds(0, 0, boxSize, boxSize);
+                    startBadge = layer;
                 }
-                label.setCompoundDrawablesRelative(drawable, null, null, null);
-                label.setCompoundDrawablePadding(Extensions.dp2px(context, 8));
+                label.setCompoundDrawablesRelative(startBadge, null, null, null);
+                label.setCompoundDrawablePadding(Extensions.dp2px(context, 12));
 
                 boolean enabled = true;
                 if (ApkMoreMenuOrder.IL2CPP.equals(actionId)) enabled = nativeState[0];
@@ -990,6 +1002,12 @@ public class ApkInfoDialogs {
             ApkPatchAdvisor.show(context, dialogUtil, this, file);
         } else if (ApkMoreMenuOrder.APK_FLOW.equals(actionId)) {
             ApkArchitectureFlowAnalyzer.show(context, dialogUtil, file);
+        } else if (ApkMoreMenuOrder.SDK_CONTROL_MAP.equals(actionId)) {
+            ApkSdkControlMapper.show(context, dialogUtil, file);
+        } else if (ApkMoreMenuOrder.APK_BLOAT_CHECK.equals(actionId)) {
+            ApkBloatAndCompatAnalyzer.show(context, dialogUtil, file);
+        } else if (ApkMoreMenuOrder.APK_DIFF.equals(actionId)) {
+            ApkDiffComparator.pickAndCompare(context, dialogUtil, file);
         } else if (ApkMoreMenuOrder.PERF_FIXER.equals(actionId)) {
             ApkPerformanceFixer.show(context, dialogUtil, file);
         } else if (ApkMoreMenuOrder.PROTECTION_REMOVER.equals(actionId)) {

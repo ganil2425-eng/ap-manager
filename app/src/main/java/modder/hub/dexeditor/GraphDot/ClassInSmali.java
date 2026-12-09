@@ -58,18 +58,16 @@ public class ClassInSmali {
         return methodDict;
     }
 
-    public void setClassName(String className) throws Exception {
-        if (this.className != null) {
-            throw new Exception("More than one class in smali file!");
+    public void setClassName(String className) {
+        if (this.className == null) {
+            this.className = className;
         }
-        this.className = className;
     }
 
-    public void addMethod(String methodName) throws Exception {
-        if (methodDict.containsKey(methodName)) {
-            throw new Exception("There are methods with the same name\nmethod name = " + methodName);
+    public void addMethod(String methodName) {
+        if (methodName != null && !methodDict.containsKey(methodName)) {
+            methodDict.put(methodName, new Method(methodName));
         }
-        methodDict.put(methodName, new Method(methodName));
     }
 
     public void addMethodIns(String methodName, String ins, int lineNum) {

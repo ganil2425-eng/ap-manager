@@ -74,7 +74,7 @@ public class ElfParser implements AutoCloseable {
     public static final class ProgramHeader {
         public int type;
         public int flags;
-        public long offset, vaddr, filesz, memsz;
+        public long offset, vaddr, filesz, memsz, align;
 
         public String flagsToString() {
             return ((flags & 4) != 0 ? "R" : "-")
@@ -302,6 +302,7 @@ public class ElfParser implements AutoCloseable {
                 raf.skipBytes(8); // paddr
                 ph.filesz = readU64();
                 ph.memsz = readU64();
+                ph.align = readU64();
             } else {
                 ph.offset = readU32();
                 ph.vaddr = readU32() & 0xFFFFFFFFL;
@@ -309,6 +310,7 @@ public class ElfParser implements AutoCloseable {
                 ph.filesz = readU32() & 0xFFFFFFFFL;
                 ph.memsz = readU32() & 0xFFFFFFFFL;
                 ph.flags = (int) readU32();
+                ph.align = readU32() & 0xFFFFFFFFL;
             }
             segments[i] = ph;
         }

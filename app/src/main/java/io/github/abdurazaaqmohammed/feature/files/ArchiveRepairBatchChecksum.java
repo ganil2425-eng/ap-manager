@@ -161,7 +161,13 @@ public final class ArchiveRepairBatchChecksum {
                     }
                     if (entry == null) break;
                     String entryName = entry.getName();
-                    if (entryName == null || entryName.contains("..") || !seen.add(entryName)) continue;
+                    if (entryName == null) continue;
+                    entryName = entryName.replace('\\', '/');
+                    while (entryName.startsWith("/")) entryName = entryName.substring(1);
+                    if (entryName.isEmpty() || entryName.startsWith("..") || entryName.contains("/../")
+                            || entryName.endsWith("/..") || entryName.contains("..") || !seen.add(entryName)) {
+                        continue;
+                    }
                     try {
                         ZipEntry copy = new ZipEntry(entryName);
                         if (entry.getTime() >= 0) copy.setTime(entry.getTime());

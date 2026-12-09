@@ -12,11 +12,14 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Editable;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -52,11 +55,13 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.Fragment;
 
 import android.view.inputmethod.InputMethodManager;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.eclipse.tm4e.core.registry.IGrammarSource;
@@ -73,6 +78,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -244,8 +250,12 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private SymbolDrawerView symbolInputView;
     private SoraSymbolActionHost symbolActionHost;
     private EditText searchInput, replaceInput;
-    private View btnSearchPrev, btnSearchNext, btnReplaceToggle, btnSearchMenu, btnStopSearch;
-    private MaterialButton btnReplaceAll;
+    private View btnSearchPrev, btnSearchNext, btnReplaceToggle, btnSearchMenu, btnStopSearch, btnSearchClear;
+    private TextView tvSearchCount, chipSearchCase, chipSearchRegex, chipSearchWord;
+    private MaterialButton btnReplaceOne, btnReplaceAll;
+    private final AtomicInteger searchCountSeq = new AtomicInteger();
+    private final Handler searchCountHandler = new Handler(Looper.getMainLooper());
+    private Runnable pendingSearchCount;
     //private SymbolInputView symbolInput;
     private ProgressBar loadingProgress;
     private TextView textviewLineNo, methodName, textviewLeft;
@@ -470,9 +480,15 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         btnSearchPrev = view.findViewById(R.id.btn_search_prev);
         btnSearchNext = view.findViewById(R.id.btn_search_next);
         btnReplaceToggle = view.findViewById(R.id.btn_replace_toggle);
+        btnReplaceOne = view.findViewById(R.id.btn_replace_one);
         btnReplaceAll = view.findViewById(R.id.btn_replace_all);
         btnSearchMenu = view.findViewById(R.id.btn_search_menu);
         btnStopSearch = view.findViewById(R.id.btn_stop_search);
+        btnSearchClear = view.findViewById(R.id.btn_search_clear);
+        tvSearchCount = view.findViewById(R.id.tv_search_count);
+        chipSearchCase = view.findViewById(R.id.chip_search_case);
+        chipSearchRegex = view.findViewById(R.id.chip_search_regex);
+        chipSearchWord = view.findViewById(R.id.chip_search_word);
 //        symbolInput = view.findViewById(R.id.symbol_input);
 //        symbolInputContainer = view.findViewById(R.id.symbol_input_container);
         loadingProgress = view.findViewById(R.id.loading_progress);
@@ -609,19 +625,69 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
     private void setupSearchListeners() {
         btnSearchPrev.setOnClickListener(v -> goToMatch(false));
         btnSearchNext.setOnClickListener(v -> goToMatch(true));
+        if (btnSearchClear != null) {
+            btnSearchClear.setOnClickListener(v -> {
+                searchInput.setText("");
+                if (editor != null) editor.getSearcher().stopSearch();
+                updateSearchCountLabel(-1, 0);
+            });
+        }
+        searchInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (btnSearchClear != null) {
+                    btnSearchClear.setVisibility(s != null && s.length() > 0 ? View.VISIBLE : View.GONE);
+                }
+                scheduleMatchCount();
+            }
+        });
         searchInput.setOnEditorActionListener((v, actionId, event) -> {
             performSearch();
             return true;
         });
         btnReplaceToggle.setOnClickListener(v -> {
-            if (!replaceMode) {
-                replaceMode = true;
-                replacePanel.setVisibility(View.VISIBLE);
-            } else {
-                performReplace();
+            replaceMode = !replaceMode;
+            replacePanel.setVisibility(replaceMode ? View.VISIBLE : View.GONE);
+            if (replaceMode && replaceInput != null) {
+                replaceInput.requestFocus();
             }
         });
-        btnReplaceAll.setOnClickListener(v -> performReplaceAll());
+        if (btnReplaceOne != null) {
+            btnReplaceOne.setOnClickListener(v -> {
+                performReplace();
+                scheduleMatchCount();
+            });
+        }
+        btnReplaceAll.setOnClickListener(v -> {
+            performReplaceAll();
+            scheduleMatchCount();
+        });
+        if (chipSearchCase != null) {
+            chipSearchCase.setOnClickListener(v -> {
+                matchCase = !matchCase;
+                syncSearchFilterChips();
+                if (!TextUtils.isEmpty(searchInput.getText())) performSearch();
+            });
+        }
+        if (chipSearchRegex != null) {
+            chipSearchRegex.setOnClickListener(v -> {
+                regex = !regex;
+                if (regex) wholeWord = false;
+                syncSearchFilterChips();
+                if (!TextUtils.isEmpty(searchInput.getText())) performSearch();
+            });
+        }
+        if (chipSearchWord != null) {
+            chipSearchWord.setOnClickListener(v -> {
+                wholeWord = !wholeWord;
+                if (wholeWord) regex = false;
+                syncSearchFilterChips();
+                if (!TextUtils.isEmpty(searchInput.getText())) performSearch();
+            });
+        }
+        syncSearchFilterChips();
         btnSearchMenu.setOnClickListener(v -> {
             PopupMenu popupMenu = new PopupMenu(requireContext(), btnSearchMenu);
             popupMenu.getMenu().add(0, 1, 0, R.string.regex).setCheckable(true).setChecked(regex);
@@ -630,20 +696,126 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
             popupMenu.setOnMenuItemClickListener(item -> {
                 item.setChecked(!item.isChecked());
                 switch (item.getItemId()) {
-                    case 1: regex = item.isChecked(); break;
-                    case 2: wholeWord = item.isChecked(); break;
+                    case 1: regex = item.isChecked(); if (regex) wholeWord = false; break;
+                    case 2: wholeWord = item.isChecked(); if (wholeWord) regex = false; break;
                     case 3: matchCase = item.isChecked(); break;
                 }
+                syncSearchFilterChips();
+                if (!TextUtils.isEmpty(searchInput.getText())) performSearch();
                 return true;
             });
             popupMenu.show();
         });
-        btnStopSearch.setOnClickListener(v -> {
-            editor.getSearcher().stopSearch();
-            searchPanel.setVisibility(View.GONE);
-            replaceMode = false;
-            replacePanel.setVisibility(View.GONE);
-        });
+        btnStopSearch.setOnClickListener(v -> hideSearchPanel());
+    }
+
+    private void syncSearchFilterChips() {
+        if (!isAdded() || getContext() == null) return;
+        styleSearchChip(chipSearchCase, matchCase);
+        styleSearchChip(chipSearchRegex, regex);
+        styleSearchChip(chipSearchWord, wholeWord);
+    }
+
+    private void styleSearchChip(TextView chip, boolean active) {
+        if (chip == null || getContext() == null) return;
+        float d = getResources().getDisplayMetrics().density;
+        int primary = MaterialColors.getColor(chip, android.R.attr.colorPrimary);
+        int onSurfaceVar = MaterialColors.getColor(chip, com.google.android.material.R.attr.colorOnSurfaceVariant);
+        int bgColor = active
+                ? ColorUtils.setAlphaComponent(primary, 42)
+                : MaterialColors.getColor(chip, com.google.android.material.R.attr.colorSurfaceContainerHigh);
+        int strokeColor = active
+                ? primary
+                : MaterialColors.getColor(chip, com.google.android.material.R.attr.colorOutlineVariant);
+        GradientDrawable gd = new GradientDrawable();
+        gd.setCornerRadius(9f * d);
+        gd.setColor(bgColor);
+        gd.setStroke(Math.max(1, Math.round(d)), strokeColor);
+        chip.setBackground(gd);
+        chip.setTextColor(active ? primary : onSurfaceVar);
+    }
+
+    private void scheduleMatchCount() {
+        if (searchInput == null || editor == null || !isAdded()) return;
+        if (pendingSearchCount != null) {
+            searchCountHandler.removeCallbacks(pendingSearchCount);
+        }
+        CharSequence qSeq = searchInput.getText();
+        String q = qSeq == null ? "" : qSeq.toString();
+        if (q.isEmpty()) {
+            searchCountSeq.incrementAndGet();
+            updateSearchCountLabel(-1, 0);
+            return;
+        }
+        final int seq = searchCountSeq.incrementAndGet();
+        final boolean isRe = regex;
+        final boolean isWord = wholeWord;
+        final boolean isCase = matchCase;
+        pendingSearchCount = () -> {
+            if (!isAdded() || editor == null || editor.isReleased() || searchCountSeq.get() != seq) return;
+            final Content content = editor.getText();
+            if (content == null) return;
+            final int totalLen = content.length();
+            if (totalLen > 3_000_000) {
+                updateSearchCountLabel(0, 9999);
+                return;
+            }
+            final String snapshot = content.toString();
+            AppExecutors.io().execute(() -> {
+                int total = 0;
+                try {
+                    int flags = isCase ? 0 : (Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+                    String patStr = isRe ? q : (isWord ? "\\b" + Pattern.quote(q) + "\\b" : Pattern.quote(q));
+                    Matcher m = Pattern.compile(patStr, flags).matcher(snapshot);
+                    while (m.find()) {
+                        total++;
+                        if (total >= 9999) break;
+                    }
+                } catch (Exception ignored) {
+                    total = -2; // invalid regex
+                }
+                final int countFinal = total;
+                AppExecutors.runOnUiIfAlive(getActivity(), () -> {
+                    if (isAdded() && searchCountSeq.get() == seq) {
+                        updateSearchCountLabel(0, countFinal);
+                    }
+                });
+            });
+        };
+        searchCountHandler.postDelayed(pendingSearchCount, 220L);
+    }
+
+    private void updateSearchCountLabel(int current, int total) {
+        if (tvSearchCount == null) return;
+        if (total < 0) {
+            if (total == -2) {
+                tvSearchCount.setText("!");
+                tvSearchCount.setVisibility(View.VISIBLE);
+            } else {
+                tvSearchCount.setVisibility(View.GONE);
+            }
+            return;
+        }
+        tvSearchCount.setText(total >= 9999 ? "9999+" : (total + "x"));
+        tvSearchCount.setVisibility(View.VISIBLE);
+    }
+
+    public void hideSearchPanel() {
+        try {
+            if (editor != null) editor.getSearcher().stopSearch();
+        } catch (Exception ignored) {}
+        if (searchPanel != null) searchPanel.setVisibility(View.GONE);
+        replaceMode = false;
+        if (replacePanel != null) replacePanel.setVisibility(View.GONE);
+    }
+
+    public void toggleOrShowSearchPanel() {
+        if (searchPanel == null) return;
+        if (searchPanel.getVisibility() == View.VISIBLE) {
+            hideSearchPanel();
+        } else {
+            showSearchPanel();
+        }
     }
 
     private void initializeLogic() {
@@ -1340,7 +1512,40 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         isNavigating = false;
     }
 
-        public void showSearchPanel() { searchPanel.setVisibility(View.VISIBLE); }
+        public void showSearchPanel() {
+            if (searchPanel == null) return;
+            searchPanel.setVisibility(View.VISIBLE);
+            syncSearchFilterChips();
+            try {
+                if (editor != null && editor.getCursor() != null && editor.getCursor().isSelected()) {
+                    Cursor c = editor.getCursor();
+                    int sl = c.getLeftLine();
+                    int el = c.getRightLine();
+                    if (sl == el) {
+                        String sel = editor.getText().subContent(sl, c.getLeftColumn(), el, c.getRightColumn()).toString();
+                        if (!sel.isEmpty() && sel.length() <= 80 && !sel.contains("\n")) {
+                            searchInput.setText(sel);
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+            if (searchInput != null) {
+                if (btnSearchClear != null) {
+                    btnSearchClear.setVisibility(searchInput.getText() != null && searchInput.getText().length() > 0 ? View.VISIBLE : View.GONE);
+                }
+                searchInput.requestFocus();
+                searchInput.selectAll();
+                searchInput.post(() -> {
+                    try {
+                        if (getContext() != null) {
+                            InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+                            if (imm != null) imm.showSoftInput(searchInput, InputMethodManager.SHOW_IMPLICIT);
+                        }
+                    } catch (Exception ignored) {}
+                });
+            }
+            scheduleMatchCount();
+        }
 
     /** Moves the cursor to the start of the current line, recording the old position. */
     public void jumpToStartOfLine() {
@@ -1487,6 +1692,9 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
 
     @Override
     public void onDestroyView() {
+        searchCountSeq.incrementAndGet();
+        searchCountHandler.removeCallbacksAndMessages(null);
+        pendingSearchCount = null;
         if (symbolInputView != null) {
             symbolInputView.setOnSymbolActionListener(null);
             symbolInputView.setOnOpenManagerListener(null);

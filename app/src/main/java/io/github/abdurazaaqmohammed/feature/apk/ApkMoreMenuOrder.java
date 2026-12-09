@@ -56,10 +56,13 @@ public final class ApkMoreMenuOrder {
     public static final String LIVE_PATCH = "live_patch";
     public static final String COMPAT_PATCH = "compat_patch";
     public static final String INTENT_TESTER = "intent_tester";
+    public static final String SDK_CONTROL_MAP = "sdk_control_map";
+    public static final String APK_BLOAT_CHECK = "apk_bloat_check";
+    public static final String APK_DIFF = "apk_diff";
 
     public static final String[] DEFAULT_ORDER = {
             SIGN, OPT, AAPT2_OPT, DECOMPILE, JADX_JAVA, REFACTOR, PROTECT, CLONE,
-            PATCH_ADVISOR, APK_FLOW, PERF_FIXER, PROTECTION_REMOVER, PATCH_AUDIT, DUMP_HUB, LIVE_PATCH, COMPAT_PATCH,
+            PATCH_ADVISOR, APK_FLOW, SDK_CONTROL_MAP, APK_BLOAT_CHECK, APK_DIFF, PERF_FIXER, PROTECTION_REMOVER, PATCH_AUDIT, DUMP_HUB, LIVE_PATCH, COMPAT_PATCH,
             ADD_TOAST, REMOVE_TOASTS, KILL_ADS, REMOVE_TELEMETRY, ENCRYPT_STRINGS, KILL_SIG, REMOVE_SIG, SIG_HEALTH, SECURITY_SCAN,
             QUICK_EDIT, MANIFEST_TOGGLES, DEBUG_MITM, PERMISSIONS, COMPONENTS, INTENT_TESTER, XPOSED_PATCH, MULTIPLEX,
             IL2CPP, PATCH_LIBS, FLUTTER, FRIDA, JIAGU, PAIRIP_SPLIT, SPLIT_APK
@@ -175,6 +178,9 @@ public final class ApkMoreMenuOrder {
             case LIVE_PATCH: return "Live Patch Running APK";
             case COMPAT_PATCH: return "Cross-Version Compat Patch (Old <-> New Android)";
             case INTENT_TESTER: return context.getString(R.string.intent_deeplink_tester);
+            case SDK_CONTROL_MAP: return "SDK & Protection Call-Site Map";
+            case APK_BLOAT_CHECK: return "APK Bloat & 16KB ELF Audit";
+            case APK_DIFF: return "APK v1 vs v2 Diff Compare";
             default: {
                 for (ApkMoreAction ext : ExtensionRegistry.apkActions()) {
                     if (ext != null && id.equals(ext.id())) {
@@ -234,7 +240,67 @@ public final class ApkMoreMenuOrder {
             case LIVE_PATCH: return R.drawable.terminal_24px;
             case COMPAT_PATCH: return R.drawable.tools_24px;
             case INTENT_TESTER: return R.drawable.tools_24px;
+            case SDK_CONTROL_MAP: return R.drawable.ic_shield_24;
+            case APK_BLOAT_CHECK: return R.drawable.baseline_info_24;
+            case APK_DIFF: return R.drawable.baseline_compare_24;
             default: return R.drawable.baseline_info_24;
+        }
+    }
+
+    /** MT-Pro category badge color for each APK option. */
+    public static int colorFor(String id) {
+        if (id == null) return 0xFF42A5F5;
+        switch (id) {
+            case SIGN:
+            case OPT:
+            case AAPT2_OPT:
+            case PROTECT:
+            case PERF_FIXER:
+            case COMPAT_PATCH:
+                return 0xFF43A047; // Emerald: Sign, Optimize, Compatibility
+            case DECOMPILE:
+            case JADX_JAVA:
+            case REFACTOR:
+            case APK_FLOW:
+            case QUICK_EDIT:
+                return 0xFF1E88E5; // Electric Blue: Decompile, Flow, Edit
+            case PATCH_ADVISOR:
+            case SECURITY_SCAN:
+            case SIG_HEALTH:
+            case PATCH_AUDIT:
+            case SDK_CONTROL_MAP:
+            case APK_BLOAT_CHECK:
+            case APK_DIFF:
+                return 0xFF00ACC1; // Cyan: AI Advisor, Security Scan, Audit
+            case PROTECTION_REMOVER:
+            case PAIRIP_SPLIT:
+            case KILL_SIG:
+            case REMOVE_SIG:
+            case KILL_ADS:
+            case REMOVE_TELEMETRY:
+            case REMOVE_TOASTS:
+                return 0xFFE53935; // Vivid Red: Protection & Cleanup
+            case DUMP_HUB:
+            case LIVE_PATCH:
+            case FRIDA:
+            case IL2CPP:
+            case PATCH_LIBS:
+            case FLUTTER:
+            case JIAGU:
+            case XPOSED_PATCH:
+            case DEBUG_MITM:
+                return 0xFF8E24AA; // Purple: Native, Frida, Live Debug, Dump
+            case SPLIT_APK:
+            case MULTIPLEX:
+            case CLONE:
+            case PERMISSIONS:
+            case COMPONENTS:
+            case MANIFEST_TOGGLES:
+            case INTENT_TESTER:
+            case ADD_TOAST:
+            case ENCRYPT_STRINGS:
+            default:
+                return 0xFFFB8C00; // Amber: Bundles, Manifest, Intents
         }
     }
 }

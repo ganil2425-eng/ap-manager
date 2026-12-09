@@ -586,17 +586,26 @@ public class MergeUtil {
                         }
                         bundle.loadApkDirectory(dir, true);
                     } else {
+                        boolean extracted = false;
                         try(ArchiveFile zf = new ArchiveFile(file)) {
                             zf.extractAll(dir);
-                            bundle.loadApkDirectory(dir, true);
+                            extracted = true;
+                        } catch (Exception archiveEx) {
+                            logger.logMessage("Standard extract failed, retrying with Zip4j: " + archiveEx.getMessage());
                         }
+                        if (!extracted || !hasAnyApkFile(dir)) {
+                            try (ZipFile fallbackZip = new ZipFile(file)) {
+                                fallbackZip.extractAll(dir.getAbsolutePath());
+                            }
+                        }
+                        bundle.loadApkDirectory(dir, true);
                     }
                     ApkProtectionDetector.Result prot = ApkProtectionDetector.detect(bundle);
                     if (prot.isProtected) {
                         logger.logMessage("âš ï¸ Protected APK: " + prot.getSummary());
                     }
                     System.gc();
-                    try(ApkModule mergedModule = bundle.mergeModules(false)) {
+                    try(ApkModule mergedModule = mergeModulesWithFallback(bundle, logger)) {
                         sanitizeManifest(mergedModule);
                         try {
                             mergedModule.setExtractNativeLibs(options.extractNativeLibs);
@@ -663,8 +672,14 @@ public class MergeUtil {
                         } catch (Exception ignored) {
                         }
                         logger.logMessage("Aligning resources & native libs...");
-                        ApkZipAlignUtil.rebuildApk(sourceForOut, outputFile, new HashMap<>(), null, null,
-                                staleSigEntries, !options.extractNativeLibs);
+                        try {
+                            ApkZipAlignUtil.rebuildApk(sourceForOut, outputFile, new HashMap<>(), null, null,
+                                    staleSigEntries, !options.extractNativeLibs);
+                        } catch (IOException alignEx) {
+                            logger.logMessage("Retrying alignment with standard compression: " + alignEx.getMessage());
+                            ApkZipAlignUtil.rebuildApk(sourceForOut, outputFile, new HashMap<>(), null, null,
+                                    staleSigEntries, false);
+                        }
                         if (sourceForOut != rawMerged && sourceForOut.exists()) {
                             sourceForOut.delete();
                         }
@@ -785,10 +800,47 @@ public class MergeUtil {
             if(!splits_removed){
                 splits_removed = removeSplitsTableEntry(meta, apkModule);
             }
-            // logMessage("Removed-element : <" + meta.getName() + "> name=\""                    + AndroidManifestBlock.getAndroidNameValue(meta) + "\"");
             application.remove(meta);
         }
+        if (application != null) {
+            List<ResXmlElement> extraMeta = new ArrayList<>();
+            for (ResXmlElement child : application.listElements("meta-data")) {
+                ResXmlAttribute na = child.searchAttributeByResourceId(AndroidManifest.ID_name);
+                String name = na != null ? na.getValueAsString() : null;
+                if (name != null && (name.startsWith("com.android.vending.splits")
+                        || "com.android.vending.derived.apk.id".equals(name)
+                        || "com.android.dynamic.apk.fused.modules".equals(name)
+                        || name.startsWith("com.android.stamp."))) {
+                    extraMeta.add(child);
+                }
+            }
+            for (ResXmlElement child : extraMeta) {
+                application.remove(child);
+            }
+        }
         manifest.refresh();
+    }
+
+    private static ApkModule mergeModulesWithFallback(ApkBundle bundle, APKLogger logger) throws IOException {
+        try {
+            return bundle.mergeModules(false);
+        } catch (Exception mergeEx) {
+            if (logger != null) {
+                logger.logMessage("Retrying module merge with overwrite mode: " + mergeEx.getMessage());
+            }
+            return bundle.mergeModules(true);
+        }
+    }
+
+    private static boolean hasAnyApkFile(File dir) {
+        if (dir == null || !dir.isDirectory()) return false;
+        File[] children = dir.listFiles();
+        if (children == null) return false;
+        for (File c : children) {
+            if (c.isFile() && c.getName().toLowerCase(Locale.ROOT).endsWith(".apk")) return true;
+            if (c.isDirectory() && hasAnyApkFile(c)) return true;
+        }
+        return false;
     }
     private static boolean removeSplitsTableEntry(ResXmlElement metaElement, ApkModule apkModule) {
         ResXmlAttribute nameAttribute = metaElement.searchAttributeByResourceId(AndroidManifest.ID_name);

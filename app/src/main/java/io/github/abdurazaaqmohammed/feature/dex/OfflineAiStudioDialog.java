@@ -43,8 +43,17 @@ public final class OfflineAiStudioDialog {
 
         TabLayout tabs = new TabLayout(activity);
         tabs.addTab(tabs.newTab().setText("Offline AI (Built-in)"));
-        tabs.addTab(tabs.newTab().setText("Local LLM / Online Setup"));
+        tabs.addTab(tabs.newTab().setText("50-500MB GGUF / Online"));
         root.addView(tabs);
+
+        android.content.SharedPreferences ep = activity.getSharedPreferences("editor_prefs", Context.MODE_PRIVATE);
+        EditText localEndpointEt = new EditText(activity);
+        localEndpointEt.setHint("Local GGUF endpoint (e.g. http://127.0.0.1:8080/v1/chat/completions)");
+        localEndpointEt.setSingleLine(true);
+        localEndpointEt.setTextSize(12);
+        localEndpointEt.setText(ep.getString("local_gguf_endpoint", OfflineReAiEngine.DEFAULT_LOCAL_ENDPOINT));
+        localEndpointEt.setVisibility(android.view.View.GONE);
+        root.addView(localEndpointEt);
 
         EditText input = new EditText(activity);
         input.setHint("Paste Smali, Java, ARM64 snippet, or crash stacktrace...");
@@ -55,10 +64,16 @@ public final class OfflineAiStudioDialog {
         input.setTextSize(12);
         root.addView(input);
 
+        EditText questionInput = new EditText(activity);
+        questionInput.setHint("Ask a question (e.g. What flags control UI / fix VerifyError?)...");
+        questionInput.setSingleLine(true);
+        questionInput.setTextSize(12.5f);
+        root.addView(questionInput);
+
         LinearLayout actionsRow = new LinearLayout(activity);
         actionsRow.setOrientation(LinearLayout.HORIZONTAL);
         MaterialButton btnExplain = new MaterialButton(activity);
-        btnExplain.setText("Analyze Offline");
+        btnExplain.setText("Ask Offline AI");
         btnExplain.setTextSize(12);
         MaterialButton btnLoopback = new MaterialButton(activity);
         btnLoopback.setText("Ask 127.0.0.1 GGUF");
@@ -89,24 +104,33 @@ public final class OfflineAiStudioDialog {
 
         btnExplain.setOnClickListener(v -> {
             String src = input.getText() != null ? input.getText().toString() : "";
-            outputTv.setText(OfflineReAiEngine.diagnoseOfflineInput(src));
+            String q = questionInput.getText() != null ? questionInput.getText().toString().trim() : "";
+            outputTv.setText(q.isEmpty()
+                    ? OfflineReAiEngine.diagnoseOfflineInput(src)
+                    : OfflineReAiEngine.answerOfflineQuestion(q, src));
         });
 
         btnLoopback.setOnClickListener(v -> {
             String src = input.getText() != null ? input.getText().toString() : "";
-            outputTv.setText("Querying loopback 127.0.0.1 GGUF endpoint...");
+            String q = questionInput.getText() != null ? questionInput.getText().toString().trim() : "";
+            String endpoint = localEndpointEt.getText() != null && !localEndpointEt.getText().toString().trim().isEmpty()
+                    ? localEndpointEt.getText().toString().trim()
+                    : OfflineReAiEngine.DEFAULT_LOCAL_ENDPOINT;
+            ep.edit().putString("local_gguf_endpoint", endpoint).apply();
+            outputTv.setText("Querying local GGUF endpoint (" + endpoint + ")...");
+            String prompt = q.isEmpty()
+                    ? "Analyze this Android Smali/Java/crash log cleanly: explain its controller flow, flags, SDKs, or crash root cause."
+                    : q;
             AppExecutors.io().execute(() -> {
                 try {
-                    String ans = OfflineReAiEngine.askLocalLoopbackLlm(
-                            OfflineReAiEngine.DEFAULT_LOCAL_ENDPOINT,
-                            "Explain what this Android code or error means and how to fix compatibility/stability issues.",
-                            src);
+                    String ans = OfflineReAiEngine.askLocalLoopbackLlm(endpoint, prompt, src);
                     AppExecutors.runOnUiIfAlive(activity, () -> outputTv.setText(ans));
                 } catch (Exception e) {
                     AppExecutors.runOnUiIfAlive(activity, () -> outputTv.setText(
-                            "Local 127.0.0.1 LLM not running (" + e.getMessage() + ").\n\n"
-                                    + "--- Built-In Offline Fallback ---\n"
-                                    + OfflineReAiEngine.diagnoseOfflineInput(src)));
+                            "Local 127.0.0.1 GGUF server not running (" + e.getMessage() + ").\n\n"
+                                    + "--- Built-In Smart Offline Fallback ---\n"
+                                    + (q.isEmpty() ? OfflineReAiEngine.diagnoseOfflineInput(src)
+                                    : OfflineReAiEngine.answerOfflineQuestion(q, src))));
                 }
             });
         });
@@ -117,6 +141,8 @@ public final class OfflineAiStudioDialog {
                 if (tab.getPosition() == 0) {
                     actionsRow.setVisibility(android.view.View.VISIBLE);
                     input.setVisibility(android.view.View.VISIBLE);
+                    questionInput.setVisibility(android.view.View.VISIBLE);
+                    localEndpointEt.setVisibility(android.view.View.GONE);
                     String src = input.getText() != null ? input.getText().toString() : "";
                     if (!src.trim().isEmpty()) {
                         outputTv.setText(OfflineReAiEngine.diagnoseOfflineInput(src));
@@ -124,18 +150,24 @@ public final class OfflineAiStudioDialog {
                 } else {
                     actionsRow.setVisibility(android.view.View.GONE);
                     input.setVisibility(android.view.View.GONE);
+                    questionInput.setVisibility(android.view.View.GONE);
+                    localEndpointEt.setVisibility(android.view.View.VISIBLE);
+                    String endpoint = localEndpointEt.getText() != null ? localEndpointEt.getText().toString().trim()
+                            : OfflineReAiEngine.DEFAULT_LOCAL_ENDPOINT;
+                    ep.edit().putString("local_gguf_endpoint", endpoint).apply();
                     String key = SettingsFragment.getChatGptApiKey(activity);
                     String model = SettingsFragment.getGeminiModel(activity);
-                    outputTv.setText("=== AI Engine Separation ===\n\n"
-                            + "1. Built-In Offline AI (Tab 0):\n"
-                            + "   - 0 MB RAM overhead, works completely without internet.\n"
-                            + "   - Diagnoses VerifyError, UnsatisfiedLinkError, LinkageError, manifest errors, Smali/Java methods & register availability.\n\n"
-                            + "2. Local Device GGUF Server:\n"
-                            + "   - Connect Termux/llama.cpp server on http://127.0.0.1:8080/v1/chat/completions cleanly.\n\n"
-                            + "3. Online AI (Gemini API - Separate):\n"
+                    outputTv.setText("=== Local 50-500 MB GGUF & AI Setup ===\n\n"
+                            + "1. Built-In Offline AI (Tab 0 - 0 MB APK bloat):\n"
+                            + "   - Maps Billing/Ad/RASP SDKs, SharedPrefs/Intent flags, VerifyError/LinkageError/SecurityException crashes & ARM64 opcodes.\n\n"
+                            + "2. External 50-500 MB GGUF Model (Recommended for Deep Offline Chat):\n"
+                            + "   - Best under 500 MB: Qwen2.5-Coder-0.5B-Instruct-Q4_K_M.gguf (~390 MB) or SmolLM2-360M-Instruct-Q4_K_M.gguf (~260 MB).\n"
+                            + "   - Run in Termux: ./llama-server -m qwen2.5-coder-0.5b-q4_k_m.gguf -c 2048 --port 8080\n"
+                            + "   - Then return to Tab 0 and tap 'Ask 127.0.0.1 GGUF' (saves endpoint automatically).\n\n"
+                            + "3. Online Multi-API AI (Gemini / OpenAI / Groq / OpenRouter):\n"
                             + "   - Current Key: " + (key == null || key.trim().isEmpty() ? "(Not set)" : "(Configured)") + "\n"
-                            + "   - Model: " + model + "\n"
-                            + "   - Open Editor Settings to edit Gemini API key.");
+                            + "   - Default Gemini Model: " + model + "\n"
+                            + "   - Tap 'Editor AI Settings' below to configure API key.");
                 }
             }
             @Override public void onTabUnselected(TabLayout.Tab tab) {}

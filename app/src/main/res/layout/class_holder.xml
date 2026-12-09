@@ -27,7 +27,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:minHeight="32dp"
+                android:minHeight="40dp"
+                android:paddingVertical="4dp"
                 android:orientation="horizontal">
 
                 <ImageView
@@ -55,16 +56,16 @@
 
                 <FrameLayout
                     android:id="@+id/icon_background"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
                     android:layout_gravity="center"
                     android:layout_marginLeft="4dp"
-                    android:layout_marginRight="4dp">
+                    android:layout_marginRight="6dp">
 
                     <ImageView
                         android:id="@+id/imageview1"
-                        android:layout_width="12dp"
-                        android:layout_height="12dp"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
                         android:layout_gravity="center"
                         android:focusable="false"
                         android:scaleType="fitCenter"
@@ -80,7 +81,8 @@
                         android:focusable="false"
                         android:gravity="center"
                         android:textColor="#ffffffff"
-                        android:textSize="12sp"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold"
                         android:visibility="gone" />
                 </FrameLayout>
 
@@ -119,8 +121,8 @@
             <View
                 android:id="@+id/divider"
                 android:layout_width="match_parent"
-                android:layout_height="0.5dp"
-
+                android:layout_height="1dp"
+                android:background="?attr/colorOutlineVariant"
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>

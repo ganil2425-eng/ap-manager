@@ -21,20 +21,59 @@
 			app:tabMode="fixed"
 			app:tabGravity="fill" />
 	</com.google.android.material.appbar.AppBarLayout>
-	<ScrollView
-		android:id="@+id/scrollView"
+	<LinearLayout
 		android:layout_width="match_parent"
 		android:layout_height="match_parent"
-
-		android:padding="16dp"
+		android:orientation="vertical"
 		app:layout_behavior="@string/appbar_scrolling_view_behavior">
-		<TextView
-			android:id="@+id/markdownText"
+
+		<ScrollView
+			android:id="@+id/scrollView"
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_weight="1"
+			android:padding="16dp">
+			<TextView
+				android:id="@+id/markdownText"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:textSize="15sp"
+				android:textColor="?android:attr/textColorPrimary"
+				android:textIsSelectable="true"
+				android:typeface="monospace" />
+		</ScrollView>
+
+		<LinearLayout
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:textSize="16sp"
-			android:textColor="?android:attr/textColorPrimary"
-			android:textIsSelectable="true"
-			android:typeface="monospace" />
-	</ScrollView>
+			android:orientation="horizontal"
+			android:gravity="center_vertical"
+			android:paddingStart="12dp"
+			android:paddingEnd="12dp"
+			android:paddingTop="8dp"
+			android:paddingBottom="10dp"
+			android:background="?attr/colorSurfaceContainerLow">
+
+			<EditText
+				android:id="@+id/aiQuestionInput"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:minHeight="42dp"
+				android:layout_weight="1"
+				android:background="@drawable/bg_hex_search_input"
+				android:paddingStart="12dp"
+				android:paddingEnd="12dp"
+				android:hint="Ask AI about flags, methods, or crashes..."
+				android:singleLine="true"
+				android:textSize="13sp" />
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/aiAskBtn"
+				style="@style/Widget.MPManager.Button.Tonal"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="8dp"
+				android:text="Ask" />
+		</LinearLayout>
+	</LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

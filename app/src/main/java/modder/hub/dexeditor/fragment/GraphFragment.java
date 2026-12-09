@@ -71,6 +71,7 @@ public class GraphFragment extends Fragment {
     private String title;
     private String subtitle;
     private String dotContent;
+    private WebView webView;
 
     public static GraphFragment newInstance(String className, String title, String subtitle, String dot) {
         GraphFragment fragment = new GraphFragment();
@@ -106,55 +107,58 @@ public class GraphFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         View menuBtn = view.findViewById(R.id.linear_left);
+        final String safeClass = className != null ? className : "";
 
         if (getActivity() instanceof DexEditorActivity activity) {
-            activity.setToolbarTitle(className.replace("/", "."));
+            activity.setToolbarTitle(safeClass.replace("/", "."));
             activity.setToolbarSubtitle(subtitle);
         }
 
-        menuBtn.setOnClickListener(v -> {
-            if (GraphFragment.this.getActivity() instanceof DexEditorActivity) {
-                ((DexEditorActivity) GraphFragment.this.getActivity()).toggleDrawer();
-            }
-        });
-
-        menuBtn.setOnLongClickListener(new View.OnLongClickListener() {
-            private boolean onMenuItemClick(MenuItem menuItem) {
-                int id = menuItem.getItemId();
-                if (id == 5) { // Locate
-                    if (GraphFragment.this.getActivity() instanceof DexEditorActivity) {
-                        ((DexEditorActivity) GraphFragment.this.getActivity()).locateClass(className);
-                    }
-                } else {
-                    Activity context = GraphFragment.this.requireActivity();
-                    CopyUtil.copyToClipboard(context, menuItem.getTitle().toString());
+        if (menuBtn != null) {
+            menuBtn.setOnClickListener(v -> {
+                if (GraphFragment.this.getActivity() instanceof DexEditorActivity) {
+                    ((DexEditorActivity) GraphFragment.this.getActivity()).toggleDrawer();
                 }
-                return true;
-            }
+            });
 
-            @Override
-            public boolean onLongClick(View v) {
-                PopupMenu popupMenu = new PopupMenu(GraphFragment.this.requireContext(), v);
-                Menu menu = popupMenu.getMenu();
-                menu.add(1, 1, 1, title);
-                menu.add(2, 2, 2, className.replace('/', '.'));
-                menu.add(3, 3, 3, className);
-                menu.add(4, 4, 4, "L" + className + ";");
-                menu.add(5, 5, 5, "Locate");
-
-                popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                    @Override
-                    public boolean onMenuItemClick(MenuItem menuItem) {
-                        return onMenuItemClick(menuItem);
+            menuBtn.setOnLongClickListener(new View.OnLongClickListener() {
+                private boolean onMenuItemClick(MenuItem menuItem) {
+                    int id = menuItem.getItemId();
+                    if (id == 5) { // Locate
+                        if (GraphFragment.this.getActivity() instanceof DexEditorActivity) {
+                            ((DexEditorActivity) GraphFragment.this.getActivity()).locateClass(safeClass);
+                        }
+                    } else {
+                        Activity context = GraphFragment.this.requireActivity();
+                        CopyUtil.copyToClipboard(context, String.valueOf(menuItem.getTitle()));
                     }
-                });
+                    return true;
+                }
 
-                popupMenu.show();
-                return true;
-            }
-        });
+                @Override
+                public boolean onLongClick(View v) {
+                    PopupMenu popupMenu = new PopupMenu(GraphFragment.this.requireContext(), v);
+                    Menu menu = popupMenu.getMenu();
+                    menu.add(1, 1, 1, title != null ? title : safeClass);
+                    menu.add(2, 2, 2, safeClass.replace('/', '.'));
+                    menu.add(3, 3, 3, safeClass);
+                    menu.add(4, 4, 4, "L" + safeClass + ";");
+                    menu.add(5, 5, 5, "Locate");
 
-        WebView webView = view.findViewById(R.id.webView);
+                    popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+                        @Override
+                        public boolean onMenuItemClick(MenuItem menuItem) {
+                            return onMenuItemClick(menuItem);
+                        }
+                    });
+
+                    popupMenu.show();
+                    return true;
+                }
+            });
+        }
+
+        webView = view.findViewById(R.id.webView);
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
         webSettings.setAllowFileAccess(true);
@@ -175,7 +179,6 @@ public class GraphFragment extends Fragment {
         });
 
         String safeDot = dotContent != null ? dotContent : "digraph Empty { empty [label=\"No graph data\"] }";
-        boolean useLightFallback = safeDot.length() > 26000;
         String base64Dot = Base64.encodeToString(safeDot.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
 
         boolean dark = true;
@@ -190,33 +193,32 @@ public class GraphFragment extends Fragment {
         String bgColor = dark ? "#141A20" : "#F5F7FA";
         String cardBg = dark ? "#202832" : "#FFFFFF";
         String borderCol = dark ? "#3A4859" : "#D0D7DE";
+        String mutedCol = dark ? "#8FA3B8" : "#5B6B7D";
 
         String html = "<!DOCTYPE html>\n" +
                 "<html>\n" +
                 "<head>\n" +
                 "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
                 "    <style>\n" +
-                "        body { margin: 0; padding: 10px; background: " + bgColor + "; color: " + fgColor + "; font-family: monospace; }\n" +
-                "        #graph { width: 100%; text-align: center; }\n" +
-                "        svg { width: 100%; height: auto; }\n" +
-                (dark
-                        ? "        svg { background: transparent; }\n"
-                        + "        svg > g > polygon { fill: #141A20; }\n"
-                        + "        svg text { fill: #EAF0F6; }\n"
-                        + "        svg g.node polygon, svg g.node ellipse { fill: #202832; stroke: #42A5F5; }\n"
-                        + "        svg g.node path { stroke: #42A5F5; }\n"
-                        + "        svg g.edge path { stroke: #8CA0B3; }\n"
-                        + "        svg g.edge polygon { fill: #8CA0B3; stroke: #8CA0B3; }\n"
-                        + "        svg g.cluster polygon { fill: #1A222C; stroke: #3A4859; }\n"
-                        : "") +
-                "        .node-card { text-align:left; margin:8px auto; max-width:680px; padding:10px; border-radius:8px; background:" + cardBg + "; border:1px solid " + borderCol + "; white-space:pre-wrap; word-break:break-word; font-size:12px; }\n" +
-                "        .edge-arrow { text-align:center; color:#42A5F5; font-size:12px; margin:2px 0; }\n" +
-                "        .error { color: #FF6B6B; font-family: monospace; padding: 14px; text-align: left; border: 1px solid #FF6B6B; border-radius:8px; }\n" +
+                "        body { margin: 0; padding: 12px; background: " + bgColor + "; color: " + fgColor + "; font-family: monospace; }\n" +
+                "        .banner { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 auto 12px; max-width:720px; padding:10px 12px; border-radius:10px; background:" + cardBg + "; border:1px solid " + borderCol + "; font-size:12px; }\n" +
+                "        .pill { padding:3px 8px; border-radius:8px; background:#1E88E522; color:#42A5F5; font-weight:700; font-size:11px; }\n" +
+                "        .flow-wrap { max-width:720px; margin:0 auto; display:flex; flex-direction:column; align-items:stretch; gap:4px; }\n" +
+                "        .node-card { padding:9px 11px; border-radius:10px; background:" + cardBg + "; border:1px solid " + borderCol + "; white-space:pre-wrap; word-break:break-word; font-size:12px; line-height:1.4; }\n" +
+                "        .node-ret { border-color:#FFA726; background:" + (dark ? "#2E2618" : "#FFF8E1") + "; }\n" +
+                "        .node-if { border-color:#42A5F5; }\n" +
+                "        .node-goto { border-color:#AB47BC; }\n" +
+                "        .node-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:3px; color:" + mutedCol + "; font-size:11px; }\n" +
+                "        .edge-row { display:flex; align-items:center; justify-content:center; gap:6px; padding:2px 0; font-size:11px; color:" + mutedCol + "; }\n" +
+                "        .edge-badge { padding:2px 7px; border-radius:6px; font-weight:700; font-size:10.5px; }\n" +
+                "        .e-green { background:#43A04726; color:#43A047; }\n" +
+                "        .e-red { background:#E5393526; color:#EF5350; }\n" +
+                "        .e-orange { background:#FB8C0026; color:#FB8C00; }\n" +
+                "        .e-norm { background:#42A5F520; color:#42A5F5; }\n" +
                 "    </style>\n" +
                 "</head>\n" +
                 "<body>\n" +
-                "    <div id=\"graph\">Rendering Flow Chart...</div>\n" +
-                (useLightFallback ? "" : "    <script src=\"viz-standalone.js\"></script>\n") +
+                "    <div id=\"graph\">Loading Control-Flow...</div>\n" +
                 "    <script>\n" +
                 "        (function() {\n" +
                 "            function b64ToUtf8(b64) {\n" +
@@ -225,41 +227,65 @@ public class GraphFragment extends Fragment {
                 "                for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);\n" +
                 "                return new TextDecoder('utf-8').decode(bytes);\n" +
                 "            }\n" +
+                "            function esc(s) {\n" +
+                "                return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\n" +
+                "            }\n" +
+                "            function unescDot(s) {\n" +
+                "                return s.replace(/\\\\([\"\\\\<>{}|])/g, '$1');\n" +
+                "            }\n" +
                 "            var dot = b64ToUtf8('" + base64Dot + "');\n" +
-                "            function renderLightweight(reason) {\n" +
-                "                var out = '<div class=\"node-card\"><strong>AP Manager Low-RAM Flow View</strong><br/>' + reason + '</div>';\n" +
-                "                var lines = dot.split(/\\r?\\n/);\n" +
-                "                var count = 0;\n" +
-                "                for (var i = 0; i < lines.length && count < 180; i++) {\n" +
-                "                    var t = lines[i].trim();\n" +
-                "                    if (!t || t.startsWith('digraph') || t === '}' || t.startsWith('node ') || t.startsWith('edge ')) continue;\n" +
-                "                    var safe = t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\n" +
-                "                    if (safe.indexOf('->') !== -1) out += '<div class=\"edge-arrow\">&#8595; ' + safe + '</div>';\n" +
-                "                    else out += '<div class=\"node-card\">' + safe + '</div>';\n" +
-                "                    count++;\n" +
+                "            var lines = dot.split(/\\r?\\n/);\n" +
+                "            var nodes = {};\n" +
+                "            var order = [];\n" +
+                "            var edges = [];\n" +
+                "            var curColor = 'black';\n" +
+                "            for (var i = 0; i < lines.length; i++) {\n" +
+                "                var t = lines[i].trim();\n" +
+                "                if (!t || t.indexOf('digraph') === 0 || t === '}' || t.indexOf('node[') === 0) continue;\n" +
+                "                var ec = t.match(/^edge\\[color=([a-z]+)\\]/i);\n" +
+                "                if (ec) { curColor = ec[1].toLowerCase(); continue; }\n" +
+                "                var nm = t.match(/^(node_\\d+|start)\\s*\\[label=\"([^\"]*)\"([^\\]]*)\\]/);\n" +
+                "                if (nm) {\n" +
+                "                    var id = nm[1];\n" +
+                "                    var raw = unescDot(nm[2]);\n" +
+                "                    var parts = raw.split('|<f1>');\n" +
+                "                    var ln = parts[0].replace('<f0>', '');\n" +
+                "                    var op = parts.length > 1 ? parts.slice(1).join('|') : ln;\n" +
+                "                    if (!nodes[id]) order.push(id);\n" +
+                "                    nodes[id] = { id: id, line: ln, code: op, isRet: nm[3].indexOf('yellow') !== -1 || op.indexOf('return') === 0 };\n" +
+                "                    continue;\n" +
                 "                }\n" +
-                "                document.getElementById('graph').innerHTML = out;\n" +
+                "                var em = t.match(/^(node_\\d+|start)->(node_\\d+|start)/);\n" +
+                "                if (em) { edges.push({ from: em[1], to: em[2], color: curColor }); }\n" +
                 "            }\n" +
-                "            function render() {\n" +
-                "                if (" + (useLightFallback ? "true" : "false") + " || typeof Viz === 'undefined') {\n" +
-                "                    renderLightweight(" + (useLightFallback ? "'Large method auto-switched to crash-proof Low-RAM flow cards.'" : "'Using lightweight flow cards.'") + ");\n" +
-                "                    return;\n" +
-                "                }\n" +
-                "                try {\n" +
-                "                    Viz.instance().then(function(viz) {\n" +
-                "                        var svg = viz.renderSVGElement(dot);\n" +
-                "                        var graphDiv = document.getElementById('graph');\n" +
-                "                        graphDiv.innerHTML = '';\n" +
-                "                        graphDiv.appendChild(svg);\n" +
-                "                    }).catch(function(err) {\n" +
-                "                        renderLightweight('Switched to Low-RAM view (' + (err && err.message ? err.message : 'render error') + ')');\n" +
-                "                    });\n" +
-                "                } catch (e) {\n" +
-                "                    renderLightweight('Switched to Low-RAM view');\n" +
+                "            var outEdges = {};\n" +
+                "            for (var j = 0; j < edges.length; j++) {\n" +
+                "                var e = edges[j];\n" +
+                "                if (!outEdges[e.from]) outEdges[e.from] = [];\n" +
+                "                outEdges[e.from].push(e);\n" +
+                "            }\n" +
+                "            var html = '<div class=\"banner\"><strong>Control-Flow Graph (Fast Native View)</strong><span class=\"pill\">' + order.length + ' blocks / ' + edges.length + ' edges</span></div><div class=\"flow-wrap\">';\n" +
+                "            for (var k = 0; k < order.length; k++) {\n" +
+                "                var n = nodes[order[k]];\n" +
+                "                var cls = 'node-card' + (n.isRet ? ' node-ret' : (n.code.indexOf('if-') === 0 ? ' node-if' : (n.code.indexOf('goto') === 0 ? ' node-goto' : '')));\n" +
+                "                var tag = n.isRet ? 'RETURN' : (n.code.indexOf('if-') === 0 ? 'BRANCH' : (n.code.indexOf('goto') === 0 ? 'JUMP' : (n.code.indexOf('invoke-') === 0 ? 'CALL' : 'STEP')));\n" +
+                "                html += '<div class=\"' + cls + '\"><div class=\"node-head\"><span>' + esc(n.id === 'start' ? 'ENTRY' : ('Line ' + n.line)) + '</span><span>' + tag + '</span></div><div>' + esc(n.code) + '</div></div>';\n" +
+                "                var oe = outEdges[n.id] || [];\n" +
+                "                if (oe.length > 0) {\n" +
+                "                    html += '<div class=\"edge-row\">';\n" +
+                "                    for (var m = 0; m < oe.length; m++) {\n" +
+                "                        var ed = oe[m];\n" +
+                "                        if (ed.color === 'white') continue;\n" +
+                "                        var bc = ed.color === 'green' ? 'e-green' : (ed.color === 'red' ? 'e-red' : (ed.color === 'orange' ? 'e-orange' : 'e-norm'));\n" +
+                "                        var lbl = ed.color === 'green' ? 'TRUE -> ' : (ed.color === 'red' ? 'FALSE -> ' : (ed.color === 'orange' ? 'GOTO -> ' : 'NEXT -> '));\n" +
+                "                        var tgt = nodes[ed.to] && nodes[ed.to].line ? ('L' + nodes[ed.to].line) : ed.to;\n" +
+                "                        html += '<span class=\"edge-badge ' + bc + '\">' + lbl + esc(tgt) + '</span>';\n" +
+                "                    }\n" +
+                "                    html += '</div>';\n" +
                 "                }\n" +
                 "            }\n" +
-                "            if (document.readyState === 'complete' || window.Viz) render();\n" +
-                "            else window.addEventListener('load', render);\n" +
+                "            html += '</div>';\n" +
+                "            document.getElementById('graph').innerHTML = html;\n" +
                 "        })();\n" +
                 "    </script>\n" +
                 "</body>\n" +
@@ -267,5 +293,23 @@ public class GraphFragment extends Fragment {
 
         webView.setBackgroundColor(dark ? 0xFF141A20 : 0xFFF5F7FA);
         webView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (webView != null) {
+            try {
+                webView.stopLoading();
+                webView.setWebViewClient(new android.webkit.WebViewClient());
+                webView.loadUrl("about:blank");
+                if (webView.getParent() instanceof ViewGroup vg) {
+                    vg.removeView(webView);
+                }
+                webView.removeAllViews();
+                webView.destroy();
+            } catch (Throwable ignored) {}
+            webView = null;
+        }
+        super.onDestroyView();
     }
 }

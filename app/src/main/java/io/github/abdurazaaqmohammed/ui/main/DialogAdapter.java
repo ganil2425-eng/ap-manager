@@ -4,6 +4,8 @@ import io.github.abdurazaaqmohammed.ui.common.util.Haptics;
 
 
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,6 +13,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -71,14 +74,25 @@ public class DialogAdapter extends RecyclerView.Adapter<DialogAdapter.ViewHolder
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         FileMenuOrder.MenuItem item = items.get(position);
         holder.label.setText(item.label());
-        Drawable drawable = ResourcesCompat.getDrawable(context.getResources(), FileMenuOrder.iconFor(context, item.id(), false, false), null);
+        int iconRes = FileMenuOrder.iconFor(context, item.id(), false, false);
+        int badgeColor = FileMenuOrder.colorFor(item.id());
+        Drawable drawable = iconRes == 0 ? null : ResourcesCompat.getDrawable(context.getResources(), iconRes, context.getTheme());
+        Drawable startBadge = null;
         if (drawable != null) {
-            int i = Extensions.dp2px(context, 24);
-            drawable.setBounds(0, 0, i, i);
-            DrawableCompat.setTint(drawable, MaterialColors.getColor(holder.label, android.R.attr.colorPrimary));
+            drawable = DrawableCompat.wrap(drawable).mutate();
+            DrawableCompat.setTint(drawable, badgeColor);
+            GradientDrawable badgeBg = new GradientDrawable();
+            badgeBg.setCornerRadius(Extensions.dp2px(context, 9));
+            badgeBg.setColor(ColorUtils.setAlphaComponent(badgeColor, 42));
+            LayerDrawable layer = new LayerDrawable(new Drawable[]{badgeBg, drawable});
+            int inset = Extensions.dp2px(context, 5);
+            int boxSize = Extensions.dp2px(context, 32);
+            layer.setLayerInset(1, inset, inset, inset, inset);
+            layer.setBounds(0, 0, boxSize, boxSize);
+            startBadge = layer;
         }
-        holder.label.setCompoundDrawablesRelative(drawable, null, null, null);
-        holder.label.setCompoundDrawablePadding(Extensions.dp2px(context, 8));
+        holder.label.setCompoundDrawablesRelative(startBadge, null, null, null);
+        holder.label.setCompoundDrawablePadding(Extensions.dp2px(context, 10));
 
         // disabledIds is computed off the UI thread (canonical path checks do
         // filesystem I/O); the reference equality here is a free fallback.

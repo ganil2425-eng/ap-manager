@@ -1,62 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="?attr/colorSurfaceContainerLow"
     android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="8dp">
 
         <TextView
             android:id="@+id/btn_strings_reload"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
             android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:textColor="?attr/colorOnSurface"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/bg_hex_search_input"
+            android:drawablePadding="6dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="8dp"
             android:text="@string/reload"
-            android:textSize="13sp"
-            android:padding="10dp"
-            app:drawableStartCompat="@drawable/baseline_refresh_24" />
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="12.5sp"
+            android:textStyle="bold"
+            app:drawableStartCompat="@drawable/baseline_refresh_24"
+            app:drawableTint="#1E88E5" />
 
         <TextView
             android:id="@+id/btn_strings_filter"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:textColor="?attr/colorOnSurface"
-            android:background="?attr/selectableItemBackground"
-            app:drawableStartCompat="@drawable/baseline_filter_list_24"
+            android:background="@drawable/bg_hex_search_input"
+            android:drawablePadding="6dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="8dp"
             android:text="@string/filter"
-            android:padding="10dp"
-            android:textSize="13sp" />
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="12.5sp"
+            android:textStyle="bold"
+            app:drawableStartCompat="@drawable/baseline_filter_list_24"
+            app:drawableTint="#00ACC1" />
 
         <TextView
             android:id="@+id/btn_strings_replace"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:textColor="?attr/colorOnSurface"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/bg_hex_search_input"
+            android:drawablePadding="6dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="8dp"
             android:text="@string/replace"
-            app:drawableStartCompat="@drawable/find_replace_24px"
-            android:padding="10dp"
-            android:textSize="13sp"/>
-
-        <TextView
-            android:id="@+id/btn_strings_apply"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
             android:textColor="?attr/colorOnSurface"
-            android:background="?attr/selectableItemBackground"
-            android:text="@string/apply_changes"
-            android:textSize="13sp"
+            android:textSize="12.5sp"
             android:textStyle="bold"
-            android:padding="10dp"
-            app:drawableStartCompat="@drawable/baseline_check_circle_24"
-            android:visibility="gone" />
+            app:drawableStartCompat="@drawable/find_replace_24px"
+            app:drawableTint="#8E24AA" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/btn_strings_apply"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:layout_marginHorizontal="10dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_hex_search_input"
+        android:drawablePadding="8dp"
+        android:gravity="center"
+        android:paddingHorizontal="12dp"
+        android:text="@string/apply_changes"
+        android:textColor="?attr/colorPrimary"
+        android:textSize="13.5sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/baseline_check_circle_24"
+        app:drawableTint="#43A047" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorOutlineVariant" />
 
 </LinearLayout>

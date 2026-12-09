@@ -36,6 +36,7 @@ public final class RightMenuOrder {
     public static final String ARCHIVE_REPAIR_CHECKSUM = "archive_repair_checksum";
     public static final String OFFLINE_AI = "offline_ai";
     public static final String FEATURE_GUIDE = "feature_guide";
+    public static final String THEME_TOGGLE = "theme_toggle";
     public static final String PREFERENCES = "preferences";
     public static final String EXIT = "exit";
 
@@ -57,6 +58,7 @@ public final class RightMenuOrder {
             ARCHIVE_REPAIR_CHECKSUM,
             OFFLINE_AI,
             FEATURE_GUIDE,
+            THEME_TOGGLE,
             SHOW_SYSTEM_HIDDEN,
             SHOW_MANUAL_HIDDEN,
             SHOW_FOLDER_SIZE,
@@ -144,6 +146,7 @@ public final class RightMenuOrder {
             case ARCHIVE_REPAIR_CHECKSUM: return context.getString(R.string.integrity_repair_tools);
             case OFFLINE_AI: return "Offline AI Studio";
             case FEATURE_GUIDE: return "Feature Guide & Flow Chart";
+            case THEME_TOGGLE: return "Switch Dark / Day Theme";
             case PREFERENCES: return context.getString(R.string.preferences);
             case EXIT: return context.getString(R.string.exit);
             default: return id;
@@ -170,6 +173,7 @@ public final class RightMenuOrder {
             case ARCHIVE_REPAIR_CHECKSUM: return R.drawable.ic_shield_24;
             case OFFLINE_AI: return R.drawable.code_24px;
             case FEATURE_GUIDE: return R.drawable.baseline_info_24;
+            case THEME_TOGGLE: return R.drawable.dark;
             case SHOW_SYSTEM_HIDDEN:
             case SHOW_MANUAL_HIDDEN: return R.drawable.visibility_off_24px;
             case SHOW_FOLDER_SIZE: return R.drawable.folder_24px;
@@ -179,6 +183,45 @@ public final class RightMenuOrder {
             case PREFERENCES: return R.drawable.baseline_settings_24;
             case EXIT: return R.drawable.baseline_exit_to_app_24;
             default: return R.drawable.baseline_info_24;
+        }
+    }
+
+    /** MT-Pro category badge accent color for each right-menu tool. */
+    public static int colorFor(String id) {
+        if (id == null) return 0xFF42A5F5;
+        switch (id) {
+            case OFFLINE_AI:
+            case FEATURE_GUIDE:
+            case REGEX_TESTER:
+                return 0xFF26C6DA; // Cyan: AI, Flow, Regex
+            case FILTER:
+            case SEARCH:
+            case XML_SEARCH:
+            case SEARCH_RESULTS:
+            case SORT:
+            case COMPARE_FOLDERS:
+                return 0xFF42A5F5; // Blue: Search, Sort, Compare
+            case CLEAN_EMPTY:
+            case CLEAR_SEARCH:
+            case ARCHIVE_REPAIR_CHECKSUM:
+            case DUPLICATE_FINDER:
+                return 0xFFEF5350; // Coral Red: Clean, Repair, Deduplicate
+            case BATCH_REPLACE:
+            case TASKS:
+            case MINIMIZED_PROCESSES:
+                return 0xFFAB47BC; // Purple: Batch, Background Tasks
+            case SHOW_FOLDER_SIZE:
+            case ADD_BOOKMARK:
+            case SET_AS_HOME:
+                return 0xFFFFA726; // Amber: Folders, Bookmarks, Home
+            case THEME_TOGGLE:
+            case PREFERENCES:
+            case SWAP_PANES:
+            case SELECT_ALL:
+            case SHOW_SYSTEM_HIDDEN:
+            case SHOW_MANUAL_HIDDEN:
+            default:
+                return 0xFF26A69A; // Teal: Workspace, Theme, Preferences
         }
     }
 }

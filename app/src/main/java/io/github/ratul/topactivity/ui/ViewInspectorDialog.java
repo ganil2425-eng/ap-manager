@@ -223,12 +223,14 @@ public class ViewInspectorDialog extends Dialog {
         TextView nextBtn = createBarButton(context, "\u25B6", "Next");
         TextView childBtn = createBarButton(context, "\u25BC", "Child");
         TextView treeBtn = createBarButton(context, "\u2630", "Tree");
+        TextView diagBtn = createBarButton(context, "\u2699", "Diag");
 
         parentBtn.setOnClickListener(v -> navigateToParent());
         prevBtn.setOnClickListener(v -> navigateToSibling(-1));
         nextBtn.setOnClickListener(v -> navigateToSibling(1));
         childBtn.setOnClickListener(v -> navigateToChild());
         treeBtn.setOnClickListener(v -> copyRuntimeTree(context));
+        diagBtn.setOnClickListener(v -> copyScreenDiagnosticReport(context));
 
         updateBarState(parentBtn, prevBtn, nextBtn, childBtn);
 
@@ -239,6 +241,7 @@ public class ViewInspectorDialog extends Dialog {
         bar.addView(nextBtn);
         bar.addView(childBtn);
         bar.addView(treeBtn);
+        bar.addView(diagBtn);
         bar.addView(doneBtn);
         doneBtn.setOnClickListener(v -> exitInspect());
         return bar;
@@ -264,6 +267,94 @@ public class ViewInspectorDialog extends Dialog {
         }
         android.widget.Toast.makeText(context.getApplicationContext(),
                 "Copied full runtime view hierarchy tree", android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    private void copyScreenDiagnosticReport(Context context) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== Runtime App & Screen Diagnostics ===\n");
+        String pkgName = viewInfo != null ? viewInfo.getPackageName() : "";
+        sb.append("Package: ").append(pkgName).append('\n');
+        sb.append("UI Role: ").append(detectScreenPattern()).append('\n');
+        if (viewInfo != null) {
+            sb.append("Selected View: ").append(viewInfo.getClassName())
+                    .append(" [").append(viewInfo.getResourceId()).append("]\n");
+        }
+        if (!TextUtils.isEmpty(pkgName)) {
+            try {
+                android.content.pm.PackageManager pm = context.getPackageManager();
+                int flags = android.content.pm.PackageManager.GET_ACTIVITIES
+                        | android.content.pm.PackageManager.GET_SERVICES
+                        | android.content.pm.PackageManager.GET_RECEIVERS
+                        | android.content.pm.PackageManager.GET_PROVIDERS
+                        | android.content.pm.PackageManager.GET_PERMISSIONS;
+                android.content.pm.PackageInfo pi = pm.getPackageInfo(pkgName, flags);
+                android.content.pm.ApplicationInfo ai = pi.applicationInfo;
+                sb.append("Version: ").append(pi.versionName).append(" (").append(
+                        Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode).append(")\n");
+                if (ai != null) {
+                    sb.append("TargetSDK: ").append(ai.targetSdkVersion);
+                    if (Build.VERSION.SDK_INT >= 24) sb.append(" | MinSDK: ").append(ai.minSdkVersion);
+                    sb.append(" | Debuggable: ").append((ai.flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0).append('\n');
+                    sb.append("NativeDir: ").append(ai.nativeLibraryDir).append('\n');
+                }
+                int actC = pi.activities != null ? pi.activities.length : 0;
+                int srvC = pi.services != null ? pi.services.length : 0;
+                int rcvC = pi.receivers != null ? pi.receivers.length : 0;
+                int prvC = pi.providers != null ? pi.providers.length : 0;
+                sb.append("Components: ").append(actC).append(" Activities, ")
+                        .append(srvC).append(" Services, ")
+                        .append(rcvC).append(" Receivers, ")
+                        .append(prvC).append(" Providers\n");
+
+                List<String> sdkSignals = new ArrayList<>();
+                if (pi.requestedPermissions != null) {
+                    for (String perm : pi.requestedPermissions) {
+                        if (perm == null) continue;
+                        if (perm.contains("BILLING")) sdkSignals.add("Play Billing Permission (com.android.vending.BILLING)");
+                        else if (perm.contains("AD_ID")) sdkSignals.add("Advertising ID (Ad SDK / Analytics)");
+                    }
+                }
+                if (pi.activities != null) {
+                    for (android.content.pm.ActivityInfo act : pi.activities) {
+                        if (act == null || act.name == null) continue;
+                        String n = act.name.toLowerCase(java.util.Locale.ROOT);
+                        if (n.contains("gms.ads.adactivity")) sdkSignals.add("Google AdMob (AdActivity)");
+                        else if (n.contains("applovin")) sdkSignals.add("AppLovin Ads");
+                        else if (n.contains("unity3d.services")) sdkSignals.add("Unity Ads");
+                        else if (n.contains("billing")) sdkSignals.add("Play Billing Proxy (" + act.name + ")");
+                    }
+                }
+                sb.append("\nDetected SDK / Architecture Clues:\n");
+                if (sdkSignals.isEmpty()) {
+                    sb.append("- No manifest Ad/Billing components flagged\n");
+                } else {
+                    java.util.Set<String> uniq = new java.util.LinkedHashSet<>(sdkSignals);
+                    for (String s : uniq) sb.append("- ").append(s).append('\n');
+                }
+            } catch (Exception e) {
+                sb.append("Package inspect note: ").append(e.getMessage()).append('\n');
+            }
+        }
+        sb.append("\n=== Hierarchy Snapshot ===\n");
+        if (rootSnapshot != null) appendSnapshotNode(rootSnapshot, 0, sb);
+        if (clipboardManager != null) {
+            clipboardManager.setPrimaryClip(ClipData.newPlainText("Runtime App Diagnostics", sb.toString()));
+        }
+        android.widget.Toast.makeText(context.getApplicationContext(),
+                "Copied Screen + SDK Diagnostic Report", android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    private String detectScreenPattern() {
+        if (viewInfo == null) return "Unknown";
+        String cls = viewInfo.getClassName() != null ? viewInfo.getClassName().toLowerCase(java.util.Locale.ROOT) : "";
+        String id = viewInfo.getResourceId() != null ? viewInfo.getResourceId().toLowerCase(java.util.Locale.ROOT) : "";
+        if (cls.contains("webview")) return "WebView / Hybrid HTML UI";
+        if (cls.contains("adview") || id.contains("ad_view") || id.contains("banner")) return "Ad Container";
+        if (cls.contains("composeview")) return "Jetpack Compose UI Host";
+        if (cls.contains("recyclerview") || cls.contains("listview")) return "Scrollable List / Feed";
+        if (cls.contains("dialog") || id.contains("dialog")) return "Modal / Dialog Overlay";
+        if (cls.contains("edittext")) return "Text Input Field";
+        return "Standard Native View";
     }
 
     private static void appendSnapshotNode(ViewNodeSnapshot node, int depth, StringBuilder sb) {
@@ -447,14 +538,30 @@ public class ViewInspectorDialog extends Dialog {
         info.add(new InfoItem(context.getString(R.string.view_class), viewInfo.getClassName(), true));
         String pkgName = viewInfo.getPackageName();
         info.add(new InfoItem(context.getString(R.string.view_package), pkgName, true));
+        info.add(new InfoItem("UI Pattern", detectScreenPattern(), false));
+
+        if (!TextUtils.isEmpty(pkgName)) {
+            try {
+                android.content.pm.PackageInfo pi = context.getPackageManager().getPackageInfo(pkgName, 0);
+                if (pi != null && pi.applicationInfo != null) {
+                    String ver = (pi.versionName != null ? pi.versionName : "?")
+                            + " (target " + pi.applicationInfo.targetSdkVersion
+                            + ((pi.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 ? ", DEBUG" : "")
+                            + ")";
+                    info.add(new InfoItem("App Runtime Info", ver, true));
+                }
+            } catch (Exception ignored) {}
+        }
 
         String resourceIdName = viewInfo.getResourceId();
-        if (resourceIdName.equals("No ID")) {
-            info.add(new InfoItem(context.getString(R.string.view_id), resourceIdName, true));
-            info.add(new InfoItem(context.getString(R.string.view_id_int), resourceIdName, true));
-            info.add(new InfoItem(context.getString(R.string.view_id_hex), resourceIdName, true));
+        if (resourceIdName == null || resourceIdName.equals("No ID")) {
+            info.add(new InfoItem(context.getString(R.string.view_id), "No ID", true));
+            info.add(new InfoItem(context.getString(R.string.view_id_int), "No ID", true));
+            info.add(new InfoItem(context.getString(R.string.view_id_hex), "No ID", true));
         } else {
-            String viewIdResourceName = resourceIdName.split(File.separator)[1];
+            int slashIdx = resourceIdName.indexOf('/');
+            String viewIdResourceName = slashIdx >= 0 && slashIdx + 1 < resourceIdName.length()
+                    ? resourceIdName.substring(slashIdx + 1) : resourceIdName;
             info.add(new InfoItem(context.getString(R.string.view_id), "R.id." + viewIdResourceName, true));
             if (!TextUtils.isEmpty(pkgName)) {
                 try {

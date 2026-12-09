@@ -400,9 +400,13 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
         MaterialButton btnJavaHook = UiButtons.create(this, R.string.apply, UiButtons.Variant.OUTLINED);
         btnJavaHook.setText("Generate Java Method Trace / Override Hook");
 
+        MaterialButton btnFlagObserver = UiButtons.create(this, R.string.apply, UiButtons.Variant.TONAL);
+        btnFlagObserver.setText("Generate Live Activity & Flag Observer (Read-Only)");
+
         ll.addView(btnNativeBp);
         ll.addView(btnNativePatch);
         ll.addView(btnJavaHook);
+        ll.addView(btnFlagObserver);
 
         EditText scriptPreview = new EditText(this);
         scriptPreview.setTypeface(Typeface.MONOSPACE);
@@ -471,6 +475,30 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
                     + "});\n");
         });
 
+        btnFlagObserver.setOnClickListener(v -> scriptPreview.setText(
+                "// Read-only observer: reveals which Activity and config/pref flags control each screen\n"
+                + "Java.perform(function() {\n"
+                + "  var Act = Java.use('android.app.Activity');\n"
+                + "  Act.onResume.implementation = function() {\n"
+                + "    console.log('[ACTIVITY] ' + this.getClass().getName());\n"
+                + "    return this.onResume();\n"
+                + "  };\n"
+                + "  try {\n"
+                + "    var Sp = Java.use('android.app.SharedPreferencesImpl');\n"
+                + "    Sp.getBoolean.overload('java.lang.String', 'boolean').implementation = function(k, defVal) {\n"
+                + "      var res = this.getBoolean(k, defVal);\n"
+                + "      console.log('[FLAG-BOOL] ' + k + ' = ' + res + ' (default ' + defVal + ')');\n"
+                + "      return res;\n"
+                + "    };\n"
+                + "  } catch (e) { console.log('[FLAG-BOOL] skip: ' + e); }\n"
+                + "  var Int = Java.use('android.content.Intent');\n"
+                + "  Int.getBooleanExtra.overload('java.lang.String', 'boolean').implementation = function(k, defVal) {\n"
+                + "    var res = this.getBooleanExtra(k, defVal);\n"
+                + "    console.log('[INTENT-FLAG] ' + k + ' = ' + res);\n"
+                + "    return res;\n"
+                + "  };\n"
+                + "});\n"));
+
         MaterialButton btnRunFrida = UiButtons.create(this, R.string.apply, UiButtons.Variant.PRIMARY);
         btnRunFrida.setText("Save Hook & Open Frida Live Injector");
         btnRunFrida.setOnClickListener(v -> {
@@ -513,6 +541,14 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
         row.addView(btnLogcat, lp);
         row.addView(btnDumpsys, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         ll.addView(row);
+
+        MaterialButton btnTraceFlags = UiButtons.create(this, R.string.apply, UiButtons.Variant.TONAL);
+        btnTraceFlags.setText("Trace Foreground Activity & Prefs (Running Side-by-Side)");
+        btnTraceFlags.setOnClickListener(v -> traceLiveActivityAndFlags());
+        LinearLayout.LayoutParams traceLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        traceLp.topMargin = dp(4);
+        ll.addView(btnTraceFlags, traceLp);
 
         consoleScroll = new ScrollView(this);
         consoleView = new TextView(this);
@@ -775,10 +811,66 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
         AppExecutors.io().execute(() -> {
             boolean root = PrivilegeManager.Root.isRootAvailable(this);
             boolean shizuku = PrivilegeManager.Shizuku.ready() || PrivilegeManager.shizuku().isGranted();
-            String res = execPrivileged(root, shizuku, "dumpsys activity activities | grep -A 8 -E 'Hist|Resumed|" + ShellQuote.escapeShellArg(attachedPkg) + "' | head -n 60");
+            String raw = execPrivileged(root, shizuku, "dumpsys activity activities 2>/dev/null");
+            String res = filterDumpsysLines(raw, attachedPkg, 60);
             AppExecutors.runOnUiIfAlive(this, () ->
-                    appendConsole("=== Process Inspection (" + attachedPkg + ") ===\n" + (res == null ? "(no privilege)" : res) + "\n"));
+                    appendConsole("=== Process Inspection (" + attachedPkg + ") ===\n" + (raw == null ? "(no privilege)" : res) + "\n"));
         });
+    }
+
+    private void traceLiveActivityAndFlags() {
+        AppExecutors.io().execute(() -> {
+            boolean root = PrivilegeManager.Root.isRootAvailable(this);
+            boolean shizuku = PrivilegeManager.Shizuku.ready() || PrivilegeManager.shizuku().isGranted();
+            StringBuilder sb = new StringBuilder();
+            String rawTop = execPrivileged(root, shizuku, "dumpsys activity top 2>/dev/null");
+            String top = filterDumpsysLines(rawTop, "ACTIVITY|Task|mResumed|Added|Looper", 40);
+            sb.append("=== Live Top Activity & Controllers ===\n");
+            sb.append(top.isEmpty()
+                    ? "(Requires Shizuku or Root to query dumpsys activity top)\n"
+                    : top).append('\n');
+
+            if (!attachedPkg.isEmpty()) {
+                String prefsCmd = root
+                        ? "ls /data/data/" + ShellQuote.escapeShellArg(attachedPkg) + "/shared_prefs 2>/dev/null"
+                        : (shizuku && attachedDebuggable
+                        ? "run-as " + ShellQuote.escapeShellArg(attachedPkg) + " ls shared_prefs 2>/dev/null"
+                        : null);
+                if (prefsCmd != null) {
+                    String files = execPrivileged(root, shizuku, prefsCmd);
+                    if (files != null && !files.trim().isEmpty()) {
+                        sb.append("\n=== SharedPreferences Flag Stores (").append(attachedPkg).append(") ===\n")
+                                .append(files.trim()).append('\n');
+                    }
+                }
+            }
+            String out = sb.toString();
+            AppExecutors.runOnUiIfAlive(this, () -> appendConsole(out + "\n"));
+        });
+    }
+
+    private static String filterDumpsysLines(String raw, String keywordsOrPipe, int maxLines) {
+        if (raw == null || raw.isEmpty()) return "";
+        String[] needles = keywordsOrPipe.toLowerCase(Locale.ROOT).split("\\|");
+        StringBuilder sb = new StringBuilder();
+        int count = 0;
+        for (String line : raw.split("\n")) {
+            String lower = line.toLowerCase(Locale.ROOT);
+            boolean match = lower.contains("hist") || lower.contains("resumed");
+            if (!match) {
+                for (String n : needles) {
+                    if (!n.isEmpty() && lower.contains(n)) {
+                        match = true;
+                        break;
+                    }
+                }
+            }
+            if (match) {
+                sb.append(line).append('\n');
+                if (++count >= maxLines) break;
+            }
+        }
+        return sb.toString().trim();
     }
 
     private void toggleLiveLogcat() {
@@ -826,6 +918,12 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
                 stopLiveLogcat();
             }
         });
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopLiveLogcat();
+        super.onDestroy();
     }
 
     private void stopLiveLogcat() {

@@ -137,8 +137,8 @@ public class TreeAdapter extends RecyclerView.Adapter<TreeAdapter.ViewHolder> {
 
         if (classDrawable == null) {
             classDrawable = new GradientDrawable();
-            classDrawable.setCornerRadius(100 * density); // Fully circular for Class
-            classDrawable.setColor(resolveAttrColor(com.google.android.material.R.attr.colorPrimaryContainer, 0xFF3860AF));
+            classDrawable.setCornerRadius(7 * density); // Crisp MT-Pro rounded badge
+            classDrawable.setColor(0xFF1E88E5);
         }
     }
 

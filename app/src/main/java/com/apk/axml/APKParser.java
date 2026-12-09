@@ -173,14 +173,16 @@ public class APKParser {
     }
 
     private static Drawable getAppIcon(InputStream apkStream, String iconRef) throws IOException {
-        if (iconRef.startsWith("res/") && (iconRef.endsWith(".png") || iconRef.endsWith(".webp"))) {
-            try (ZipInputStream zis = new ZipInputStream(apkStream)) {
-
-                ZipEntry entry;
-                while ((entry = zis.getNextEntry()) != null) {
-                    String name = entry.getName();
-                    if (name.contains(iconRef)) {
-                        return Drawable.createFromStream(copyEntryStream(zis), name);
+        if (apkStream == null) return null;
+        try (InputStream stream = apkStream) {
+            if (iconRef != null && iconRef.startsWith("res/") && (iconRef.endsWith(".png") || iconRef.endsWith(".webp"))) {
+                try (ZipInputStream zis = new ZipInputStream(stream)) {
+                    ZipEntry entry;
+                    while ((entry = zis.getNextEntry()) != null) {
+                        String name = entry.getName();
+                        if (name.contains(iconRef)) {
+                            return Drawable.createFromStream(copyEntryStream(zis), name);
+                        }
                     }
                 }
             }
@@ -189,10 +191,16 @@ public class APKParser {
     }
 
     private static InputStream copyEntryStream(ZipInputStream zis) throws IOException {
+        final int maxBytes = 16 * 1024 * 1024;
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        byte[] tmp = new byte[4096];
+        byte[] tmp = new byte[8192];
         int len;
+        int total = 0;
         while ((len = zis.read(tmp)) != -1) {
+            total += len;
+            if (total > maxBytes) {
+                throw new IOException("APK entry exceeds safe in-memory limit");
+            }
             buffer.write(tmp, 0, len);
         }
         return new ByteArrayInputStream(buffer.toByteArray());
@@ -279,10 +287,10 @@ public class APKParser {
     }
 
     public static String getCertificateDetails(String rsaCertificatePath) {
-        try {
-            FileInputStream fileInputStream = new FileInputStream(rsaCertificatePath);
+        if (rsaCertificatePath == null) return null;
+        try (FileInputStream fileInputStream = new FileInputStream(rsaCertificatePath)) {
             return getCertificateDetails(fileInputStream);
-        } catch (FileNotFoundException ignored) {
+        } catch (IOException ignored) {
             return null;
         }
     }
@@ -319,7 +327,7 @@ public class APKParser {
         if (apkFile != null && apkFile.exists()) {
             packageInfo = context.getPackageManager().getPackageArchiveInfo(apkFile.getAbsolutePath(), PackageManager.GET_SIGNATURES);
         }
-        if (packageInfo != null) {
+        if (packageInfo != null && packageInfo.signatures != null) {
             certs = new X509Certificate[packageInfo.signatures.length];
             for (int i = 0; i < certs.length; i++) {
                 byte[] cert = packageInfo.signatures[i].toByteArray();
@@ -410,29 +418,25 @@ public class APKParser {
         // The zip must be closed before returning: the file descriptor is later rewritten by
         // APK editing, and a leaked one makes the finalizer thread throw EIO and kill the process.
         try (ZipFile mZipFile = getZipFile(apkPath)) {
-            InputStream manifestStream = null, resStream = null;
             ZipEntry manifestEntry = mZipFile.getEntry("AndroidManifest.xml");
             ZipEntry resEntry = mZipFile.getEntry("resources.arsc");
             if (manifestEntry != null) {
-                manifestStream = mZipFile.getInputStream(manifestEntry);
-            }
-            if (resEntry != null) {
-                resStream = mZipFile.getInputStream(resEntry);
-            }
-            if (manifestStream != null) {
-                mResDecoded = new ResourceTableParser(resStream).parse();
-                mManifest = new aXMLDecoder(manifestStream, mResDecoded != null ? mResDecoded : null).decode();
-                mManifestAsString = Utils.decodeAsString(mManifest);
+                try (InputStream manifestStream = mZipFile.getInputStream(manifestEntry);
+                     InputStream resStream = resEntry != null ? mZipFile.getInputStream(resEntry) : null) {
+                    mResDecoded = resStream != null ? new ResourceTableParser(resStream).parse() : null;
+                    mManifest = new aXMLDecoder(manifestStream, mResDecoded).decode();
+                    mManifestAsString = Utils.decodeAsString(mManifest);
+                }
             }
         } catch (Exception ignored) {}
 
+        if (packageInfo == null || packageInfo.applicationInfo == null) return;
         PackageManager pm = getPackageManager(context);
-        ApplicationInfo ai = Objects.requireNonNull(packageInfo).applicationInfo;
-        if (ai == null) return;
+        ApplicationInfo ai = packageInfo.applicationInfo;
         ai.sourceDir = apkPath;
         ai.publicSourceDir = apkPath;
-        mAppName = pm.getApplicationLabel(Objects.requireNonNull(ai)).toString();
-        mAppIcon = pm.getApplicationIcon(Objects.requireNonNull(ai));
+        mAppName = String.valueOf(pm.getApplicationLabel(ai));
+        mAppIcon = pm.getApplicationIcon(ai);
         mActivities = getActivities(apkPath, context);
         mProviders = getProviders(apkPath, context);
         mReceivers = getReceivers(apkPath, context);
@@ -477,7 +481,9 @@ public class APKParser {
                     }
                 }
 
-                try (ZipInputStream zis = new ZipInputStream(resolver.openInputStream(apkUri))) {
+                InputStream rawUriStream = resolver.openInputStream(apkUri);
+                if (rawUriStream == null) return;
+                try (ZipInputStream zis = new ZipInputStream(rawUriStream)) {
                     InputStream manifestStream = null;
                     InputStream resStream = null;
                     InputStream certStream = null;

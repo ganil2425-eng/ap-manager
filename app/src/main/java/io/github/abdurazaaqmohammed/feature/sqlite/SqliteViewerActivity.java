@@ -50,8 +50,11 @@ import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -146,6 +149,11 @@ public class SqliteViewerActivity extends BaseActivity {
         UiButtons.configureCompactPill(btnRunSql);
         btnRunSql.setOnClickListener(v -> showCustomSqlDialog());
         controlBar.addView(btnRunSql);
+
+        MaterialButton btnExport = UiButtons.create(this, "Export", UiButtons.Variant.OUTLINED);
+        UiButtons.configureCompactPill(btnExport);
+        btnExport.setOnClickListener(v -> promptExportTable());
+        controlBar.addView(btnExport);
 
         root.addView(controlBar);
 
@@ -572,11 +580,45 @@ public class SqliteViewerActivity extends BaseActivity {
     private void executeCustomSql(String query) {
         io.github.abdurazaaqmohammed.util.misc.AppExecutors.io().execute(() -> {
             try {
-                if (query.toUpperCase().startsWith("SELECT") || query.toUpperCase().startsWith("PRAGMA")) {
+                String upper = query.trim().toUpperCase(Locale.ROOT);
+                if (upper.startsWith("SELECT") || upper.startsWith("PRAGMA")
+                        || upper.startsWith("EXPLAIN") || upper.startsWith("WITH")) {
+                    StringBuilder out = new StringBuilder();
+                    int rowCount = 0;
+                    try (Cursor c = db.rawQuery(query, null)) {
+                        int cols = c.getColumnCount();
+                        for (int i = 0; i < cols; i++) {
+                            if (i > 0) out.append(" | ");
+                            out.append(c.getColumnName(i));
+                        }
+                        out.append('\n');
+                        while (c.moveToNext() && rowCount < 500) {
+                            rowCount++;
+                            for (int i = 0; i < cols; i++) {
+                                if (i > 0) out.append(" | ");
+                                out.append(c.isNull(i) ? "NULL" : c.getString(i));
+                            }
+                            out.append('\n');
+                        }
+                    }
+                    final String text = out.toString();
+                    final int totalShown = rowCount;
                     io.github.abdurazaaqmohammed.util.misc.AppExecutors.runOnUiIfAlive(this, () -> {
-                        // Display results or reload
-                        loadTableData();
-                        Extensions.showMessage(this, "Query executed");
+                        TextView tv = new TextView(this);
+                        tv.setText(text.isEmpty() ? "(0 rows)" : text);
+                        tv.setTypeface(Typeface.MONOSPACE);
+                        tv.setTextSize(11.5f);
+                        tv.setTextIsSelectable(true);
+                        int p = dp(14);
+                        tv.setPadding(p, p, p, p);
+                        ScrollView sv = new ScrollView(this);
+                        sv.addView(tv);
+                        new MaterialAlertDialogBuilder(this)
+                                .setTitle("SQL Result (" + totalShown + " rows)")
+                                .setView(sv)
+                                .setNeutralButton(android.R.string.copy, (d, w) -> copyToClipboard(text, "Result copied"))
+                                .setPositiveButton(android.R.string.ok, null)
+                                .show();
                     });
                 } else {
                     db.execSQL(query);
@@ -595,6 +637,79 @@ public class SqliteViewerActivity extends BaseActivity {
                                 .show());
             }
         });
+    }
+
+    private void promptExportTable() {
+        if (db == null || TextUtils.isEmpty(currentTable)) {
+            Extensions.showMessage(this, "Select a table first.");
+            return;
+        }
+        String[] formats = {"Export as CSV", "Export as JSON", "Copy CSV to Clipboard"};
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Export Table: " + currentTable)
+                .setItems(formats, (d, which) -> exportTable(which == 1, which == 2))
+                .show();
+    }
+
+    private void exportTable(boolean asJson, boolean clipboardOnly) {
+        final String table = currentTable;
+        AppExecutors.io().execute(() -> {
+            try {
+                String content = asJson ? buildTableJson(table) : buildTableCsv(table);
+                if (clipboardOnly) {
+                    AppExecutors.runOnUiIfAlive(this, () -> copyToClipboard(content, "Table CSV copied"));
+                    return;
+                }
+                File parent = new File(originalPath).getParentFile();
+                if (parent == null || !parent.canWrite()) parent = getExternalFilesDir(null);
+                if (parent == null) parent = getCacheDir();
+                File out = new File(parent, table + (asJson ? ".json" : ".csv"));
+                try (FileOutputStream fos = new FileOutputStream(out)) {
+                    fos.write(content.getBytes(StandardCharsets.UTF_8));
+                }
+                AppExecutors.runOnUiIfAlive(this, () ->
+                        Extensions.showMessage(this, "Saved: " + out.getAbsolutePath()));
+            } catch (Exception e) {
+                AppExecutors.runOnUiIfAlive(this, () ->
+                        Extensions.showMessage(this, "Export failed: " + e.getMessage()));
+            }
+        });
+    }
+
+    private String buildTableCsv(String table) {
+        StringBuilder sb = new StringBuilder();
+        try (Cursor c = db.rawQuery("SELECT * FROM " + escapeName(table) + " LIMIT 5000", null)) {
+            int cols = c.getColumnCount();
+            for (int i = 0; i < cols; i++) {
+                if (i > 0) sb.append(',');
+                sb.append('"').append(c.getColumnName(i).replace("\"", "\"\"")).append('"');
+            }
+            sb.append('\n');
+            while (c.moveToNext()) {
+                for (int i = 0; i < cols; i++) {
+                    if (i > 0) sb.append(',');
+                    String val = c.isNull(i) ? "" : c.getString(i);
+                    sb.append('"').append(val.replace("\"", "\"\"")).append('"');
+                }
+                sb.append('\n');
+            }
+        }
+        return sb.toString();
+    }
+
+    private String buildTableJson(String table) throws Exception {
+        org.json.JSONArray arr = new org.json.JSONArray();
+        try (Cursor c = db.rawQuery("SELECT * FROM " + escapeName(table) + " LIMIT 5000", null)) {
+            int cols = c.getColumnCount();
+            while (c.moveToNext()) {
+                org.json.JSONObject row = new org.json.JSONObject();
+                for (int i = 0; i < cols; i++) {
+                    row.put(c.getColumnName(i), c.isNull(i) ? org.json.JSONObject.NULL : c.getString(i));
+                }
+                arr.put(row);
+            }
+        }
+        return arr.toString(2);
     }
 
     private void markModifiedAndSync() {

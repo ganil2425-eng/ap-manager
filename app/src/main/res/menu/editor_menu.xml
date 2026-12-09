@@ -106,6 +106,10 @@
                 android:icon="@drawable/baseline_search_24"
                 android:title="@string/find_usages" />
             <item
+                android:id="@+id/dex_method_xrefs"
+                android:icon="@drawable/baseline_compare_24"
+                android:title="Method Xrefs (Callers &amp; Callees)" />
+            <item
                 android:id="@+id/smali2java"
                 android:icon="@drawable/ic_java_mt"
                 android:title="Smali to Java" />

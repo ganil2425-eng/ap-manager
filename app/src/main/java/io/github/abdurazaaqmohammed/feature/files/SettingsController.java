@@ -292,9 +292,11 @@ public class SettingsController {
         themeButtons.setSelectionRequired(activePack == null);
         if (activePack != null) {
             themeButtons.clearChecked();
-        } else if (BuiltInThemes.LIGHT_ID.equals(currentThemeId)) {
+        } else if (BuiltInThemes.LIGHT_ID.equals(currentThemeId)
+                || BuiltInThemes.MT_LIGHT_ID.equals(currentThemeId)) {
             themeButtons.check(R.id.lightThemeButton);
-        } else if (BuiltInThemes.DARK_ID.equals(currentThemeId)) {
+        } else if (BuiltInThemes.DARK_ID.equals(currentThemeId)
+                || BuiltInThemes.MT_SLATE_ID.equals(currentThemeId)) {
             themeButtons.check(R.id.darkThemeButton);
         } else if (BuiltInThemes.BLACK_ID.equals(currentThemeId)) {
             themeButtons.check(R.id.blackThemeButton);
@@ -325,26 +327,23 @@ public class SettingsController {
                 String pluginId;
                 boolean system = false;
                 if (checkedId == R.id.lightThemeButton) {
-                    themeButtons.check(R.id.lightThemeButton);
-                    pluginId = BuiltInThemes.LIGHT_ID;
+                    pluginId = BuiltInThemes.MT_LIGHT_ID;
                 } else if (checkedId == R.id.darkThemeButton) {
-                    themeButtons.check(R.id.darkThemeButton);
-                    pluginId = BuiltInThemes.DARK_ID;
+                    pluginId = BuiltInThemes.MT_SLATE_ID;
                 } else if (checkedId == R.id.blackThemeButton) {
-                    themeButtons.check(R.id.blackThemeButton);
                     pluginId = BuiltInThemes.BLACK_ID;
                 } else {
                     system = true;
-                    themeButtons.check(R.id.systemThemeButton);
                     pluginId = BuiltInThemes.SYSTEM_DEFAULT_ID;
                 }
-                ThemePacks.deactivate(activity);
+                if (ThemePacks.active(activity) != null) {
+                    ThemePacks.deactivate(activity);
+                }
                 group.setSelectionRequired(true);
                 updateInstalledThemeButton(installedThemes, null);
                 applySystemThemeFlag(system);
                 ThemeRegistry.setCurrentId(activity, pluginId);
                 settings.edit().putInt("theme", ThemeRegistry.currentStyleRes(activity)).apply();
-                refreshTheme();
             }
         });
 

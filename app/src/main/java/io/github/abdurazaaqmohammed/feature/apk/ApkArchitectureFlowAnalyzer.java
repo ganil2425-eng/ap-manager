@@ -80,9 +80,12 @@ public final class ApkArchitectureFlowAnalyzer {
         public final Set<String> ioStorageControllers = new LinkedHashSet<>();
         public final Set<String> databasePrefControllers = new LinkedHashSet<>();
         public final Set<String> uiLayoutControllers = new LinkedHashSet<>();
+        public final Set<String> flagAndConfigKeys = new LinkedHashSet<>();
         public final Set<String> permissionCryptoControllers = new LinkedHashSet<>();
         public int dexCount;
         public int totalClasses;
+        public int scannedClasses;
+        public long elapsedMs;
     }
 
     private ApkArchitectureFlowAnalyzer() {}
@@ -127,6 +130,9 @@ public final class ApkArchitectureFlowAnalyzer {
             }
         }
 
+        long t0 = System.currentTimeMillis();
+        Map<Integer, String> reusableConstStrings = new HashMap<>(16);
+        final int MAX_APP_CLASSES = 3000;
         try {
             MultiDexContainer<? extends DexBackedDexFile> container = DexFileFactory.loadDexContainer(apk, null);
             for (String entryName : container.getDexEntryNames()) {
@@ -135,14 +141,17 @@ public final class ApkArchitectureFlowAnalyzer {
                 DexBackedDexFile dex = entry.getDexFile();
                 for (ClassDef cd : dex.getClasses()) {
                     report.totalClasses++;
+                    if (report.scannedClasses >= MAX_APP_CLASSES) continue;
                     String type = cd.getType();
                     if (isFrameworkClass(type)) continue;
+                    report.scannedClasses++;
                     String clsName = toJavaName(type);
-                    inspectClassMethods(cd, clsName, report);
+                    inspectClassMethods(cd, clsName, report, reusableConstStrings);
                 }
             }
         } catch (Throwable ignored) {
         }
+        report.elapsedMs = Math.max(1L, System.currentTimeMillis() - t0);
         return report;
     }
 
@@ -192,25 +201,27 @@ public final class ApkArchitectureFlowAnalyzer {
         return false;
     }
 
-    private static void inspectClassMethods(ClassDef cd, String clsName, FlowReport report) {
+    private static void inspectClassMethods(ClassDef cd, String clsName, FlowReport report,
+                                            Map<Integer, String> constStrings) {
         boolean hasNative = false;
         for (Method m : cd.getDirectMethods()) {
             if ((m.getAccessFlags() & AccessFlags.NATIVE.getValue()) != 0) hasNative = true;
-            scanMethodBehavior(clsName, m, report);
+            scanMethodBehavior(clsName, m, report, constStrings);
         }
         for (Method m : cd.getVirtualMethods()) {
             if ((m.getAccessFlags() & AccessFlags.NATIVE.getValue()) != 0) hasNative = true;
-            scanMethodBehavior(clsName, m, report);
+            scanMethodBehavior(clsName, m, report, constStrings);
         }
         if (hasNative && report.nativeMethodClasses.size() < 40) {
             report.nativeMethodClasses.add(clsName);
         }
     }
 
-    private static void scanMethodBehavior(String clsName, Method m, FlowReport report) {
+    private static void scanMethodBehavior(String clsName, Method m, FlowReport report,
+                                           Map<Integer, String> constStrings) {
         MethodImplementation impl = m.getImplementation();
         if (impl == null) return;
-        Map<Integer, String> constStrings = new HashMap<>();
+        constStrings.clear();
         String mLabel = clsName + "." + m.getName() + "()";
 
         for (Instruction inst : impl.getInstructions()) {
@@ -233,6 +244,16 @@ public final class ApkArchitectureFlowAnalyzer {
                 String libName = extractFirstArgString(inst, constStrings);
                 report.jniLoaders.computeIfAbsent(libName != null ? libName : "(dynamic)", k -> new LinkedHashSet<>())
                         .add(mLabel);
+            } else if ((owner.equals("Landroid/content/SharedPreferences;")
+                    || owner.equals("Landroid/content/SharedPreferences$Editor;")
+                    || owner.equals("Landroid/content/Intent;"))
+                    && (mName.startsWith("getBoolean") || mName.startsWith("putBoolean")
+                    || mName.equals("getString") || mName.equals("getInt")
+                    || mName.equals("getBooleanExtra") || mName.equals("getStringExtra"))) {
+                String keyName = extractPrefOrExtraKey(inst, constStrings);
+                if (keyName != null && !keyName.isEmpty()) {
+                    addBounded(report.flagAndConfigKeys, keyName + " <- " + mLabel + " (" + mName + ")", 50);
+                }
             } else if (owner.contains("okhttp") || owner.contains("retrofit")
                     || owner.equals("Ljava/net/HttpURLConnection;")
                     || owner.equals("Ljavax/net/ssl/HttpsURLConnection;")
@@ -257,6 +278,16 @@ public final class ApkArchitectureFlowAnalyzer {
                 addBounded(report.permissionCryptoControllers, mLabel + " -> " + shortOwner(owner) + "." + mName, 40);
             }
         }
+    }
+
+    private static String extractPrefOrExtraKey(Instruction inst, Map<Integer, String> constStrings) {
+        if (inst instanceof com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction fri && fri.getRegisterCount() >= 2) {
+            return constStrings.get(fri.getRegisterD());
+        }
+        if (inst instanceof com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction rri && rri.getRegisterCount() >= 2) {
+            return constStrings.get(rri.getStartRegister() + 1);
+        }
+        return null;
     }
 
     private static String extractFirstArgString(Instruction inst, Map<Integer, String> constStrings) {
@@ -340,6 +371,7 @@ public final class ApkArchitectureFlowAnalyzer {
         sb.append("File: ").append(apk.getName()).append("\n");
         sb.append("Package: ").append(r.packageName).append("\n");
         sb.append("DEX files: ").append(r.dexCount).append(" | Total classes: ").append(r.totalClasses)
+                .append(" (scanned ").append(r.scannedClasses).append(" app classes in ").append(r.elapsedMs).append("ms)")
                 .append(" | Native .so: ").append(r.nativeLibs.size()).append("\n\n");
 
         sb.append("=== EXECUTION ENTRY FLOW ===\n");
@@ -357,6 +389,7 @@ public final class ApkArchitectureFlowAnalyzer {
         appendSet(sb, "=== NETWORK / API / WEBVIEW CONTROLLERS ===", r.networkControllers);
         appendSet(sb, "=== DATABASE & PREFS CONTROLLERS ===", r.databasePrefControllers);
         appendSet(sb, "=== UI LAYOUT & SCREEN NAVIGATION CONTROLLERS ===", r.uiLayoutControllers);
+        appendSet(sb, "=== CONFIG / PREFS / INTENT FLAGS & KEYS ===", r.flagAndConfigKeys);
         appendSet(sb, "=== CRYPTO / PERMISSIONS / PMS CALLERS ===", r.permissionCryptoControllers);
         appendSection(sb, "=== REGISTERED ACTIVITIES (TOP 25) ===",
                 r.activities.size() > 25 ? r.activities.subList(0, 25) : r.activities);
@@ -392,8 +425,13 @@ public final class ApkArchitectureFlowAnalyzer {
         return type.startsWith("Landroid/") || type.startsWith("Landroidx/")
                 || type.startsWith("Ljava/") || type.startsWith("Ljavax/")
                 || type.startsWith("Lkotlin/") || type.startsWith("Lkotlinx/")
-                || type.startsWith("Lcom/google/android/material/")
-                || type.startsWith("Lcom/google/android/gms/");
+                || type.startsWith("Lcom/google/") || type.startsWith("Lcom/facebook/")
+                || type.startsWith("Lcom/bumptech/") || type.startsWith("Lokhttp3/")
+                || type.startsWith("Lretrofit2/") || type.startsWith("Lcom/squareup/")
+                || type.startsWith("Lio/reactivex/") || type.startsWith("Lio/flutter/")
+                || type.startsWith("Lcom/unity3d/") || type.startsWith("Lorg/apache/")
+                || type.startsWith("Lcom/bytedance/") || type.startsWith("Lcom/applovin/")
+                || type.startsWith("Lcom/ironsource/");
     }
 
     private static String toJavaName(String desc) {

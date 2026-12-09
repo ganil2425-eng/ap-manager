@@ -8,6 +8,7 @@ import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
 
 
 import android.content.SharedPreferences;
+import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
@@ -23,6 +24,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.view.GravityCompat;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -30,6 +32,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
+
+import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
+import io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes;
+import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import com.apmanager.app.R;
@@ -138,9 +144,23 @@ public class RightMenuController {
                             prefs.getBoolean("show_manually_hidden", false),
                             (buttonView, isChecked) -> setHiddenPref(prefs, "show_manually_hidden", isChecked));
                     break;
+                case RightMenuOrder.THEME_TOGGLE: {
+                    String curTheme = ThemeRegistry.getCurrentId(activity);
+                    boolean isLight = BuiltInThemes.LIGHT_ID.equals(curTheme)
+                            || BuiltInThemes.MT_LIGHT_ID.equals(curTheme);
+                    addRightDrawerItem(
+                            container,
+                            isLight ? R.drawable.dark : R.drawable.light,
+                            RightMenuOrder.colorFor(id),
+                            isLight ? "Switch to Dark Theme" : "Switch to Day Theme",
+                            v -> executeAction(id),
+                            null);
+                    break;
+                }
                 default:
                     addRightDrawerItem(container, RightMenuOrder.iconFor(id),
-                            RightMenuOrder.labelFor(activity, id), v -> executeAction(id));
+                            RightMenuOrder.colorFor(id),
+                            RightMenuOrder.labelFor(activity, id), v -> executeAction(id), null);
                     break;
             }
         }
@@ -248,6 +268,18 @@ public class RightMenuController {
             case RightMenuOrder.FEATURE_GUIDE:
                 io.github.abdurazaaqmohammed.feature.system.FeatureGuideDialog.show(activity, activity.dialogUtil);
                 return true;
+            case RightMenuOrder.THEME_TOGGLE: {
+                if (ThemePacks.active(activity) != null) {
+                    ThemePacks.deactivate(activity);
+                }
+                String cur = ThemeRegistry.getCurrentId(activity);
+                boolean isLight = BuiltInThemes.LIGHT_ID.equals(cur)
+                        || BuiltInThemes.MT_LIGHT_ID.equals(cur);
+                String next = isLight ? BuiltInThemes.MT_SLATE_ID : BuiltInThemes.MT_LIGHT_ID;
+                ThemeRegistry.setCurrentId(activity, next);
+                Extensions.showMessage(activity, isLight ? "MT Pro Dark Theme" : "MT Pro Day Theme");
+                return true;
+            }
             case RightMenuOrder.SHOW_SYSTEM_HIDDEN:
                 toggleHiddenPref(prefs, "show_system_hidden", R.string.menu_show_system_hidden);
                 return true;
@@ -349,16 +381,11 @@ public class RightMenuController {
         activity.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, outValue, true);
         itemLayout.setBackgroundResource(outValue.resourceId);
 
-        ImageView icon = new ImageView(activity);
-        int iconSize = (int) (22 * activity.getResources().getDisplayMetrics().density);
-        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconSize, iconSize);
-        iconLp.setMarginEnd((int) (12 * activity.getResources().getDisplayMetrics().density));
-        icon.setLayoutParams(iconLp);
-        icon.setImageResource(iconRes);
+        ImageView icon = buildBadgedDrawerIcon(iconRes, 0xFFFFA726);
+        itemLayout.addView(icon);
+
         TypedValue colorOnSurface = new TypedValue();
         activity.getTheme().resolveAttribute(com.google.android.material.R.attr.colorOnSurface, colorOnSurface, true);
-        icon.setColorFilter(colorOnSurface.data);
-        itemLayout.addView(icon);
 
         TextView text = new TextView(activity);
         text.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -384,10 +411,14 @@ public class RightMenuController {
     }
 
     private void addRightDrawerItem(LinearLayout container, int iconRes, String title, View.OnClickListener onClick) {
-        addRightDrawerItem(container, iconRes, title, onClick, null);
+        addRightDrawerItem(container, iconRes, 0xFF42A5F5, title, onClick, null);
     }
 
     private void addRightDrawerItem(LinearLayout container, int iconRes, String title, View.OnClickListener onClick, View.OnLongClickListener onLongClick) {
+        addRightDrawerItem(container, iconRes, 0xFF42A5F5, title, onClick, onLongClick);
+    }
+
+    private void addRightDrawerItem(LinearLayout container, int iconRes, int badgeColor, String title, View.OnClickListener onClick, View.OnLongClickListener onLongClick) {
         LinearLayout itemLayout = new LinearLayout(activity);
         itemLayout.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -400,16 +431,11 @@ public class RightMenuController {
         activity.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, outValue, true);
         itemLayout.setBackgroundResource(outValue.resourceId);
 
-        ImageView icon = new ImageView(activity);
-        int iconSize = (int) (22 * activity.getResources().getDisplayMetrics().density);
-        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconSize, iconSize);
-        iconLp.setMarginEnd((int) (12 * activity.getResources().getDisplayMetrics().density));
-        icon.setLayoutParams(iconLp);
-        icon.setImageResource(iconRes);
+        ImageView icon = buildBadgedDrawerIcon(iconRes, badgeColor);
+        itemLayout.addView(icon);
+
         TypedValue colorOnSurface = new TypedValue();
         activity.getTheme().resolveAttribute(com.google.android.material.R.attr.colorOnSurface, colorOnSurface, true);
-        icon.setColorFilter(colorOnSurface.data);
-        itemLayout.addView(icon);
 
         TextView text = new TextView(activity);
         text.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
@@ -430,5 +456,23 @@ public class RightMenuController {
         }
 
         container.addView(itemLayout);
+    }
+
+    private ImageView buildBadgedDrawerIcon(int iconRes, int badgeColor) {
+        float d = activity.getResources().getDisplayMetrics().density;
+        int boxSize = Math.round(30 * d);
+        int pad = Math.round(6 * d);
+        ImageView icon = new ImageView(activity);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(boxSize, boxSize);
+        iconLp.setMarginEnd(Math.round(12 * d));
+        icon.setLayoutParams(iconLp);
+        icon.setPadding(pad, pad, pad, pad);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(8f * d);
+        bg.setColor(ColorUtils.setAlphaComponent(badgeColor, 46));
+        icon.setBackground(bg);
+        icon.setImageResource(iconRes);
+        icon.setColorFilter(badgeColor);
+        return icon;
     }
 }

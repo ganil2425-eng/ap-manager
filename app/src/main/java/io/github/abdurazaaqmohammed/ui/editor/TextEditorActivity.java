@@ -130,7 +130,7 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
     private DrawerLayout drawerLayout;
     private FastScrollerRecyclerView tabsRecyclerView;
     private TabRowAdapter tabAdapter;
-    private ImageButton btnUndo, btnRedo, btnSave, btnWebPreview, btnEdit, btnFile;
+    private ImageButton btnUndo, btnRedo, btnSave, btnWebPreview, btnSearch, btnEdit, btnFile;
     private int previewCheckToken = 0;
 
     private Uri currentFileUri;
@@ -457,6 +457,7 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
         btnRedo = findViewById(R.id.btn_redo);
         btnSave = findViewById(R.id.btn_save);
         btnWebPreview = findViewById(R.id.btn_web_preview);
+        btnSearch = findViewById(R.id.btn_search);
         btnEdit = findViewById(R.id.btn_edit);
         btnFile = findViewById(R.id.btn_file);
         if (btnWebPreview != null) {
@@ -527,6 +528,13 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
 
         if (btnWebPreview != null) {
             btnWebPreview.setOnClickListener(v -> previewCurrentHtmlTab());
+        }
+
+        if (btnSearch != null) {
+            btnSearch.setOnClickListener(v -> {
+                UnifiedEditorFragment f = getFragment();
+                if (f != null) f.toggleOrShowSearchPanel();
+            });
         }
 
         btnEdit.setOnClickListener(v -> {

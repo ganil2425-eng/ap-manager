@@ -54,6 +54,7 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayout;
@@ -90,16 +91,24 @@ Code fixed comments by ChatGPT
 */
 
 public class AIOverViewActivity extends BaseActivity {
+    private static final OkHttpClient AI_HTTP_CLIENT = new OkHttpClient.Builder()
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(45, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .build();
+    private Call activeCall;
     private Toolbar toolbar;
     private TabLayout aiModeTabs;
     private TextView markdownText;
     private ScrollView scrollView;
+    private EditText aiQuestionInput;
+    private MaterialButton aiAskBtn;
     private Markwon markwon;
     private String smaliCode = "";
     private String GEMINI_API_KEY = "";
-    private String GEMINI_MODEL = "gemini-3.5-flash-lite";
+    private String GEMINI_MODEL = "gemini-2.5-flash";
     private AlertCircularProgress progressDialog;
-    private final String DefaultMsg = "Analyze this Smali method and explain the register usage:\n\nMethod:\n";
+    private final String DefaultMsg = "Explain what this Android Smali/Java code does, which flags/controllers it manages, compatibility risks, and register usage:\n\nCode:\n";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -122,11 +131,17 @@ public class AIOverViewActivity extends BaseActivity {
         aiModeTabs = findViewById(R.id.aiModeTabs);
         markdownText = findViewById(R.id.markdownText);
         scrollView = findViewById(R.id.scrollView);
+        aiQuestionInput = findViewById(R.id.aiQuestionInput);
+        aiAskBtn = findViewById(R.id.aiAskBtn);
         markwon = Markwon.create(this);
+
+        if (aiAskBtn != null) {
+            aiAskBtn.setOnClickListener(v -> handleFollowUpQuestion());
+        }
 
         if (aiModeTabs != null) {
             aiModeTabs.addTab(aiModeTabs.newTab().setText("Offline AI (Built-in)"));
-            aiModeTabs.addTab(aiModeTabs.newTab().setText("Online AI (Gemini)"));
+            aiModeTabs.addTab(aiModeTabs.newTab().setText("Online AI (API)"));
             aiModeTabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
                 @Override
                 public void onTabSelected(TabLayout.Tab tab) {
@@ -177,16 +192,45 @@ public class AIOverViewActivity extends BaseActivity {
         }
     }
 
+    private void handleFollowUpQuestion() {
+        String q = aiQuestionInput != null && aiQuestionInput.getText() != null
+                ? aiQuestionInput.getText().toString().trim() : "";
+        if (q.isEmpty()) {
+            Extensions.showMessage(this, "Enter a question first");
+            return;
+        }
+        int tabPos = aiModeTabs != null ? aiModeTabs.getSelectedTabPosition() : 0;
+        if (tabPos == 0) {
+            String ans = io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine
+                    .answerOfflineQuestion(q, smaliCode);
+            renderMarkdown(ans);
+        } else {
+            GEMINI_API_KEY = SettingsFragment.getChatGptApiKey(this);
+            GEMINI_MODEL = SettingsFragment.getGeminiModel(this);
+            if (TextUtils.isEmpty(GEMINI_API_KEY)) {
+                renderMarkdown("## Online AI Not Configured\n\nSet an API key in Editor Settings, or switch to **Offline AI (Built-in)**.");
+                return;
+            }
+            String fullPrompt = "Question: " + q + "\n\nContext:\n"
+                    + io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine.sliceFocusedContext(smaliCode);
+            startAnalysis(fullPrompt);
+        }
+    }
+
     private void runOfflineAnalysis() {
         io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine.AnalysisReport report =
                 io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine.analyzeClass("", smaliCode, "");
         String safetyGuide = modder.hub.dexeditor.smali.DexPatchSuggester.buildWhereToPatchGuide(smaliCode);
         String regInfo = io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine.analyzeAvailableRegisters(smaliCode, 0);
+        String flagsInfo = io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine.extractFlagsAndControlPoints(smaliCode);
 
         StringBuilder md = new StringBuilder();
         md.append("## AP Manager Offline AI Explainer\n\n");
         md.append("**Tags:** `").append(report.protectionTags).append("`\n\n");
         md.append("### Code & Mechanism Summary\n```\n").append(report.summary).append("\n```\n\n");
+        if (!flagsInfo.isEmpty()) {
+            md.append("### Flags, Preferences & Control Branches\n```\n").append(flagsInfo).append("\n```\n\n");
+        }
         md.append("### Where to Patch & Safety Guide\n```\n").append(safetyGuide).append("\n```\n\n");
         md.append("### Step-by-Step Reverse Engineering Guide\n").append(report.stepByStepGuide).append("\n\n");
         md.append("### Registers & Locals\n```\n").append(regInfo).append("\n```\n\n");
@@ -254,52 +298,85 @@ public class AIOverViewActivity extends BaseActivity {
 
     @SuppressLint("SetTextI18n")
     private void startAnalysis(String prompt) {
+        String activeModel = TextUtils.isEmpty(GEMINI_MODEL) || "gemini-3.5-flash-lite".equals(GEMINI_MODEL)
+                ? "gemini-2.5-flash" : GEMINI_MODEL;
+        executeAiRequest(prompt, activeModel, true);
+    }
+
+    private void executeAiRequest(String prompt, String modelName, boolean allowFallback) {
+        if (Build.VERSION.SDK_INT < 20 || isFinishing() || isDestroyed()) return;
+        if (activeCall != null) {
+            try { activeCall.cancel(); } catch (Exception ignored) {}
+        }
         progressDialogShow(true);
-        if(Build.VERSION.SDK_INT < 20) return;
-        OkHttpClient client = new OkHttpClient.Builder()
-                .connectTimeout(30, TimeUnit.SECONDS)
-                .readTimeout(30, TimeUnit.SECONDS)
-                .writeTimeout(30, TimeUnit.SECONDS)
-                .build();
 
         try {
-            // Build the request JSON
-            JSONObject requestBody = new JSONObject();
-            JSONArray contents = new JSONArray();
-            JSONObject content = new JSONObject();
-            JSONArray parts = new JSONArray();
-            JSONObject part = new JSONObject();
+            String key = GEMINI_API_KEY == null ? "" : GEMINI_API_KEY.trim();
+            boolean isOpenAiKey = key.startsWith("sk-") || key.startsWith("gsk_") || key.startsWith("sk-or-");
+            Request request;
+            if (isOpenAiKey) {
+                String endpoint = key.startsWith("gsk_")
+                        ? "https://api.groq.com/openai/v1/chat/completions"
+                        : (key.startsWith("sk-or-")
+                        ? "https://openrouter.ai/api/v1/chat/completions"
+                        : "https://api.openai.com/v1/chat/completions");
+                String oaModel = key.startsWith("gsk_") ? "llama-3.3-70b-versatile" : "gpt-4o-mini";
+                JSONObject body = new JSONObject();
+                body.put("model", oaModel);
+                JSONArray msgs = new JSONArray();
+                msgs.put(new JSONObject().put("role", "system").put("content",
+                        "You are an Android reverse-engineering & debugging assistant helping analyze app flow, flags, crashes, and compatibility cleanly."));
+                msgs.put(new JSONObject().put("role", "user").put("content", prompt));
+                body.put("messages", msgs);
+                request = new Request.Builder()
+                        .url(endpoint)
+                        .post(RequestBody.create(MediaType.parse("application/json"), body.toString()))
+                        .addHeader("Authorization", "Bearer " + key)
+                        .addHeader("Content-Type", "application/json")
+                        .build();
+            } else {
+                JSONObject requestBody = new JSONObject();
+                JSONArray contents = new JSONArray();
+                JSONObject content = new JSONObject();
+                JSONArray parts = new JSONArray();
+                JSONObject part = new JSONObject();
+                part.put("text", prompt);
+                parts.put(part);
+                content.put("parts", parts);
+                contents.put(content);
+                requestBody.put("contents", contents);
 
-            part.put("text", prompt);
-            parts.put(part);
-            content.put("parts", parts);
-            contents.put(content);
-            requestBody.put("contents", contents);
+                request = new Request.Builder()
+                        .url("https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + key)
+                        .post(RequestBody.create(MediaType.parse("application/json"), requestBody.toString()))
+                        .addHeader("Content-Type", "application/json")
+                        .build();
+            }
 
-            Request request = new Request.Builder()
-                    .url("https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent?key=" + GEMINI_API_KEY)
-                    .post(RequestBody.create(MediaType.parse("application/json"), requestBody.toString()))
-                    .addHeader("Content-Type", "application/json")
-                    .build();
-
-            client.newCall(request).enqueue(new Callback() {
+            activeCall = AI_HTTP_CLIENT.newCall(request);
+            activeCall.enqueue(new Callback() {
                 @Override
-                public void onFailure(@NonNull Call call, IOException e) {
-                    AppExecutors.runOnUiIfAlive(AIOverViewActivity.this, new Runnable() {
-                        @SuppressLint("SetTextI18n")
-                        @Override
-                        public void run() {
-                            progressDialogShow(false);
-                            runOfflineAnalysis();
-                        }
+                public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                    if (call.isCanceled()) return;
+                    AppExecutors.runOnUiIfAlive(AIOverViewActivity.this, () -> {
+                        progressDialogShow(false);
+                        runOfflineAnalysis();
+                        Extensions.showMessage(AIOverViewActivity.this, "Network error — switched to Offline AI");
                     });
                 }
 
                 @Override
                 public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
+                    final int code;
                     final String responseBody;
                     try (Response res = response) {
+                        code = res.code();
                         responseBody = res.body() != null ? res.body().string() : "";
+                    }
+                    if (!isOpenAiKey && (code == 404 || code == 400) && allowFallback && !"gemini-2.0-flash".equals(modelName)) {
+                        AppExecutors.runOnUiIfAlive(AIOverViewActivity.this, () ->
+                                executeAiRequest(prompt, "gemini-2.0-flash", false));
+                        return;
                     }
                     AppExecutors.runOnUiIfAlive(AIOverViewActivity.this, () -> {
                         try {
@@ -311,10 +388,15 @@ public class AIOverViewActivity extends BaseActivity {
                                         .getJSONArray("parts")
                                         .getJSONObject(0)
                                         .getString("text");
-
+                                renderMarkdown(generatedText);
+                            } else if (jsonResponse.has("choices")) {
+                                String generatedText = jsonResponse.getJSONArray("choices")
+                                        .getJSONObject(0)
+                                        .getJSONObject("message")
+                                        .getString("content");
                                 renderMarkdown(generatedText);
                             } else {
-                                renderMarkdown("### Online AI Error\n```\n" + responseBody + "\n```");
+                                renderMarkdown("### Online AI Error (HTTP " + code + ")\n```\n" + responseBody + "\n```\n\n> Switch to **Offline AI (Built-in)** tab above for immediate local analysis.");
                             }
                         } catch (Exception e) {
                             markdownText.setText("Error parsing response: " + e.getMessage());
@@ -339,15 +421,29 @@ public class AIOverViewActivity extends BaseActivity {
         super.onBackPressed();
     }
 
+    @Override
+    protected void onDestroy() {
+        if (activeCall != null) {
+            try { activeCall.cancel(); } catch (Exception ignored) {}
+            activeCall = null;
+        }
+        if (progressDialog != null) {
+            try { progressDialog.dismiss(); } catch (Exception ignored) {}
+            progressDialog = null;
+        }
+        super.onDestroy();
+    }
+
     private void progressDialogShow(boolean show) {
         if (show) {
+            if (isFinishing() || isDestroyed()) return;
             if (progressDialog == null) {
                 progressDialog = new AlertCircularProgress(this);
             }
             progressDialog.setMessage("Generating...");
             progressDialog.show();
         } else if (progressDialog != null) {
-            progressDialog.dismiss();
+            try { progressDialog.dismiss(); } catch (Exception ignored) {}
         }
     }
 }

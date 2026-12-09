@@ -152,7 +152,7 @@ implements SharedPreferences.OnSharedPreferenceChangeListener {
 	
 	private String formatApiKeySummary(String apiKey) {
 		return apiKey.isEmpty() ? "API Key not set" : 
-		"â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" + apiKey.substring(Math.max(0, apiKey.length() - 4));
+		"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022" + apiKey.substring(Math.max(0, apiKey.length() - 4));
 	}
 	
 	private void openChatGptWebsite() {
@@ -331,7 +331,7 @@ implements SharedPreferences.OnSharedPreferenceChangeListener {
 			} catch (Exception ignored) {
 			}
 		}
-		if (TextUtils.isEmpty(v)) return "gemini-3.5-flash-lite";
+		if (TextUtils.isEmpty(v) || "gemini-3.5-flash-lite".equals(v)) return "gemini-2.5-flash";
 		return v;
 	}
 	

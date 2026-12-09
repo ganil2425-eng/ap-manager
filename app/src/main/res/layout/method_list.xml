@@ -1,66 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- This is a modified version of AXMLPrinter2(By Google) library. Check out how many changes are made at https://github.com/developer-krushna/AXMLPrinter by (@developer-krushna) -->
 
-<LinearLayout android:baselineAligned="false"
-    android:gravity="center"
-    android:layout_gravity="center"
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="horizontal"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/linear_bg"
-    android:background="?attr/selectableItemBackground"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
-        <LinearLayout
-            android:gravity="center"
-            android:layout_gravity="center"
-            android:orientation="vertical"
-            android:id="@+id/indexName_container"
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_marginStart="13dp">
-            <TextView
-                android:textSize="14sp"
-                android:textColor="?attr/colorOnSurface"
-                android:gravity="center"
-                android:layout_gravity="center"
-                android:id="@+id/indexName"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="vertical">
 
-                android:focusable="false"
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="9dp">
+
+        <LinearLayout
+            android:id="@+id/indexName_container"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_hex_search_input"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/indexName"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:text="M" />
+                android:focusable="false"
+                android:gravity="center"
+                android:text="M"
+                android:textColor="?attr/colorPrimary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
+
         <LinearLayout
-            android:gravity="center_vertical"
-            android:layout_gravity="center_vertical"
-            android:orientation="vertical"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="8dp"
-            android:layout_weight="1.0">
-            <TextView
-                android:textSize="12sp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1.0"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
 
-                android:ellipsize="end"
+            <TextView
                 android:id="@+id/method_name"
-                android:paddingEnd="10dp"
-                android:focusable="false"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="TextView"
-                android:maxLines="1" />
-            <TextView
-                android:textSize="11sp"
-
                 android:ellipsize="end"
-                android:id="@+id/return_type"
-                android:paddingEnd="10dp"
                 android:focusable="false"
+                android:maxLines="1"
+                android:text="TextView"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/return_type"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:focusable="false"
+                android:fontFamily="monospace"
+                android:maxLines="4"
                 android:text="(Landroid/content/res/AssetFileDescriptor;)V"
-                android:maxLines="5" />
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="52dp"
+        android:background="?attr/colorOutlineVariant" />
+</LinearLayout>

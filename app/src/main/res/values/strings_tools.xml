@@ -20,4 +20,12 @@
     <string name="tool_color_subtitle">Pick colors from any screen</string>
     <string name="screen_ocr_title">Copy text on screen</string>
     <string name="screen_ocr_subtitle">Offline OCR for screens and images</string>
+    <string name="tool_dev_workbench_title">Dev &amp; RE Workbench</string>
+    <string name="tool_dev_workbench_subtitle">Built-in Base64, Hex, Hash, JWT, JSON &amp; Regex</string>
+    <string name="tool_ssl_pin_title">SSL Pin &amp; NetSec Gen</string>
+    <string name="tool_ssl_pin_subtitle">SPKI SHA-256 pin &amp; network_security_config.xml</string>
+    <string name="tool_elf_inspector_title">Native ELF (.so) Inspector</string>
+    <string name="tool_elf_inspector_subtitle">16KB align, JNI Java_*, DT_NEEDED &amp; .rodata</string>
+    <string name="tool_folder_diff_title">Folder Compare &amp; Sync</string>
+    <string name="tool_folder_diff_subtitle">Diff two folders &amp; copy missing files</string>
 </resources>

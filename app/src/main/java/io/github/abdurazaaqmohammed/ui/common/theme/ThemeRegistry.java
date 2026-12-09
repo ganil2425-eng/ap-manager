@@ -1001,7 +1001,8 @@ public final class ThemeRegistry {
                     & Configuration.UI_MODE_NIGHT_MASK)
                     != Configuration.UI_MODE_NIGHT_YES;
         }
-        return BuiltInThemes.LIGHT_ID.equals(pluginId);
+        return BuiltInThemes.LIGHT_ID.equals(pluginId)
+                || BuiltInThemes.MT_LIGHT_ID.equals(pluginId);
     }
 
     /** True when the resolved theme (including ThemePacks and System night mode) is dark or black. */
@@ -1118,9 +1119,11 @@ public final class ThemeRegistry {
             if (pack != null && pack.dark != null) {
                 dark = pack.dark;
             } else if (BuiltInThemes.DARK_ID.equals(baseId)
-                    || BuiltInThemes.BLACK_ID.equals(baseId)) {
+                    || BuiltInThemes.BLACK_ID.equals(baseId)
+                    || BuiltInThemes.MT_SLATE_ID.equals(baseId)) {
                 dark = true;
-            } else if (BuiltInThemes.LIGHT_ID.equals(baseId)) {
+            } else if (BuiltInThemes.LIGHT_ID.equals(baseId)
+                    || BuiltInThemes.MT_LIGHT_ID.equals(baseId)) {
                 dark = false;
             } else {
                 dark = (app.getResources().getConfiguration().uiMode

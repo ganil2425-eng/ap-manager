@@ -273,6 +273,19 @@ public final class FileMenuOrder {
         };
     }
 
+    /** MT-Pro category badge color for each file/folder long-press menu item. */
+    public static int colorFor(String id) {
+        if (id == null) return 0xFF42A5F5;
+        return switch (id) {
+            case COPY, MOVE, OPEN_WITH, EXTRACT -> 0xFF1E88E5; // Electric Blue
+            case BATCH_SIGN, BATCH_OPT, BATCH_INSTALL, CHECK -> 0xFF43A047; // Emerald
+            case DELETE, HIDE, BATCH_STRIP_META -> 0xFFE53935; // Vivid Red
+            case WEB_PREVIEW_OPEN, WEB_PREVIEW_PROJECT, WEB_PREVIEW_ADD_LIBRARY, WEB_PREVIEW_INSPECT, WEB_PREVIEW_REFRESH -> 0xFF00ACC1; // Cyan
+            case CMP_ZIP, CMP_ARSC, CMP_TEXT, CMP_HASH, CMP_APK, CMP_DEX, CMD, SYMLINK -> 0xFF8E24AA; // Purple
+            default -> 0xFFFB8C00; // Amber (Rename, Compress, Split, Merge, Bookmark, Properties, Restore)
+        };
+    }
+
     public record MenuItem(String id, String label) {
     }
 }

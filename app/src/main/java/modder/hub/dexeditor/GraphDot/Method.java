@@ -62,27 +62,39 @@ public class Method {
     }
 
     public void addIns(String ins, int lineNum) {
+        if (ins == null || instructions.size() >= 600) return;
         Instruction instruction = new Instruction(ins, lineNum);
         switch (instruction.type) {
             case InstructionType.GOTO_LABEL:
             case InstructionType.CON_LABEL:
-                if (labelDict.containsKey(ins)) {
-                    throw new RuntimeException("There are the same label: " + ins + " in method: " + methodName);
+                String lblKey = ins.trim();
+                int spaceIdx = lblKey.indexOf(' ');
+                if (spaceIdx > 0) lblKey = lblKey.substring(0, spaceIdx);
+                if (labelDict.containsKey(lblKey)) {
+                    instructions.add(instruction);
+                    break;
                 }
-                if (jumpToLabelDict.containsKey(ins)) {
-                    for (Instruction eachNode : jumpToLabelDict.get(ins)) {
+                if (jumpToLabelDict.containsKey(lblKey)) {
+                    for (Instruction eachNode : jumpToLabelDict.get(lblKey)) {
                         eachNode.addChild(instruction);
                         instruction.addParent(eachNode);
                     }
-                    jumpToLabelDict.remove(ins);
+                    jumpToLabelDict.remove(lblKey);
                 }
-                labelDict.put(ins, instruction);
+                labelDict.put(lblKey, instruction);
                 instructions.add(instruction);
                 break;
 
             case InstructionType.GOTO:
             case InstructionType.CON_JUMP:
-                String label = ins.substring(ins.indexOf(":"));
+                int colonIdx = ins.indexOf(':');
+                if (colonIdx < 0) {
+                    instructions.add(instruction);
+                    break;
+                }
+                String label = ins.substring(colonIdx).trim();
+                int sp = label.indexOf(' ');
+                if (sp > 0) label = label.substring(0, sp);
                 if (labelDict.containsKey(label)) {
                     instruction.addChild(labelDict.get(label));
                     labelDict.get(label).addParent(instruction);

@@ -198,6 +198,15 @@ public final class ApkPatchAdvisor {
         labels.add("APK Flow & Controller Map (Classes / JNI .so / .io / Network)");
         actions.add(() -> ApkArchitectureFlowAnalyzer.show(activity, dialogUtil, apk));
 
+        labels.add("SDK & Protection Call-Site Map (Billing / DRM / Integrity / SSL)");
+        actions.add(() -> ApkSdkControlMapper.show(activity, dialogUtil, apk));
+
+        labels.add("APK Bloat & 16KB ELF Alignment Audit (Android 15/16 Ready)");
+        actions.add(() -> ApkBloatAndCompatAnalyzer.show(activity, dialogUtil, apk));
+
+        labels.add("APK v1 vs v2 Diff Compare");
+        actions.add(() -> ApkDiffComparator.pickAndCompare(activity, dialogUtil, apk));
+
         labels.add("APK Performance & Stability Fixer (Alignment / Exported / ABI Slim)");
         actions.add(() -> ApkPerformanceFixer.show(activity, dialogUtil, apk));
 

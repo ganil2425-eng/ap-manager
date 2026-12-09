@@ -4,38 +4,51 @@
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:orientation="horizontal">
-		<LinearLayout
-			android:id="@+id/indexName_container"
-			android:layout_width="25dp"
-			android:layout_height="25dp"
-			android:layout_marginStart="13dp"
-			android:gravity="center_horizontal|center_vertical"
-			android:orientation="vertical">
-			<TextView
-				android:id="@+id/indexName"
-				android:layout_width="match_parent"
-				android:layout_height="match_parent"
-				android:gravity="center_horizontal|center_vertical"
-				android:text="S"
-				android:textSize="16sp"
-				android:textColor="?attr/colorOnSurface"
-				android:focusable="false" />
-		</LinearLayout>
-		<LinearLayout
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:layout_marginTop="8dp"
-			android:layout_marginBottom="8dp"
-			android:orientation="vertical">
-			<TextView
-				android:id="@+id/string_name"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginStart="8dp"
-				android:paddingEnd="10dp"
-				android:textSize="14sp"
-				android:maxLines="5"
-				android:focusable="false" />
-		</LinearLayout>
-	</LinearLayout>
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="9dp">
+
+        <LinearLayout
+            android:id="@+id/indexName_container"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_hex_search_input"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/indexName"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:focusable="false"
+                android:gravity="center"
+                android:text="S"
+                android:textColor="?attr/colorPrimary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/string_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:focusable="false"
+            android:maxLines="5"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="13.5sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="52dp"
+        android:background="?attr/colorOutlineVariant" />
+</LinearLayout>

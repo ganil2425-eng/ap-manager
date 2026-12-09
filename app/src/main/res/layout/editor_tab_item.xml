@@ -13,11 +13,13 @@
 
     <ImageView
         android:id="@+id/tab_icon"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:layout_marginEnd="12dp"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/bg_hex_search_input"
+        android:padding="5dp"
         android:src="@drawable/ic_edit_mt"
-        app:tint="?attr/colorOnSurfaceVariant" />
+        app:tint="?attr/colorPrimary" />
 
     <TextView
         android:id="@+id/tab_title"
@@ -27,7 +29,8 @@
         android:ellipsize="end"
         android:singleLine="true"
         android:textColor="?attr/colorOnSurface"
-        android:textSize="14sp" />
+        android:textSize="13.5sp"
+        android:textStyle="bold" />
 
     <ImageView
         android:id="@+id/tab_close"

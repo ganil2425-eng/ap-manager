@@ -78,7 +78,13 @@ public final class ApkIntentDeepLinkTester {
                         ResXmlAttribute expAttr = el.searchAttributeByResourceId(AndroidManifest.ID_exported);
                         boolean hasFilter = el.getElement("intent-filter") != null;
                         boolean exported = expAttr != null ? expAttr.getValueAsBoolean() : hasFilter;
-                        if (exported) activities.add(cls);
+                        if (exported) {
+                            String perm = attrStr(el, 0x01010006, "permission");
+                            String tagInfo = (perm == null || perm.isEmpty())
+                                    ? cls + " [UNPROTECTED]"
+                                    : cls + " [Perm: " + perm + "]";
+                            activities.add(tagInfo);
+                        }
 
                         for (Iterator<ResXmlElement> fi = el.getElements("intent-filter"); fi.hasNext(); ) {
                             ResXmlElement filter = fi.next();
@@ -104,15 +110,19 @@ public final class ApkIntentDeepLinkTester {
                     }
                 }
             } catch (Exception e) {
-                pm.dismiss();
-                new ErrorUtil(activity).showError(e);
+                AppExecutors.runOnUiIfAlive(activity, () -> {
+                    pm.dismiss();
+                    new ErrorUtil(activity).showError(e);
+                });
                 return;
             }
-            pm.dismiss();
 
             final String finalPkg = pkgName;
             final List<String> deepList = new ArrayList<>(deepLinks);
-            AppExecutors.runOnUiIfAlive(activity, () -> showPicker(activity, dialogUtil, finalPkg, activities, deepList));
+            AppExecutors.runOnUiIfAlive(activity, () -> {
+                pm.dismiss();
+                showPicker(activity, dialogUtil, finalPkg, activities, deepList);
+            });
         });
     }
 
@@ -138,7 +148,8 @@ public final class ApkIntentDeepLinkTester {
         }
         for (String cls : activities) {
             rows.add("[Activity] " + cls);
-            targets.add(cls);
+            int sp = cls.indexOf(" [");
+            targets.add(sp > 0 ? cls.substring(0, sp) : cls);
             isUri.add(false);
         }
 

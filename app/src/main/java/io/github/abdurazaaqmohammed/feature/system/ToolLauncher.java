@@ -10,7 +10,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.apk.APKExtractorActivity;
 import io.github.abdurazaaqmohammed.feature.apk.JiaguDumpDialog;
+import io.github.abdurazaaqmohammed.feature.apk.SslPinGeneratorDialog;
+import io.github.abdurazaaqmohammed.feature.apk.nativelib.NativeElfInspectorDialog;
 import io.github.abdurazaaqmohammed.feature.files.BookmarkShortcuts;
+import io.github.abdurazaaqmohammed.feature.files.FolderDiffSyncDialog;
 import io.github.abdurazaaqmohammed.feature.dumper.PartitionDumperDialog;
 import io.github.abdurazaaqmohammed.feature.system.appops.AppOpsActivity;
 import io.github.abdurazaaqmohammed.feature.system.ocr.ScreenOcrActivity;
@@ -56,6 +59,22 @@ public final class ToolLauncher {
                 ToolUpdatesManager.show(host);
                 return true;
             }
+            if ("dev_workbench".equals(id)) {
+                DevWorkbenchDialog.show(host);
+                return true;
+            }
+            if ("ssl_pin_generator".equals(id)) {
+                SslPinGeneratorDialog.show(host);
+                return true;
+            }
+            if ("elf_inspector".equals(id)) {
+                NativeElfInspectorDialog.showPicker(host);
+                return true;
+            }
+            if ("folder_diff".equals(id)) {
+                FolderDiffSyncDialog.showPicker(host);
+                return true;
+            }
         }
         if (activity instanceof MainActivity main && main.openBuiltInSidebarTool(id)) return true;
         Intent intent = intentFor(activity, id);
@@ -91,7 +110,8 @@ public final class ToolLauncher {
             case "web_js_console" -> JavaScriptConsoleActivity.class;
             case "web_project_preview" -> ProjectPreviewActivity.class;
             case "file_crypto" -> io.github.abdurazaaqmohammed.feature.crypto.FileCryptoActivity.class;
-            case "tools", "partition_dumper", "jiagu_dumper", "tool_updates" -> ToolsHubActivity.class;
+            case "tools", "partition_dumper", "jiagu_dumper", "tool_updates",
+                    "dev_workbench", "ssl_pin_generator", "elf_inspector", "folder_diff" -> ToolsHubActivity.class;
             case "recycle_bin", "ftp_server", "network_client", "layout", "color_picker" -> MainActivity.class;
             // No standalone DB browser activity exists: open the file browser at
             // /data/data, where tapping a database opens the editor automatically.

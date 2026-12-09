@@ -1226,6 +1226,8 @@ public class FileOpener {
 
     private void appendBuiltinElfOptions(List<String> labels, List<Runnable> actions,
                                          File file, String fileName, File originalFile) {
+        labels.add("ELF Inspector (16KB Align / JNI / Sections / Strings)");
+        actions.add(() -> io.github.abdurazaaqmohammed.feature.apk.nativelib.NativeElfInspectorDialog.show(context, file));
         labels.add(context.getString(R.string.hex_editor));
         actions.add(() -> openHexEditorWithOriginal(file, originalFile));
         labels.add(context.getString(R.string.text_editor));
