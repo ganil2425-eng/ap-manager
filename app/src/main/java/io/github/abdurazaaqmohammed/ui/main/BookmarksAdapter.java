@@ -15,7 +15,7 @@ import com.google.android.material.color.MaterialColors;
 import java.io.File;
 import java.util.ArrayList;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.util.io.SafFile;
 import io.github.abdurazaaqmohammed.util.io.SafFs;
 

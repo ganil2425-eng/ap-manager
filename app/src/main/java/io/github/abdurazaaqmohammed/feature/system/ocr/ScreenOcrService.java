@@ -45,7 +45,7 @@ import java.lang.ref.WeakReference;
 import java.nio.ByteBuffer;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 /** User-initiated projection session. Captures are converted only on demand, never logged or persisted. */
 public final class ScreenOcrService extends Service {

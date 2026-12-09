@@ -40,7 +40,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
@@ -54,10 +54,10 @@ import io.github.codehasan.colorpicker.extensions.Extensions;
 /**
  * Cross-Version Android Compatibility Patcher:
  * <ul>
- *   <li>Old APKs -> Android 12–16+: bumps {@code targetSdkVersion}, injects missing
+ *   <li>Old APKs -> Android 12â€“16+: bumps {@code targetSdkVersion}, injects missing
  *       {@code android:exported}, applies 16KB ZIP alignment, and enables cleartext /
  *       legacy storage flags where needed.</li>
- *   <li>New APKs -> Older Devices (e.g. Redmi Note 7 Pro API 28/29 or API 21–27):
+ *   <li>New APKs -> Older Devices (e.g. Redmi Note 7 Pro API 28/29 or API 21â€“27):
  *       lowers {@code minSdkVersion}, strips split-required constraints, sets
  *       {@code extractNativeLibs="true"}, and scans DEX references for higher-API risks.</li>
  * </ul>
@@ -154,7 +154,7 @@ public final class ApkCompatPatcher {
         if (!report.highApiRisks.isEmpty()) {
             sb.append("\n\nHigher-API refs detected (note if downgrading minSdk):");
             for (String risk : report.highApiRisks) {
-                sb.append("\n• ").append(risk);
+                sb.append("\nâ€¢ ").append(risk);
             }
         }
         info.setText(sb.toString());
@@ -164,7 +164,7 @@ public final class ApkCompatPatcher {
         RadioGroup modeGroup = new RadioGroup(activity);
         modeGroup.setPadding(0, pad / 2, 0, pad / 2);
         RadioButton rbOldToNew = new RadioButton(activity);
-        rbOldToNew.setText("Make Old APK Run on New Android (12–16+)");
+        rbOldToNew.setText("Make Old APK Run on New Android (12â€“16+)");
         RadioButton rbNewToOld = new RadioButton(activity);
         rbNewToOld.setText("Make New APK Run on Older Device (API " + Math.min(28, Build.VERSION.SDK_INT) + " / RN7Pro / <minSdk)");
         RadioButton rbCustom = new RadioButton(activity);
@@ -245,6 +245,8 @@ public final class ApkCompatPatcher {
         dialogUtil.styleAlertDialog(dialogUtil.getDialogBuilder()
                 .setTitle("Cross-Version Compatibility Patcher")
                 .setView(sv)
+                .setNeutralButton("Permissions & Location", (d, w) ->
+                        ApkPermissionPrivacyGuard.show(activity, dialogUtil, apk))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.apply, (d, w) -> {
                     Options opts = new Options();

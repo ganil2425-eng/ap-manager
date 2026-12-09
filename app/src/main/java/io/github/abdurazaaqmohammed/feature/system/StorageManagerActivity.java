@@ -72,7 +72,7 @@ import java.util.PriorityQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
 import io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar;
 import io.github.abdurazaaqmohammed.ui.viewer.ImageViewerActivity;

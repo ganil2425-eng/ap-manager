@@ -68,7 +68,7 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemePackEditorColors;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 import io.github.abdurazaaqmohammed.plugins.ext.CodeEditorHandle;
@@ -395,7 +395,7 @@ public class TextActionWindow extends EditorTextActionWindow implements View.OnL
 			int pluginIcon = 0;
 			if (config == null) {
 				// Third-party editor action: installed pack first, then
-				// external (out-of-process) plugin (icon always generic —
+				// external (out-of-process) plugin (icon always generic â€”
 				// plugin resources are not usable in-process).
 				EditorAction ext = null;
 				ExternalActions.Entry entry = null;

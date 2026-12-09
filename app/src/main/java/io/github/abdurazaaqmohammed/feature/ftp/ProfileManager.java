@@ -8,7 +8,7 @@ import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.SidebarPins;
 
 public class ProfileManager {

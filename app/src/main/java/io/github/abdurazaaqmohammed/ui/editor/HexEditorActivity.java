@@ -67,7 +67,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.zip.CRC32;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
 import io.github.abdurazaaqmohammed.util.hash.BytePatternSearch;
@@ -502,7 +502,7 @@ public class HexEditorActivity extends BaseActivity {
         headerRow.setOnClickListener(v -> {
             boolean expanding = replaceArea.getVisibility() != View.VISIBLE;
             replaceArea.setVisibility(expanding ? View.VISIBLE : View.GONE);
-            arrow.setText(expanding ? "▾" : "▸");
+            arrow.setText(expanding ? "â–¾" : "â–¸");
         });
     }
 
@@ -1360,7 +1360,7 @@ public class HexEditorActivity extends BaseActivity {
     }
 
     private void setInspectorValue(int index, String value) {
-        inspectorValues[index].setText(value != null ? value : "—");
+        inspectorValues[index].setText(value != null ? value : "â€”");
     }
 
     private static long unsigned(int[] b, int off, int len, boolean bigEndian) {
@@ -1444,7 +1444,7 @@ public class HexEditorActivity extends BaseActivity {
         final byte[] pattern = lastPattern;
         final long startPos = start < 0 ? (forward ? 0 : Math.max(0, size - pattern.length)) : start;
         final ProgressManager pm = new ProgressManager(this, true);
-        pm.setText(getString(R.string.search) + "…");
+        pm.setText(getString(R.string.search) + "â€¦");
         pm.show();
         AppExecutors.io().execute(() -> {
             long found = BytePatternSearch.find(this::readRange, size, pattern, startPos,

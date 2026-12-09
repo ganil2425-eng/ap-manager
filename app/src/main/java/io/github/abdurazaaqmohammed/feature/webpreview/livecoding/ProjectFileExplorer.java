@@ -35,7 +35,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.webpreview.WebPreviewManager;
 import io.github.abdurazaaqmohammed.feature.webpreview.detector.HtmlEntryPointResolver;
 import io.github.abdurazaaqmohammed.feature.webpreview.engine.WebViewEngine;

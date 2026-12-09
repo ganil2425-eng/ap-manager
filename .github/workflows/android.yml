@@ -1,10 +1,5 @@
-# Build MP-Manager APK
-# Note: Offline project rules reside locally at /storage/emulated/0/Download/apks/Pref/Antigravity/project_rules.md
-# (These offline/CI configuration notes are strictly local to our test repo and must be excluded from any future upstream PR).
-# Always review project rules before any build unless already reviewed in the current session.
-# Rule 3 & 5: Builds are triggered strictly and manually via workflow_dispatch API.
-
-name: Build MP-Manager APK
+# Build AP Manager APK
+name: Build AP Manager APK
 
 on:
   workflow_dispatch:
@@ -63,7 +58,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MP-Manager-APK
+          name: AP-Manager-APK
           path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
 
@@ -78,13 +73,13 @@ jobs:
           fi
           gh release delete continuous -y --cleanup-tag || true
           gh release create continuous "${apk_files[@]}" \
-            --title "MP-Manager (Continuous Build)" \
-            --notes "Continuous build of MP-Manager. All automated unit tests passed successfully."
+            --title "AP Manager (Continuous Build)" \
+            --notes "Continuous build of AP Manager. All automated unit tests passed successfully."
 
           if [[ "${{ github.ref }}" == refs/tags/stage-* ]]; then
             STAGE_TAG="${{ github.ref_name }}"
             gh release delete "$STAGE_TAG" -y --cleanup-tag || true
             gh release create "$STAGE_TAG" "${apk_files[@]}" \
-              --title "MP-Manager $STAGE_TAG: Privacy Engine Build" \
-              --notes "Automated release build for $STAGE_TAG. Verified unit tests and packaging passed."
+              --title "AP Manager $STAGE_TAG" \
+              --notes "Automated build for $STAGE_TAG. Verified unit tests and packaging passed."
           fi

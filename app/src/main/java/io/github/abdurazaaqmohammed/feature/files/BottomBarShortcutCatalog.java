@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.BookmarkStore;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarItems;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarShortcuts;
@@ -270,7 +270,7 @@ public final class BottomBarShortcutCatalog {
         List<ActionItem> actions = prebuiltActions != null ? prebuiltActions : getActionsCached(context);
         for (ActionItem item : actions) {
             if (raw.equals(item.encodedValue)) {
-                return categoryLabel(context, item.category) + " · " + item.title;
+                return categoryLabel(context, item.category) + " Â· " + item.title;
             }
         }
         return describeTargetFast(context, target);
@@ -281,7 +281,7 @@ public final class BottomBarShortcutCatalog {
         if (target == null || !target.isCustom()) {
             return context.getString(R.string.shortcut_default);
         }
-        return categoryLabel(context, target.category()) + " · " + fallbackLabel(context, target);
+        return categoryLabel(context, target.category()) + " Â· " + fallbackLabel(context, target);
     }
 
     public static String fallbackLabel(Context context, Category category, String payload) {
@@ -402,7 +402,7 @@ public final class BottomBarShortcutCatalog {
                 context.getString(R.string.sidebar_tools), subTool, R.drawable.tools_24px);
         for (ToolRegistry.ToolItem tool : ToolRegistry.visibleTools(context)) {
             addLeftAction(out, BottomBarShortcuts.LEFT_TOOL_PREFIX + tool.id(),
-                    tool.title(), subTool + " · " + tool.category(), tool.iconRes());
+                    tool.title(), subTool + " Â· " + tool.category(), tool.iconRes());
         }
 
         // 2. Installed plugin pack tools, custom tools, and external sidebar hooks
@@ -470,7 +470,7 @@ public final class BottomBarShortcutCatalog {
                     if (info == null || TextUtils.isEmpty(info.path) || !seenStorage.add(info.path)) continue;
                     String title = TextUtils.isEmpty(info.name) ? info.path : info.name;
                     addLeftAction(out, BottomBarShortcuts.LEFT_STORAGE_PREFIX + info.path,
-                            title, subStorage + " · " + info.path, R.drawable.ic_disk_drive_24px);
+                            title, subStorage + " Â· " + info.path, R.drawable.ic_disk_drive_24px);
                 }
             }
         } catch (Exception ignored) {}
@@ -536,7 +536,7 @@ public final class BottomBarShortcutCatalog {
                     : (TextUtils.isEmpty(f.getName()) ? displayPath : f.getName());
             int icon = f.isDirectory() ? R.drawable.folder_24px : R.drawable.baseline_bookmark_24;
             addLeftAction(out, BottomBarShortcuts.LEFT_BOOKMARK_PREFIX + f.getPath(),
-                    name, subLabel + " · " + displayPath, icon);
+                    name, subLabel + " Â· " + displayPath, icon);
         }
     }
 

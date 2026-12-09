@@ -71,7 +71,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.webpreview.detector.WebProjectDetector;
 import io.github.abdurazaaqmohammed.feature.webpreview.integration.GlobalEditorPreviewHelper;
 import io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog;
@@ -823,7 +823,7 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
                 ? new File(tab.rootOriginalPath).getName() + " (root)"
                 : resolveTitle(file, uri);
         // Decoded axml / shared text is applied asynchronously via loadTabContent, exactly
-        // like regular files — setting editor text synchronously during onCreate gets wiped
+        // like regular files â€” setting editor text synchronously during onCreate gets wiped
         // by the fragment's deferred initialization. If no text arrived with the intent
         // (e.g. zip flow without rssPath decode), readTabText decodes the binary on disk.
         if (extraText != null && !extraText.isEmpty() && (isAxml || isAbx || (file == null && uri == null))) {

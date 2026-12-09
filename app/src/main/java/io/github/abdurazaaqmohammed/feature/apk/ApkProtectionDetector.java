@@ -233,5 +233,39 @@ public final class ApkProtectionDetector {
         if (lower.contains("libsafedk.so")) {
             detected.add("SafeDK (AppLovin)");
         }
+
+        // 19. NHN AppGuard / AppSealing / Liapp / Promon / Talsec RASP / Virbox
+        if (lower.contains("libappguard.so") || lower.contains("assets/appguard")) {
+            detected.add("NHN AppGuard");
+        }
+        if (lower.contains("libliapp.so") || lower.contains("assets/liapp")) {
+            detected.add("LIAPP (Lockin)");
+        }
+        if (lower.contains("libsealing.so") || lower.contains("libcovault") || lower.contains("assets/appsealing")) {
+            detected.add("AppSealing");
+        }
+        if (lower.contains("libshield.so") || lower.contains("promon")) {
+            detected.add("Promon SHIELD");
+        }
+        if (lower.contains("libfreerasp.so") || lower.contains("talsec")) {
+            detected.add("Talsec freeRASP");
+        }
+        if (lower.contains("libprotectt") || lower.contains("assets/protectt")) {
+            detected.add("Protectt.ai RASP");
+        }
+        if (lower.contains("libvirbox") || lower.contains("assets/virbox")) {
+            detected.add("Virbox Protector");
+        }
+
+        // 20. Cross-platform Native Engines (Flutter SSL / Unity Il2Cpp / React Native Hermes)
+        if (lower.endsWith("/libflutter.so") || "libflutter.so".equals(lower)) {
+            detected.add("Flutter Engine (BoringSSL)");
+        }
+        if (lower.endsWith("/libil2cpp.so") || "assets/bin/data/managed/metadata/global-metadata.dat".equals(lower)) {
+            detected.add("Unity IL2CPP");
+        }
+        if (lower.endsWith("/libhermes.so") || lower.equals("assets/index.android.bundle")) {
+            detected.add("React Native Hermes");
+        }
     }
 }

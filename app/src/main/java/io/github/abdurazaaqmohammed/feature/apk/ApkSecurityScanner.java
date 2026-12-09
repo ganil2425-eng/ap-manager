@@ -31,7 +31,7 @@ import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
@@ -139,18 +139,18 @@ public final class ApkSecurityScanner {
 
                         if (debuggable) {
                             riskScore += 25;
-                            sb.append("• [HIGH] android:debuggable=\"true\"\n");
+                            sb.append("â€¢ [HIGH] android:debuggable=\"true\"\n");
                         }
                         if (allowBackup) {
                             riskScore += 10;
-                            sb.append("• [MED] android:allowBackup=\"true\"\n");
+                            sb.append("â€¢ [MED] android:allowBackup=\"true\"\n");
                         }
                         if (cleartext) {
                             riskScore += 15;
-                            sb.append("• [MED] android:usesCleartextTraffic=\"true\"\n");
+                            sb.append("â€¢ [MED] android:usesCleartextTraffic=\"true\"\n");
                         }
                         if (!debuggable && !allowBackup && !cleartext) {
-                            sb.append("• OK (no risky application flags)\n");
+                            sb.append("â€¢ OK (no risky application flags)\n");
                         }
 
                         List<String> unprotectedExported = new ArrayList<>();
@@ -172,7 +172,7 @@ public final class ApkSecurityScanner {
                         sb.append("\n[Unprotected Exported Components: ").append(unprotectedExported.size()).append("]\n");
                         if (!unprotectedExported.isEmpty()) riskScore += Math.min(20, unprotectedExported.size() * 3);
                         for (int i = 0; i < Math.min(12, unprotectedExported.size()); i++) {
-                            sb.append("• ").append(unprotectedExported.get(i)).append('\n');
+                            sb.append("â€¢ ").append(unprotectedExported.get(i)).append('\n');
                         }
                         if (unprotectedExported.size() > 12) {
                             sb.append("  ... +").append(unprotectedExported.size() - 12).append(" more\n");
@@ -195,10 +195,10 @@ public final class ApkSecurityScanner {
                     }
                     sb.append("\n[High-Risk Permissions: ").append(foundRiskyPerms.size()).append("]\n");
                     if (foundRiskyPerms.isEmpty()) {
-                        sb.append("• None flagged\n");
+                        sb.append("â€¢ None flagged\n");
                     } else {
                         riskScore += Math.min(15, foundRiskyPerms.size() * 3);
-                        for (String p : foundRiskyPerms) sb.append("• ").append(p).append('\n');
+                        for (String p : foundRiskyPerms) sb.append("â€¢ ").append(p).append('\n');
                     }
                 }
             }
@@ -250,16 +250,16 @@ public final class ApkSecurityScanner {
         if (!cleartextUrls.isEmpty()) riskScore += 10;
 
         sb.append("\n[Potential Hardcoded Secrets: ").append(secrets.size()).append("]\n");
-        if (secrets.isEmpty()) sb.append("• None detected\n");
-        else for (String sec : secrets) sb.append("• ").append(sec).append('\n');
+        if (secrets.isEmpty()) sb.append("â€¢ None detected\n");
+        else for (String sec : secrets) sb.append("â€¢ ").append(sec).append('\n');
 
         sb.append("\n[Cleartext HTTP Endpoints (sample): ").append(cleartextUrls.size()).append("]\n");
-        if (cleartextUrls.isEmpty()) sb.append("• None detected\n");
-        else for (String u : cleartextUrls) sb.append("• ").append(u).append('\n');
+        if (cleartextUrls.isEmpty()) sb.append("â€¢ None detected\n");
+        else for (String u : cleartextUrls) sb.append("â€¢ ").append(u).append('\n');
 
         sb.append("\n[Anti-Tamper / Root / Hook Strings: ").append(antiTamper.size()).append("]\n");
-        if (antiTamper.isEmpty()) sb.append("• None detected\n");
-        else for (String at : antiTamper) sb.append("• ").append(at).append('\n');
+        if (antiTamper.isEmpty()) sb.append("â€¢ None detected\n");
+        else for (String at : antiTamper) sb.append("â€¢ ").append(at).append('\n');
 
         riskScore = Math.min(100, riskScore);
         sb.append("\nOverall Audit Score: ").append(riskScore).append("/100");

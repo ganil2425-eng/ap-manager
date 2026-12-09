@@ -68,21 +68,32 @@ public final class ApkSignatureKillEngine {
     }
 
     public static File killSignatureVerification(Context context, File inputApk, boolean enhancedOrigApk) throws Exception {
-        if (context == null || inputApk == null || !inputApk.isFile()) {
+        return killSignatureVerificationFromOriginal(context, inputApk, inputApk, enhancedOrigApk);
+    }
+
+    /**
+     * Injects SigKillHook into {@code targetApk} using the original signing certificate
+     * extracted from {@code originalSignedApk} (allowing callers such as the PairIP cleaner
+     * to patch DEX/Manifest first and still preserve the original Play Store certificate).
+     */
+    public static File killSignatureVerificationFromOriginal(
+            Context context, File originalSignedApk, File targetApk, boolean enhancedOrigApk) throws Exception {
+        if (context == null || originalSignedApk == null || !originalSignedApk.isFile()
+                || targetApk == null || !targetApk.isFile()) {
             throw new IOException("Invalid APK file");
         }
-        List<X509Certificate> certs = CertUtil.getCertificatesUnverified(inputApk);
+        List<X509Certificate> certs = CertUtil.getCertificatesUnverified(originalSignedApk);
         if (certs == null || certs.isEmpty()) {
-            certs = CertUtil.getCertificates(inputApk);
+            certs = CertUtil.getCertificates(originalSignedApk);
         }
         if (certs == null || certs.isEmpty()) {
-            throw new IOException("No original signature certificate found in APK");
+            return null;
         }
         String certB64 = Base64.encodeToString(certs.get(0).getEncoded(), Base64.NO_WRAP);
 
         String selfApkPath = context.getApplicationInfo().sourceDir;
         if (selfApkPath == null) {
-            throw new IOException("Cannot locate MP-Manager APK");
+            throw new IOException("Cannot locate AP Manager APK");
         }
         File ownApk = new File(selfApkPath);
 
@@ -92,22 +103,22 @@ public final class ApkSignatureKillEngine {
         }
         try {
             File hookDex = buildHookDex(ownApk, workDir);
-            File patchedManifest = patchManifest(inputApk, certB64, enhancedOrigApk, new File(workDir, MANIFEST_ENTRY));
-            String nextDex = DocumentsProviderInjector.nextDexName(inputApk);
+            File patchedManifest = patchManifest(targetApk, certB64, enhancedOrigApk, new File(workDir, MANIFEST_ENTRY));
+            String nextDex = DocumentsProviderInjector.nextDexName(targetApk);
 
             Map<String, File> replacements = new HashMap<>();
             Map<String, File> additions = new HashMap<>();
             replacements.put(MANIFEST_ENTRY, patchedManifest);
             additions.put(nextDex, hookDex);
             if (enhancedOrigApk) {
-                additions.put(ORIG_APK_ASSET_ENTRY, inputApk);
+                additions.put(ORIG_APK_ASSET_ENTRY, originalSignedApk);
             }
 
-            String base = inputApk.getName().replaceFirst("(?i)\\.apk$", "");
-            File outApk = FileUtils.getUnusedFile(new File(inputApk.getParentFile(),
+            String base = targetApk.getName().replaceFirst("(?i)\\.apk$", "");
+            File outApk = FileUtils.getUnusedFile(new File(targetApk.getParentFile(),
                     base + (enhancedOrigApk ? "_sigkill_enhanced.apk" : "_sigkill.apk")));
-            java.util.Set<String> staleSigs = collectStaleSigEntries(inputApk);
-            ApkZipAlignUtil.rebuildApk(inputApk, outApk, replacements, null, additions, staleSigs);
+            java.util.Set<String> staleSigs = collectStaleSigEntries(targetApk);
+            ApkZipAlignUtil.rebuildApk(targetApk, outApk, replacements, null, additions, staleSigs);
             return outApk;
         } finally {
             deleteDir(workDir);

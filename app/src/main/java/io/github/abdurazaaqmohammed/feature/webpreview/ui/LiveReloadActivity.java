@@ -14,7 +14,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.feature.webpreview.livecoding.LiveCodingWorkspace;
 import io.github.abdurazaaqmohammed.feature.webpreview.livecoding.WorkspaceStateManager;
@@ -22,7 +22,7 @@ import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.editor.EditorLongPressHints;
 
 /**
- * Tool A: Live Reload — Mobile Live Coding Workspace combining live WebView preview,
+ * Tool A: Live Reload â€” Mobile Live Coding Workspace combining live WebView preview,
  * syntax-highlighted Sora CodeEditor, project-scoped file explorer, bidirectional
  * code-to-preview tracking, and independent full-screen panel controls.
  */

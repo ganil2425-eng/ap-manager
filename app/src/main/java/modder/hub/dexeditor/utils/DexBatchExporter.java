@@ -131,7 +131,7 @@ public final class DexBatchExporter {
                         if (name == null || name.isEmpty()) continue;
                         try {
                             cls.decompile();
-                        } catch (Exception decompileError) {
+                        } catch (Throwable decompileError) {
                             continue;
                         }
                         String code = cls.getCode();
@@ -146,7 +146,7 @@ public final class DexBatchExporter {
             } finally {
                 try {
                     decompiler.close();
-                } catch (Exception ignored) {
+                } catch (Throwable ignored) {
                 }
             }
         } finally {

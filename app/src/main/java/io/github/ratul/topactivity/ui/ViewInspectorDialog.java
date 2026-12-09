@@ -38,7 +38,7 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.ratul.topactivity.extensions.GenericExtensions;
 import io.github.ratul.topactivity.manager.InspectOverlayManager;
 import io.github.ratul.topactivity.services.AccessibilityMonitoringService;
@@ -216,10 +216,10 @@ public class ViewInspectorDialog extends Dialog {
                 LinearLayout.LayoutParams.WRAP_CONTENT
         ));
 
-        TextView parentBtn = createBarButton(context, "▲", "Parent");
-        TextView prevBtn = createBarButton(context, "◀", "Prev");
-        TextView nextBtn = createBarButton(context, "▶", "Next");
-        TextView childBtn = createBarButton(context, "▼", "Child");
+        TextView parentBtn = createBarButton(context, "â–²", "Parent");
+        TextView prevBtn = createBarButton(context, "â—€", "Prev");
+        TextView nextBtn = createBarButton(context, "â–¶", "Next");
+        TextView childBtn = createBarButton(context, "â–¼", "Child");
 
         parentBtn.setOnClickListener(v -> navigateToParent());
         prevBtn.setOnClickListener(v -> navigateToSibling(-1));
@@ -228,7 +228,7 @@ public class ViewInspectorDialog extends Dialog {
 
         updateBarState(parentBtn, prevBtn, nextBtn, childBtn);
 
-        TextView doneBtn = createBarButton(context, "✕", "Done");
+        TextView doneBtn = createBarButton(context, "âœ•", "Done");
 
         bar.addView(parentBtn);
         bar.addView(prevBtn);

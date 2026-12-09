@@ -11,7 +11,7 @@ import android.widget.TextView;
 
 import androidx.core.widget.ImageViewCompat;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.webpreview.engine.WebViewEngine;
 import io.github.abdurazaaqmohammed.feature.webpreview.tools.JavaScriptConsole;
 

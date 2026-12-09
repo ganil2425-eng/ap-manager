@@ -29,7 +29,7 @@ import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import java.util.List;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 public class ProfileHelper {
     private final MainActivity context;

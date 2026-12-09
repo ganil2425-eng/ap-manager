@@ -60,7 +60,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import modder.hub.dexeditor.activity.EditFloatingMenusActivity;
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -152,7 +152,7 @@ implements SharedPreferences.OnSharedPreferenceChangeListener {
 	
 	private String formatApiKeySummary(String apiKey) {
 		return apiKey.isEmpty() ? "API Key not set" : 
-		"••••••••" + apiKey.substring(Math.max(0, apiKey.length() - 4));
+		"â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" + apiKey.substring(Math.max(0, apiKey.length() - 4));
 	}
 	
 	private void openChatGptWebsite() {

@@ -44,7 +44,7 @@ import android.widget.TextView;
 import io.github.rosemoe.sora.lang.completion.CompletionItem;
 import io.github.rosemoe.sora.widget.component.EditorCompletionAdapter;
 import io.github.rosemoe.sora.widget.schemes.EditorColorScheme;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 /*
  * Author : @developer-krushna

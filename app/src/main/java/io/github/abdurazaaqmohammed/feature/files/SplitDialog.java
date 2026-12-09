@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Locale;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 import io.github.abdurazaaqmohammed.util.text.FileSize;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
@@ -62,7 +62,7 @@ public final class SplitDialog {
             "500 MB",
             "1 GB",
             "2 GB (FAT32 limit)",
-            "Custom size…"
+            "Custom sizeâ€¦"
     };
 
     private SplitDialog() {
@@ -157,8 +157,8 @@ public final class SplitDialog {
 
         Spinner namingSpinner = new Spinner(context);
         String[] namingOptions = {
-                context.getString(R.string.split_naming_standard) + " (" + origName + ".001…)",
-                context.getString(R.string.split_naming_part) + " (" + baseName + ".part1" + ext + "…)"
+                context.getString(R.string.split_naming_standard) + " (" + origName + ".001â€¦)",
+                context.getString(R.string.split_naming_part) + " (" + baseName + ".part1" + ext + "â€¦)"
         };
         ArrayAdapter<String> namingAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_dropdown_item, namingOptions);
         namingSpinner.setAdapter(namingAdapter);
@@ -216,7 +216,7 @@ public final class SplitDialog {
             boolean partStyle = namingSpinner.getSelectedItemPosition() == 1;
             String example1 = partStyle ? (baseName + ".part1" + ext) : (origName + ".001");
             String exampleLast = partStyle ? (baseName + ".part" + parts + ext) : (origName + "." + String.format(Locale.ROOT, "%03d", parts));
-            preview += "\n" + example1 + " → " + exampleLast;
+            preview += "\n" + example1 + " â†’ " + exampleLast;
 
             previewText.setText(preview);
         };

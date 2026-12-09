@@ -2,7 +2,7 @@ package io.github.abdurazaaqmohammed.feature.files;
 
 import androidx.recyclerview.widget.RecyclerView;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.ui.main.MainFilesArrayAdapter;
 import io.github.codehasan.colorpicker.extensions.Extensions;

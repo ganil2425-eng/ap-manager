@@ -8,7 +8,7 @@ import androidx.preference.PreferenceManager;
 import java.util.ArrayList;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarItems;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarItems.Item;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarItems.Kind;

@@ -48,7 +48,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.privilege.internal.ShizukuFile;
 import io.github.abdurazaaqmohammed.feature.boot.BootInspectManager;
 import io.github.abdurazaaqmohammed.data.prefs.ListPrefs;
@@ -1802,7 +1802,7 @@ final View.OnClickListener originalClickListener;
                 RowMenuState s = buildRowMenuState(finalPosition, file, entry, fileName, item);
 
                 // Long-press Copy/Move: copy or move the selection into the
-                // SAME pane — the user navigates folders there and pastes via
+                // SAME pane â€” the user navigates folders there and pastes via
                 // the floating buttons. Tap keeps the classic opposite-pane flow.
                 Consumer<String> longPressAction = longPressId -> {
                     if (isInZip || !(FileMenuOrder.COPY.equals(longPressId)

@@ -28,7 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.editor.EditorLongPressHints;
@@ -191,11 +191,11 @@ public class DexBrowserActivity extends BaseActivity {
                 sb.append('\n').append(getString(R.string.dex_browser_detail_methods, detail.methods.size())).append('\n');
                 int methodLimit = Math.min(detail.methods.size(), 500);
                 for (int i = 0; i < methodLimit; i++) sb.append("  ").append(detail.methods.get(i)).append('\n');
-                if (detail.methods.size() > methodLimit) sb.append("  …\n");
+                if (detail.methods.size() > methodLimit) sb.append("  â€¦\n");
                 sb.append('\n').append(getString(R.string.dex_browser_detail_fields, detail.fields.size())).append('\n');
                 int fieldLimit = Math.min(detail.fields.size(), 300);
                 for (int i = 0; i < fieldLimit; i++) sb.append("  ").append(detail.fields.get(i)).append('\n');
-                if (detail.fields.size() > fieldLimit) sb.append("  …\n");
+                if (detail.fields.size() > fieldLimit) sb.append("  â€¦\n");
                 body.setText(sb.toString());
                 ScrollView scroll = new ScrollView(this);
                 scroll.addView(body);

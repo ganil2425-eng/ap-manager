@@ -28,7 +28,7 @@ import com.google.android.material.color.MaterialColors;
 import java.util.List;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar;
 
 /**

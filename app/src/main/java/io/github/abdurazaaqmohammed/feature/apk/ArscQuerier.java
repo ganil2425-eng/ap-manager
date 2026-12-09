@@ -31,7 +31,7 @@ import com.reandroid.arsc.model.ResourceEntry;
 
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.UiFields;
 
 public final class ArscQuerier {

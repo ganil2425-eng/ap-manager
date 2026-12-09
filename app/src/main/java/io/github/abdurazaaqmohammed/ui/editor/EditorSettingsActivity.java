@@ -19,7 +19,7 @@ import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceScreen;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.editor.symbols.SymbolDrawerActivity;
 import modder.hub.dexeditor.activity.EditFloatingMenusActivity;
@@ -222,7 +222,7 @@ public class EditorSettingsActivity extends BaseActivity {
 
         private static String formatApiKeySummary(String apiKey) {
             return apiKey.isEmpty() ? "API Key not set" :
-                    "••••••••" + apiKey.substring(Math.max(0, apiKey.length() - 4));
+                    "â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" + apiKey.substring(Math.max(0, apiKey.length() - 4));
         }
 
         private void openGeminiWebsite() {

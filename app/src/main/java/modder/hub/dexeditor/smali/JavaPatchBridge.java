@@ -60,20 +60,22 @@ public final class JavaPatchBridge {
     public static List<MethodEntry> listJavaMethods(String javaCode) {
         List<MethodEntry> entries = new ArrayList<>();
         if (javaCode == null || javaCode.isEmpty()) return entries;
+        String cleanJava = stripInlineBlockComments(javaCode);
         Pattern headerPattern = Pattern.compile(
                 "(?:^|\\n)\\s*(?:(?:public|private|protected|static|final|synchronized|native|abstract|strictfp)\\s+)*" +
-                "([\\w.$<>\\[\\]]+)\\s+([a-zA-Z_$][\\w$]*)\\s*\\(([^)]*)\\)\\s*(?:throws\\s+[\\w.,\\s$]+)?\\{");
-        Matcher m = headerPattern.matcher(javaCode);
+                "([\\w.$<>\\[\\],?]+)\\s+([a-zA-Z_$][\\w$]*)\\s*\\(([^)]*)\\)\\s*(?:throws\\s+[\\w.,\\s$]+)?\\{");
+        Matcher m = headerPattern.matcher(cleanJava);
         while (m.find()) {
             String retType = m.group(1);
             String name = m.group(2);
             String params = m.group(3).trim();
-            if ("if".equals(name) || "for".equals(name) || "while".equals(name) || "switch".equals(name) || "catch".equals(name)) {
+            if ("if".equals(name) || "for".equals(name) || "while".equals(name)
+                    || "switch".equals(name) || "catch".equals(name) || "synchronized".equals(name)) {
                 continue;
             }
             int paramCount = params.isEmpty() ? 0 : countTopLevelCommas(params) + 1;
             int openBrace = m.end() - 1;
-            int closeBrace = findMatchingBrace(javaCode, openBrace);
+            int closeBrace = findMatchingBrace(cleanJava, openBrace);
             if (closeBrace > openBrace) {
                 String label = retType + " " + name + "(" + (params.isEmpty() ? "" : params.length() > 28 ? params.substring(0, 25) + "..." : params) + ")";
                 entries.add(new MethodEntry(name, retType, paramCount, openBrace + 1, closeBrace, label));
@@ -240,6 +242,24 @@ public final class JavaPatchBridge {
                     }
                 }
             }
+
+            // Try unambiguous numeric literal edits scoped inside this method
+            List<Long> origNums = extractIntLiterals(orig.body);
+            List<Long> editNums = extractIntLiterals(edited.body);
+            if (origNums.size() == editNums.size()) {
+                for (int i = 0; i < origNums.size(); i++) {
+                    long oldV = origNums.get(i);
+                    long newV = editNums.get(i);
+                    if (oldV != newV && Math.abs(oldV) >= 2 && oldV >= Integer.MIN_VALUE && oldV <= Integer.MAX_VALUE
+                            && newV >= Integer.MIN_VALUE && newV <= Integer.MAX_VALUE) {
+                        String replaced = replaceSmaliIntConstInMethod(workingSmali, edited.name, (int) oldV, (int) newV);
+                        if (replaced != null) {
+                            workingSmali = replaced;
+                            changes.add("Updated constant in " + edited.name + "(): " + oldV + " -> " + newV);
+                        }
+                    }
+                }
+            }
         }
 
         // 2. Fallback global string-literal diff (field initializers / remaining strings)
@@ -334,15 +354,17 @@ public final class JavaPatchBridge {
 
     private static List<JavaMethod> parseMethods(String javaCode) {
         List<JavaMethod> methods = new ArrayList<>();
+        String cleanJava = stripInlineBlockComments(javaCode);
         Pattern headerPattern = Pattern.compile(
                 "(?:^|\\n)\\s*(?:(?:public|private|protected|static|final|synchronized|native|abstract|strictfp)\\s+)*" +
-                "([\\w.$<>\\[\\]]+)\\s+([a-zA-Z_$][\\w$]*)\\s*\\(([^)]*)\\)\\s*(?:throws\\s+[\\w.,\\s$]+)?\\{");
-        Matcher m = headerPattern.matcher(javaCode);
+                "([\\w.$<>\\[\\],?]+)\\s+([a-zA-Z_$][\\w$]*)\\s*\\(([^)]*)\\)\\s*(?:throws\\s+[\\w.,\\s$]+)?\\{");
+        Matcher m = headerPattern.matcher(cleanJava);
         while (m.find()) {
             String retType = m.group(1);
             String name = m.group(2);
             String params = m.group(3).trim();
-            if ("if".equals(name) || "for".equals(name) || "while".equals(name) || "switch".equals(name) || "catch".equals(name)) {
+            if ("if".equals(name) || "for".equals(name) || "while".equals(name)
+                    || "switch".equals(name) || "catch".equals(name) || "synchronized".equals(name)) {
                 continue;
             }
             int paramCount = 0;
@@ -350,9 +372,9 @@ public final class JavaPatchBridge {
                 paramCount = countTopLevelCommas(params) + 1;
             }
             int openBrace = m.end() - 1;
-            int closeBrace = findMatchingBrace(javaCode, openBrace);
+            int closeBrace = findMatchingBrace(cleanJava, openBrace);
             if (closeBrace > openBrace) {
-                String body = javaCode.substring(openBrace + 1, closeBrace);
+                String body = cleanJava.substring(openBrace + 1, closeBrace);
                 methods.add(new JavaMethod(name, retType, paramCount, body));
             }
         }
@@ -435,6 +457,22 @@ public final class JavaPatchBridge {
             }
             return null;
         }
+        if ("float".equals(returnType)) {
+            Matcher fNum = Pattern.compile("^return\\s+(-?\\d+(?:\\.\\d+)?)[fF]?\\s*;$").matcher(cleanBody);
+            if (fNum.matches()) {
+                int bits = Float.floatToRawIntBits(Float.parseFloat(fNum.group(1)));
+                return "    .locals 1\n\n    const v0, 0x" + Integer.toHexString(bits) + "\n\n    return v0\n";
+            }
+            return null;
+        }
+        if ("double".equals(returnType)) {
+            Matcher dNum = Pattern.compile("^return\\s+(-?\\d+(?:\\.\\d+)?)[dD]?\\s*;$").matcher(cleanBody);
+            if (dNum.matches()) {
+                long bits = Double.doubleToRawLongBits(Double.parseDouble(dNum.group(1)));
+                return "    .locals 2\n\n    const-wide v0, 0x" + Long.toHexString(bits) + "L\n\n    return-wide v0\n";
+            }
+            return null;
+        }
         if ("return null;".equals(cleanBody)) {
             return "    .locals 1\n\n    const/4 v0, 0x0\n\n    return-object v0\n";
         }
@@ -490,6 +528,105 @@ public final class JavaPatchBridge {
     private static String escapeForSmaliLiteral(String raw) {
         // Java source strings already contain escape sequences (e.g. \n, \", \\).
         return raw;
+    }
+
+    /**
+     * Replaces inline block comments with spaces while preserving string length,
+     * so character offsets remain identical to the original Java source.
+     */
+    private static String stripInlineBlockComments(String code) {
+        if (code == null || !code.contains("/*")) return code == null ? "" : code;
+        char[] chars = code.toCharArray();
+        boolean inStr = false;
+        boolean inChar = false;
+        boolean inLine = false;
+        for (int i = 0; i < chars.length - 1; i++) {
+            char c = chars[i];
+            if (inLine) {
+                if (c == '\n') inLine = false;
+                continue;
+            }
+            if (inStr) {
+                if (c == '\\') i++;
+                else if (c == '"') inStr = false;
+                continue;
+            }
+            if (inChar) {
+                if (c == '\\') i++;
+                else if (c == '\'') inChar = false;
+                continue;
+            }
+            if (c == '"') inStr = true;
+            else if (c == '\'') inChar = true;
+            else if (c == '/' && chars[i + 1] == '/') {
+                inLine = true;
+                i++;
+            } else if (c == '/' && chars[i + 1] == '*') {
+                chars[i] = ' ';
+                chars[i + 1] = ' ';
+                i += 2;
+                while (i < chars.length) {
+                    if (chars[i] == '*' && i + 1 < chars.length && chars[i + 1] == '/') {
+                        chars[i] = ' ';
+                        chars[i + 1] = ' ';
+                        i++;
+                        break;
+                    }
+                    if (chars[i] != '\n' && chars[i] != '\r') chars[i] = ' ';
+                    i++;
+                }
+            }
+        }
+        return new String(chars);
+    }
+
+    private static List<Long> extractIntLiterals(String body) {
+        List<Long> nums = new ArrayList<>();
+        String clean = stripComments(body).replaceAll("\"(?:\\\\.|[^\"\\\\])*\"", " ");
+        Matcher m = Pattern.compile("(?<![\\w.$])(-?(?:0x[0-9a-fA-F]+|\\d+))[lL]?(?![\\w.$])").matcher(clean);
+        while (m.find()) {
+            try {
+                String tok = m.group(1);
+                if (tok.startsWith("0x") || tok.startsWith("-0x")) {
+                    boolean neg = tok.startsWith("-");
+                    long v = Long.parseLong(neg ? tok.substring(3) : tok.substring(2), 16);
+                    nums.add(neg ? -v : v);
+                } else {
+                    nums.add(Long.parseLong(tok));
+                }
+            } catch (NumberFormatException ignored) {}
+        }
+        return nums;
+    }
+
+    private static String replaceSmaliIntConstInMethod(String smali, String methodName, int oldVal, int newVal) {
+        Pattern methodPattern = Pattern.compile(
+                "(?m)^(\\.method\\b[^\\n]*\\s+" + Pattern.quote(methodName) + "\\([^)]*\\)[^\\n]*\\n)([\\s\\S]*?)(^\\.end method\\b)");
+        Matcher m = methodPattern.matcher(smali);
+        String oldHex = oldVal < 0 ? "-0x" + Integer.toHexString(-oldVal) : "0x" + Integer.toHexString(oldVal);
+        while (m.find()) {
+            String body = m.group(2);
+            Matcher lineMatcher = Pattern.compile(
+                    "(?m)^(\\s*)(const(?:/4|/16|/high16)?)\\s+(v\\d+|p\\d+),\\s+" + Pattern.quote(oldHex) + "\\b").matcher(body);
+            if (lineMatcher.find()) {
+                String indent = lineMatcher.group(1);
+                String reg = lineMatcher.group(3);
+                String newHex = newVal < 0 ? "-0x" + Integer.toHexString(-newVal) : "0x" + Integer.toHexString(newVal);
+                String op;
+                if (newVal >= -8 && newVal <= 7 && (reg.startsWith("v") || reg.startsWith("p"))) {
+                    int regNum = Integer.parseInt(reg.substring(1));
+                    op = regNum < 16 ? "const/4" : "const/16";
+                } else if (newVal >= Short.MIN_VALUE && newVal <= Short.MAX_VALUE) {
+                    op = "const/16";
+                } else {
+                    op = "const";
+                }
+                String patchedLine = indent + op + " " + reg + ", " + newHex;
+                String newBody = body.substring(0, lineMatcher.start()) + patchedLine + body.substring(lineMatcher.end());
+                return smali.substring(0, m.start(2)) + newBody + smali.substring(m.end(2));
+            }
+        }
+        return null;
     }
 
     private static int countSmaliParams(String desc) {

@@ -96,7 +96,7 @@ import com.android.tools.smali.dexlib2.iface.reference.*;
 import com.android.tools.smali.dexlib2.iface.value.*;
 import com.android.tools.smali.dexlib2.dexbacked.*;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.util.io.CopyUtil;
 import io.github.abdurazaaqmohammed.ui.common.util.KeyboardUtil;
@@ -2188,7 +2188,7 @@ public class SearchFragment extends Fragment {
                                         if (literal.enclosingMethod() != null) {
                                             snippet.setEnclosingMethod(literal.enclosingMethod());
                                             snippet.setMethodLineNumber(literal.methodStartLine());
-                                            snippet.setSubtitle(literal.enclosingMethod() + " · Line " + (literal.line() + 1));
+                                            snippet.setSubtitle(literal.enclosingMethod() + " Â· Line " + (literal.line() + 1));
                                         } else {
                                             snippet.setSubtitle("Line " + (literal.line() + 1));
                                         }

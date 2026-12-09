@@ -34,7 +34,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.feature.apk.ArscData;
 import io.github.abdurazaaqmohammed.feature.translation.ArscTranslationEngine.AddConfigResult;
@@ -53,7 +53,7 @@ import modder.hub.dexeditor.activity.TranslationModeActivity;
 
 /**
  * MT-Manager-style {@code resources.arsc} Translation Mode entry screen: lists string
- * configurations ({@code [DEFAULT]}, {@code af}, {@code ar}, …), opens two-column editing per
+ * configurations ({@code [DEFAULT]}, {@code af}, {@code ar}, â€¦), opens two-column editing per
  * config via {@link TranslationModeActivity}, and provides {@code Generate dictionary},
  * {@code Dictionary manager}, and atomic {@code resources.arsc} persistence.
  */

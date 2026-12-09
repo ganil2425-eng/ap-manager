@@ -118,6 +118,18 @@
                 android:icon="@drawable/ic_shield_24"
                 android:title="Patch Suggestions" />
             <item
+                android:id="@+id/dex_ai_advisor"
+                android:icon="@drawable/ic_instruction_query_mt"
+                android:title="Offline AI &amp; Protection Guide" />
+            <item
+                android:id="@+id/dex_custom_patch"
+                android:icon="@drawable/gavel_24px"
+                android:title="Custom Clean Patch (Malware-Free)" />
+            <item
+                android:id="@+id/smali_register_analyzer"
+                android:icon="@drawable/code_24px"
+                android:title="Register Availability Analyzer" />
+            <item
                 android:id="@+id/dex_patch_audit"
                 android:icon="@drawable/baseline_info_24"
                 android:title="Patch Audit Log" />

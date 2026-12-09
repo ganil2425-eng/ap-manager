@@ -23,7 +23,7 @@ import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.Map;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.files.MainSettingsActivity;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 

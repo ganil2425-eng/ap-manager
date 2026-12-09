@@ -58,7 +58,7 @@ import com.apk.axml.aXMLUtils.StringPoolChunk;
 import io.github.abdurazaaqmohammed.feature.dumper.PartitionDumperDialog;
 import io.github.abdurazaaqmohammed.feature.dumper.PartitionItem;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.editor.HexEditorActivity;
 import io.github.abdurazaaqmohammed.ui.editor.TextEditorActivity;
 import io.github.abdurazaaqmohammed.ui.editor.UnifiedEditorFragment;
@@ -252,7 +252,7 @@ public class EditorRegressionTest {
             value.setAccessible(true);
             value.set(tab, name.equals("zipFilePath") ? apk.getPath() : "AndroidManifest.xml");
         }
-        String snapshot = decoded + "\n<!-- exported: café 中文 -->\n";
+        String snapshot = decoded + "\n<!-- exported: cafÃ© ä¸­æ–‡ -->\n";
         instrumentation.runOnMainSync(() -> fragment.getEditor().setText(snapshot));
         assertTrue(activity.isAxmlMode());
 

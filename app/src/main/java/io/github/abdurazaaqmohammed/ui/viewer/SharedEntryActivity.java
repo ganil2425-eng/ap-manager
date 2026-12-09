@@ -43,7 +43,7 @@ import io.github.abdurazaaqmohammed.feature.webpreview.integration.WebPreviewEli
 import io.github.abdurazaaqmohammed.feature.webpreview.model.DetectionStatus;
 import io.github.abdurazaaqmohammed.ui.main.FileIconSpec;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.editor.CompareDexActivity;
 import io.github.abdurazaaqmohammed.ui.editor.HexEditorActivity;
@@ -570,7 +570,7 @@ public class SharedEntryActivity extends BaseActivity {
         StringBuilder meta = new StringBuilder();
         if (item.mime != null && !item.mime.isEmpty()) meta.append(item.mime);
         if (item.size > 0) {
-            if (meta.length() > 0) meta.append(" · ");
+            if (meta.length() > 0) meta.append(" Â· ");
             try {
                 meta.append(Formatter.formatShortFileSize(this, item.size));
             } catch (Exception e) {
@@ -578,11 +578,11 @@ public class SharedEntryActivity extends BaseActivity {
             }
         }
         if (uris.size() > 1) {
-            if (meta.length() > 0) meta.append(" · ");
+            if (meta.length() > 0) meta.append(" Â· ");
             meta.append(getString(R.string.shared_entry_file_count, selected + 1, items.size()));
         }
         if (sourcePackage != null && !sourcePackage.isEmpty()) {
-            if (meta.length() > 0) meta.append(" · ");
+            if (meta.length() > 0) meta.append(" Â· ");
             meta.append(sourcePackage);
         }
         metaView.setText(meta.toString());
@@ -647,11 +647,11 @@ public class SharedEntryActivity extends BaseActivity {
             int pad = dpPx(10);
             row.setPadding(pad, pad / 2, pad, pad / 2);
             String status;
-            if (item.resolving) status = "…";
+            if (item.resolving) status = "â€¦";
             else if (item.resolved != null && item.resolved.path != null && !item.resolved.inaccessible) {
-                status = item.resolved.potential ? "~" : "✓";
-            } else status = "✕";
-            row.setText((i == selected ? "▶ " : "    ") + status + "  "
+                status = item.resolved.potential ? "~" : "âœ“";
+            } else status = "âœ•";
+            row.setText((i == selected ? "â–¶ " : "    ") + status + "  "
                     + (item.name != null ? item.name : "?"));
             row.setAlpha(i == selected ? 1f : 0.75f);
             final int index = i;

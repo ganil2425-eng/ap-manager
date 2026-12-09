@@ -219,6 +219,7 @@
 #     missing from MP-Manager's own dex" on the Il2Cpp+docs-provider path.
 -keep class mpmanager.dump.** { *; }
 -keep class mpmanager.sigkill.** { *; }
+-keep class mpmanager.privguard.** { *; }
 -keep class mpmanager.str.** { *; }
 
 # --- JNI bridges: symbol names are derived from package + class + method ---
@@ -238,3 +239,14 @@
 # CodecPackManager sets the pinned binding's native-load latch after absolute-path
 # loading. Its stock loader searches bundled JNI libraries and exits on failure.
 -keep class org.videolan.libvlc.LibVLC { private static boolean sLoaded; }
+
+# 12) JADX + desugar_jdk_libs_nio SimpleFileVisitor$1 LinkageError prevention:
+#     R8 obfuscated/renamed FileUtils$1 overrides (visitFileFailed/postVisitDirectory)
+#     to `a(...)`, colliding with final helper `a(...)` inside desugared
+#     j$.nio.file.SimpleFileVisitor at runtime on API 29+. Keep all JADX classes
+#     and FileVisitor subclasses intact.
+-keep class jadx.** { *; }
+-keep class * extends java.nio.file.SimpleFileVisitor { *; }
+-keep interface java.nio.file.FileVisitor { *; }
+-dontwarn jadx.**
+-dontwarn java.lang.invoke.**

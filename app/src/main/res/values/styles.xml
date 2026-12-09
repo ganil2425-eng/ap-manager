@@ -37,6 +37,58 @@
         <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
     </style>
 
+    <!-- MT-inspired crisp Slate/Blue Dark & Classic Blue Light styles -->
+    <style name="Theme.MyApp.MTSlate" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#FF42A5F5</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorPrimaryContainer">#FF1976D2</item>
+        <item name="colorOnPrimaryContainer">#FFFFFFFF</item>
+        <item name="colorSecondary">#FF00BF9F</item>
+        <item name="colorOnSecondary">#FF00201A</item>
+        <item name="colorSurface">#FF141A20</item>
+        <item name="colorSurfaceVariant">#FF202832</item>
+        <item name="colorOnSurface">#FFEAF0F6</item>
+        <item name="android:windowBackground">#FF141A20</item>
+        <item name="android:statusBarColor">#FF141A20</item>
+        <item name="android:navigationBarColor">#FF141A20</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="android:windowContentTransitions">true</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MPManager.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MPManager.Large</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MPManager.MaterialAlertDialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.MPManager.AlertDialog</item>
+        <item name="materialButtonStyle">@style/Widget.MPManager.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
+    </style>
+
+    <style name="Theme.MyApp.MTLight" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#FF1976D2</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorPrimaryContainer">#FFBBDEFB</item>
+        <item name="colorOnPrimaryContainer">#FF0D47A1</item>
+        <item name="colorSecondary">#FF00BF9F</item>
+        <item name="colorOnSecondary">#FFFFFFFF</item>
+        <item name="colorSurface">#FFF7F9FC</item>
+        <item name="colorSurfaceVariant">#FFE9EEF5</item>
+        <item name="android:windowBackground">#FFF7F9FC</item>
+        <item name="android:statusBarColor">#FFF7F9FC</item>
+        <item name="android:navigationBarColor">@color/mp_nav_bar_legacy</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="android:windowContentTransitions">true</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MPManager.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MPManager.Large</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MPManager.MaterialAlertDialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.MPManager.AlertDialog</item>
+        <item name="materialButtonStyle">@style/Widget.MPManager.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
+    </style>
+
     <!-- Base (API < 27): windowLightNavigationBar is ignored there, so a
          surface-colored nav bar would show white icons on white. A dark bar
          keeps the white system icons visible; values-v27 restores the

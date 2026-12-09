@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 
 /**
@@ -31,7 +31,7 @@ import io.github.codehasan.colorpicker.extensions.Extensions;
  * Material 3 switch list, where each module that carries a companion value
  * object opens an editor (labeled fields, key/value rows, one-per-line lists
  * or raw JSON) when tapped. Shared by the APK "Frida Gadget" patcher (Path B)
- * and the root Frida console (Path C) — both feed the same stored parameters
+ * and the root Frida console (Path C) â€” both feed the same stored parameters
  * object into the engine.
  */
 public final class FridaModuleDialog {
@@ -147,7 +147,7 @@ public final class FridaModuleDialog {
                 openEditor(context, config, module, onChanged);
             });
             TextView chevron = new TextView(context);
-            chevron.setText("⋯");
+            chevron.setText("â‹¯");
             chevron.setTextSize(18f);
             chevron.setAlpha(0.6f);
             chevron.setPadding(padSmall, 0, 0, 0);
@@ -336,7 +336,7 @@ public final class FridaModuleDialog {
                 });
                 row.addView(valueInput);
                 TextView remove = new TextView(context);
-                remove.setText("✕");
+                remove.setText("âœ•");
                 remove.setPadding(pad / 2, 0, 0, 0);
                 remove.setOnClickListener(v -> {
                     valueInput.clearFocus();

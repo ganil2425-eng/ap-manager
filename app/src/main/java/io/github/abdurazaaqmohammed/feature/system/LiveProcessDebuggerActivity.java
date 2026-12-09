@@ -41,7 +41,7 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.apk.PatchAuditLog;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.privilege.api.ShellSession;
@@ -88,7 +88,7 @@ public class LiveProcessDebuggerActivity extends BaseActivity {
         @Override
         public String toString() {
             return String.format(Locale.US, "[PID %s] %s  (%s%s)",
-                    pid, name, user, debuggable ? " • DEBUGGABLE" : "");
+                    pid, name, user, debuggable ? " â€¢ DEBUGGABLE" : "");
         }
     }
 

@@ -55,7 +55,7 @@ import androidx.core.graphics.BitmapKt;
 import androidx.preference.PreferenceManager;
 import androidx.window.layout.WindowMetricsCalculator;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.codehasan.colorpicker.ServiceState;
 import io.github.codehasan.colorpicker.views.MagnifierView;
 import io.github.codehasan.colorpicker.views.TargetView;

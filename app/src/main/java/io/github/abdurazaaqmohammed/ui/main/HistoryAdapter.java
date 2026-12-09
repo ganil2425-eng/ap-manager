@@ -19,7 +19,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.files.NavigationHistoryEntry;
 
 public class HistoryAdapter extends ArrayAdapter<NavigationHistoryEntry> {

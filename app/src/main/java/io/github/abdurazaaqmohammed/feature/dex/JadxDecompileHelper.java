@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
@@ -71,10 +71,15 @@ public final class JadxDecompileHelper {
         }
 
         AppExecutors.io().execute(() -> {
+            File jadxOutDir = new File(activity.getCacheDir(), "jadx_out_" + System.nanoTime());
+            jadxOutDir.mkdirs();
             JadxArgs args = new JadxArgs();
             args.setInputFiles(dexFiles);
+            args.setOutDir(jadxOutDir);
             args.setSkipResources(true);
             args.setShowInconsistentCode(true);
+            args.setDeobfuscationOn(false);
+            args.setUseImports(true);
             long maxMem = Runtime.getRuntime().maxMemory();
             int cpuCap = maxMem <= 256L * 1024 * 1024 ? 1 : (maxMem <= 512L * 1024 * 1024 ? 2 : 4);
             args.setThreadsCount(Math.max(1, Math.min(cpuCap, Runtime.getRuntime().availableProcessors())));
@@ -109,7 +114,7 @@ public final class JadxDecompileHelper {
                             if (!addedEntries.add(entryName)) continue;
                             try {
                                 cls.decompile();
-                            } catch (Exception ignored) {}
+                            } catch (Throwable ignored) {}
                             String code = cls.getCode();
                             if (code != null) {
                                 ZipEntry ze = new ZipEntry(entryName);
@@ -135,7 +140,7 @@ public final class JadxDecompileHelper {
                         if (name == null || name.isEmpty()) continue;
                         try {
                             cls.decompile();
-                        } catch (Exception ignored) {}
+                        } catch (Throwable ignored) {}
                         String code = cls.getCode();
                         if (code != null) {
                             File javaFile = new File(target, name.replace('.', '/') + ".java");
@@ -163,7 +168,7 @@ public final class JadxDecompileHelper {
                         ((MainActivity) activity).refreshPane(true);
                     }
                 });
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 AppExecutors.runOnUiIfAlive(activity, () -> {
                     if (pm != null) pm.dismiss();
                     new ErrorUtil(activity).showError(e);
@@ -171,8 +176,21 @@ public final class JadxDecompileHelper {
             } finally {
                 try {
                     decompiler.close();
-                } catch (Exception ignored) {}
+                } catch (Throwable ignored) {}
+                deleteDirRecursive(jadxOutDir);
             }
         });
+    }
+
+    private static void deleteDirRecursive(File dir) {
+        if (dir == null || !dir.exists()) return;
+        File[] children = dir.listFiles();
+        if (children != null) {
+            for (File c : children) {
+                if (c.isDirectory()) deleteDirRecursive(c);
+                else c.delete();
+            }
+        }
+        dir.delete();
     }
 }

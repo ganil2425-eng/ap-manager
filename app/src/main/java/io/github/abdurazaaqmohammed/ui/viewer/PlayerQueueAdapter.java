@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 public class PlayerQueueAdapter extends RecyclerView.Adapter<PlayerQueueAdapter.ViewHolder> {
 

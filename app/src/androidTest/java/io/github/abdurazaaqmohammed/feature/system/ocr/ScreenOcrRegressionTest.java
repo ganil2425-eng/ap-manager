@@ -33,7 +33,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.system.ToolLauncher;
 import io.github.abdurazaaqmohammed.feature.system.ToolRegistry;
 import io.github.abdurazaaqmohammed.feature.system.ToolsHubActivity;
@@ -163,7 +163,7 @@ public class ScreenOcrRegressionTest {
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setColor(Color.BLACK);
         paint.setTextSize(64);
-        canvas.drawText("مرحبا بالعالم", 150, 120, paint);
+        canvas.drawText("Ù…Ø±Ø­Ø¨Ø§ Ø¨Ø§Ù„Ø¹Ø§Ù„Ù…", 150, 120, paint);
         instrumentation.runOnMainSync(() -> {
             OcrSession.setImage(bitmap);
             OcrSession.recognize(context, new Rect(0, 0, 900, 300));
@@ -177,7 +177,7 @@ public class ScreenOcrRegressionTest {
         Bundle result = new Bundle();
         result.putString("ocr_arabic", text.get());
         instrumentation.sendStatus(0, result);
-        assertTrue("Unexpected Arabic output: " + text.get(), text.get().contains("مرحبا"));
+        assertTrue("Unexpected Arabic output: " + text.get(), text.get().contains("Ù…Ø±Ø­Ø¨Ø§"));
         OcrModels.select(context, OcrModels.find("en"));
     }
 

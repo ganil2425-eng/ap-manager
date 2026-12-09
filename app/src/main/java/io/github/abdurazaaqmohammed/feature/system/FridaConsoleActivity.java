@@ -45,7 +45,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
@@ -313,7 +313,7 @@ public class FridaConsoleActivity extends BaseActivity {
                 PackageInfo info = visible.get(position);
                 holder.pkg = info.packageName;
                 holder.label.setText(labelOf(info));
-                holder.sub.setText(info.packageName + "  •  "
+                holder.sub.setText(info.packageName + "  â€¢  "
                         + DateFormat.getMediumDateFormat(FridaConsoleActivity.this)
                         .format(new Date(appSortMode() == SORT_UPDATED
                                 ? info.lastUpdateTime : info.firstInstallTime)));
@@ -441,8 +441,8 @@ public class FridaConsoleActivity extends BaseActivity {
         CharSequence text = packageView.getText();
         if (TextUtils.isEmpty(text)) return null;
         String value = text.toString().trim();
-        // The dropdown shows "Label — package"; take the part after the dash.
-        int dash = value.lastIndexOf(" — ");
+        // The dropdown shows "Label â€” package"; take the part after the dash.
+        int dash = value.lastIndexOf(" â€” ");
         if (dash >= 0) value = value.substring(dash + 3).trim();
         return value;
     }

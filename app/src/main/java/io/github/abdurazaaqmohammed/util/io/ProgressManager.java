@@ -46,12 +46,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 
 /**
  * Live progress dialog for long running file work (copy, move, delete, extract,
- * compress, …).
+ * compress, â€¦).
  *
  * <p>Callers push state from a worker thread ({@link #setText}, {@link #setProgress},
  * {@link #setFile}, {@link #setPaths}, {@link #addBytes}) and this class owns all
@@ -203,7 +203,7 @@ public class ProgressManager {
         String progressText = buildStatsLine();
         String speed = buildSpeedLine();
         if (!isBlank(speed)) {
-            progressText = isBlank(progressText) ? speed : progressText + " • " + speed;
+            progressText = isBlank(progressText) ? speed : progressText + " â€¢ " + speed;
         }
         return new TaskSnapshot(this, title, operationLabel, fileName, status, progressText,
                 percent(), !hasBytes() && maxVal <= 0);
@@ -883,7 +883,7 @@ public class ProgressManager {
         }
     }
 
-    /** "42% • 3.4 MB / 8.1 MB • 4.7 MB left" or "128 / 300 (42%) • 172 left". */
+    /** "42% â€¢ 3.4 MB / 8.1 MB â€¢ 4.7 MB left" or "128 / 300 (42%) â€¢ 172 left". */
     private String buildStatsLine() {
         StringBuilder sb = new StringBuilder();
         long done = bytesDone.get();
@@ -893,14 +893,14 @@ public class ProgressManager {
                     percent(), formatSize(done), formatSize(total)));
             long left = total - done;
             if (left > 0) {
-                sb.append(" • ").append(activity.getString(R.string.progress_left_bytes, formatSize(left)));
+                sb.append(" â€¢ ").append(activity.getString(R.string.progress_left_bytes, formatSize(left)));
             }
         } else if (maxVal > 0) {
             sb.append(activity.getString(R.string.progress_stat_items,
                     Math.min(progressVal, maxVal), maxVal, percent()));
             int leftItems = maxVal - Math.min(progressVal, maxVal);
             if (leftItems > 0) {
-                sb.append(" • ").append(activity.getString(R.string.progress_left_items, leftItems));
+                sb.append(" â€¢ ").append(activity.getString(R.string.progress_left_items, leftItems));
             }
         } else {
             long elapsed = elapsedSeconds();
@@ -910,7 +910,7 @@ public class ProgressManager {
         return sb.toString();
     }
 
-    /** "2.4 MB/s • 12s left", "18/s • 4s left" or just the elapsed time. */
+    /** "2.4 MB/s â€¢ 12s left", "18/s â€¢ 4s left" or just the elapsed time. */
     private String buildSpeedLine() {
         StringBuilder sb = new StringBuilder();
         long eta = -1L;
@@ -921,7 +921,7 @@ public class ProgressManager {
             boolean moving = lastByteMoveMs >= 0
                     && now - lastByteMoveMs <= STALL_LIMIT_MS;
             // A stalled counter (sampling gave up, shell is opaque) means the
-            // displayed rate is stale — hide it instead of extrapolating a
+            // displayed rate is stale â€” hide it instead of extrapolating a
             // remaining time from it.
             if (moving) {
                 sb.append(activity.getString(R.string.progress_speed_bytes, formatSize((long) speedBps)));
@@ -947,7 +947,7 @@ public class ProgressManager {
         }
 
         if (eta > 0) {
-            if (sb.length() > 0) sb.append(" • ");
+            if (sb.length() > 0) sb.append(" â€¢ ");
             sb.append(activity.getString(R.string.progress_eta, formatEta(eta)));
         }
         return sb.toString();
@@ -1027,7 +1027,7 @@ public class ProgressManager {
         }
         String rate = buildSpeedLine();
         if (!isBlank(rate)) {
-            if (body.length() > 0) body.append(" • ");
+            if (body.length() > 0) body.append(" â€¢ ");
             body.append(rate);
         }
 

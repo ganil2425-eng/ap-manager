@@ -109,7 +109,7 @@ import net.lingala.zip4j.model.enums.CompressionLevel;
 
 import org.apache.commons.collections4.Predicate;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.AppRecyclerViewAdapter;
 import io.github.abdurazaaqmohammed.ui.main.ExtractOptionAdapter;
 import io.github.abdurazaaqmohammed.util.text.CompareUtils;
@@ -1191,7 +1191,7 @@ public class APKExtractorActivity extends BaseActivity {
         int n = Math.min(targets.size(), 10);
         for (int i = 0; i < n; i++) {
             if (i > 0) sb.append('\n');
-            sb.append("• ").append(targets.get(i).name).append(" (").append(targets.get(i).packageName).append(')');
+            sb.append("â€¢ ").append(targets.get(i).name).append(" (").append(targets.get(i).packageName).append(')');
         }
         if (targets.size() > n) sb.append('\n').append(getString(R.string.and_n_more, targets.size() - n));
         return sb.toString();

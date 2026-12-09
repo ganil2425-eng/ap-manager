@@ -12,7 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
@@ -85,10 +85,10 @@ public final class EmptyFolderCleanerDialog {
         StringBuilder preview = new StringBuilder();
         int cap = Math.min(30, emptyDirs.size());
         for (int i = 0; i < cap; i++) {
-            preview.append("• ").append(emptyDirs.get(i).getPath()).append('\n');
+            preview.append("â€¢ ").append(emptyDirs.get(i).getPath()).append('\n');
         }
         if (emptyDirs.size() > cap) {
-            preview.append("\n… +").append(emptyDirs.size() - cap).append(" more");
+            preview.append("\nâ€¦ +").append(emptyDirs.size() - cap).append(" more");
         }
 
         int pad = Math.round(16 * activity.getResources().getDisplayMetrics().density);

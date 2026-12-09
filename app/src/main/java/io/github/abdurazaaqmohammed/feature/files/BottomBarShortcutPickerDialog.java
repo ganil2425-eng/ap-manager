@@ -25,7 +25,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarShortcuts;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarShortcuts.ButtonId;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarShortcuts.Category;

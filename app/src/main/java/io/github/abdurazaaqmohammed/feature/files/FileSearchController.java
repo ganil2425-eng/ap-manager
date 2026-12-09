@@ -46,7 +46,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import io.github.abdurazaaqmohammed.ui.main.FileIconSpec;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.MainFilesArrayAdapter;
 import io.github.abdurazaaqmohammed.domain.files.ContentHit;
 import io.github.abdurazaaqmohammed.domain.files.FileSearch;
@@ -172,7 +172,7 @@ public class FileSearchController {
         advancedSearchToggle.setOnClickListener(v -> {
             boolean isVisible = advancedSearchLayout.getVisibility() == View.VISIBLE;
             advancedSearchLayout.setVisibility(isVisible ? View.GONE : View.VISIBLE);
-            advancedSearchToggle.setText(isVisible ? "Advanced Search ▼" : "Advanced Search ▲");
+            advancedSearchToggle.setText(isVisible ? "Advanced Search â–¼" : "Advanced Search â–²");
         });
 
         List<SearchHistoryHelper.Item> historyItems =
@@ -462,7 +462,7 @@ public class FileSearchController {
             StringBuilder sb = new StringBuilder();
             for (String n : matchedNames) {
                 if (sb.length() > 0) sb.append("\n");
-                sb.append("• ").append(n);
+                sb.append("â€¢ ").append(n);
             }
             String preview = sb.toString();
             activity.handler.post(() -> {
@@ -808,7 +808,7 @@ public class FileSearchController {
                                 StringBuilder sb = new StringBuilder();
                                 for (String n : matchedNames) {
                                     if (sb.length() > 0) sb.append("\n");
-                                    sb.append("• ").append(n);
+                                    sb.append("â€¢ ").append(n);
                                 }
                                 String preview = sb.toString();
                                 activity.handler.post(() -> {
@@ -1130,7 +1130,7 @@ public class FileSearchController {
             List<ContentHit> hits = FileSearch.findInFiles(startDir, query, subfolders, matchCase, regex,
                     scanned -> {
                         if (scanned % 50 == 0) {
-                            pm.setText(scanned + " files…");
+                            pm.setText(scanned + " filesâ€¦");
                         }
                     });
             pm.dismiss();
@@ -1207,7 +1207,7 @@ public class FileSearchController {
             List<ContentHit> hits = FileSearch.searchInXmlFiles(searchTarget, query, searchSubfolders, matchCase, regex,
                     scanned -> {
                         if (scanned % 50 == 0) {
-                            pm.setText(scanned + " XML files…");
+                            pm.setText(scanned + " XML filesâ€¦");
                         }
                     });
             pm.dismiss();

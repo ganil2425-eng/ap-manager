@@ -75,7 +75,7 @@ import java.util.Locale;
 import java.util.Set;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.UIHelper;
 import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog;
@@ -1331,7 +1331,7 @@ public class ApkOverlayTools {
         if (path == null) return "";
         int i = path.lastIndexOf('/');
         String n = i >= 0 ? path.substring(i + 1) : path;
-        return n.length() > 24 ? "…" + n.substring(n.length() - 23) : n;
+        return n.length() > 24 ? "â€¦" + n.substring(n.length() - 23) : n;
     }
 
     private static Typeface loadTypeface(String font, String fontPath) {
@@ -1401,7 +1401,7 @@ public class ApkOverlayTools {
                                       MaterialButton labelBtn) {
         String[] labels = new String[FONT_LABELS.length + 2];
         System.arraycopy(FONT_LABELS, 0, labels, 0, FONT_LABELS.length);
-        labels[FONT_LABELS.length] = "Choose font file (ttf/otf)…";
+        labels[FONT_LABELS.length] = "Choose font file (ttf/otf)â€¦";
         labels[FONT_LABELS.length + 1] = "Clear";
         int checked = -1;
         if (currentFontPath == null || currentFontPath.isEmpty()) {

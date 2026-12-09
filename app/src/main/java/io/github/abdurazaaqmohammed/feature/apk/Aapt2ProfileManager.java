@@ -70,7 +70,7 @@ final class Aapt2ProfileManager {
     }
 
     private String deviceProfileName() {
-        return context.getString(io.github.abdurazaaqmohammed.MPManager.R.string.aapt2_profile_this_device);
+        return context.getString(com.apmanager.app.R.string.aapt2_profile_this_device);
     }
 
     static String localeQualifier(Locale locale) {

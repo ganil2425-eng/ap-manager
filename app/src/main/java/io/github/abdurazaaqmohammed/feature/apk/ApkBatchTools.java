@@ -17,7 +17,7 @@ import androidx.preference.PreferenceManager;
 import com.reandroid.apk.APKLogger;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.UIHelper;
 import io.github.abdurazaaqmohammed.util.io.CopyUtil;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
@@ -50,8 +50,8 @@ public class ApkBatchTools {
         AppExecutors.io().execute(() -> {
             try {
                 String report = ApkCompareUtil.compare(context, f1, f2);
-                pm.dismiss();
                 AppExecutors.runOnUiIfAlive(context, () -> {
+                    pm.dismiss();
                     TextView tv = new TextView(context);
                     tv.setText(report);
                     tv.setTextIsSelectable(true);
@@ -69,7 +69,7 @@ public class ApkBatchTools {
                             .show();
                 });
             } catch (Exception e) {
-                pm.dismiss();
+                AppExecutors.runOnUiIfAlive(context, pm::dismiss);
                 new ErrorUtil(context).showError(e);
             }
         });
@@ -112,10 +112,10 @@ public class ApkBatchTools {
                     logger.logMessage("FAILED: " + apk.getName() + " - " + e);
                 }
             }
-            pm.dismiss();
             int finalFailed = failed;
             StringBuilder finalFailures = failures;
             AppExecutors.runOnUiIfAlive(context, () -> {
+                pm.dismiss();
                 if (finalFailed == 0) {
                     Extensions.showMessage(context, context.rss.getString(R.string.opt_done));
                 } else {

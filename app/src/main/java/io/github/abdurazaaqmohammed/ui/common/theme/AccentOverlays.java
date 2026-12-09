@@ -1,6 +1,6 @@
 package io.github.abdurazaaqmohammed.ui.common.theme;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 /**
  * Direct references to the preset accent overlay styles (pre-Android 11 and

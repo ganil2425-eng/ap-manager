@@ -60,7 +60,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 import io.github.abdurazaaqmohammed.ui.common.util.PopupMenus;
@@ -583,7 +583,7 @@ public class ImageEditActivity extends BaseActivity {
                     iv.setPadding(p, p, p, p);
 
                     new MaterialAlertDialogBuilder(this)
-                            .setTitle(getString(R.string.preview) + " (" + targetW + " × " + targetH + ")")
+                            .setTitle(getString(R.string.preview) + " (" + targetW + " Ã— " + targetH + ")")
                             .setView(iv)
                             .setPositiveButton(android.R.string.ok, null)
                             .show();

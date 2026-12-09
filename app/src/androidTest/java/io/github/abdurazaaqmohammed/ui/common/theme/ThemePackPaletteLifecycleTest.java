@@ -28,7 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.plugins.themes.LocalThemes;
 import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
 import io.github.abdurazaaqmohammed.ui.main.LauncherIcons;
@@ -39,7 +39,7 @@ import io.github.abdurazaaqmohammed.ui.main.LauncherIcons;
  * ResourcesLoader), one tracked loader per activity Resources, palette
  * switches affecting only their own activity, empty palettes reverting,
  * clear() releasing, and ThemeRegistry.applyAccent on the real creation
- * path — a colorless active pack must NOT suppress the user accent while a
+ * path â€” a colorless active pack must NOT suppress the user accent while a
  * pack with slot colors must still win over it.
  *
  * <p>All palette calls run on the main thread (ResourcesLoader contract).
@@ -125,7 +125,7 @@ public class ThemePackPaletteLifecycleTest {
     private ThemePackPaletteTestActivity launch() {
         Intent intent = new Intent(context, ThemePackPaletteTestActivity.class)
                 // CLEAR_TASK: a finished-and-relaunched test host must never
-                // reuse a lingering instance (onNewIntent) — startActivitySync
+                // reuse a lingering instance (onNewIntent) â€” startActivitySync
                 // would block waiting for a fresh onCreate.
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                         | Intent.FLAG_ACTIVITY_CLEAR_TASK);

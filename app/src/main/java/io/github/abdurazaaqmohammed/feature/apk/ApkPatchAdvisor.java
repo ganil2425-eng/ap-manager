@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.apk.flutter.FlutterToolsDialog;
 import io.github.abdurazaaqmohammed.feature.apk.frida.FridaGadgetDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
@@ -152,7 +152,7 @@ public final class ApkPatchAdvisor {
         StringBuilder sb = new StringBuilder();
         sb.append("=== APK Analysis ===\n");
         for (String f : report.findings) {
-            sb.append("• ").append(f).append('\n');
+            sb.append("â€¢ ").append(f).append('\n');
         }
         sb.append("\n=== Recommended Smart Patches ===\n");
         sb.append("1. Signature Verification Kill (PMS Hook + Multi-process + HiddenApiBypass)\n");
@@ -165,7 +165,7 @@ public final class ApkPatchAdvisor {
         if (!report.patchCandidates.isEmpty()) {
             sb.append("\n=== High-Value DEX Method Candidates ===\n");
             for (String c : report.patchCandidates) {
-                sb.append("• ").append(c).append('\n');
+                sb.append("â€¢ ").append(c).append('\n');
             }
         }
 

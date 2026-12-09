@@ -5,7 +5,7 @@ import android.content.Intent;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;

@@ -5,7 +5,7 @@ import android.content.Context;
 import java.io.File;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 /** Immutable upstream release URLs and SHA-256 pins from RapidOCR's model registry. */
 public final class OcrModels {

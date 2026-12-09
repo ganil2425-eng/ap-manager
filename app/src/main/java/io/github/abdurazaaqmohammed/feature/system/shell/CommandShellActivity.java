@@ -63,7 +63,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.util.text.ShellQuote;
@@ -1496,12 +1496,12 @@ public class CommandShellActivity extends BaseActivity {
             DB.add(new CommandEntry("am force-stop <package>", "Completely stop a given package", "am force-stop com.android.package"));
             DB.add(new CommandEntry("am kill <package>", "Kill all background processes associated with a given package", "am kill com.android.package"));
             DB.add(new CommandEntry("am kill-all", "Kill all processes that are safe to kill (cached, etc)"));
-            DB.add(new CommandEntry("am start -n <package>/<activity>", "Launch an app’s activity directly by component name", "am start -n com.android.package/com.android.package.exampleActivity"));
+            DB.add(new CommandEntry("am start -n <package>/<activity>", "Launch an appâ€™s activity directly by component name", "am start -n com.android.package/com.android.package.exampleActivity"));
             DB.add(new CommandEntry("appops get <package>", "Show ops for a package", "appops get com.android.package"));
-            DB.add(new CommandEntry("appops set <package> <Operation> <Mode>", "Change an app’s permission mode (Modes: allow, ignore, deny, default)", "appops set com.android.package OPERATION_NAME deny"));
+            DB.add(new CommandEntry("appops set <package> <Operation> <Mode>", "Change an appâ€™s permission mode (Modes: allow, ignore, deny, default)", "appops set com.android.package OPERATION_NAME deny"));
             DB.add(new CommandEntry("cat <file_path>", "Display the contents of a text file", "cat /system/build.prop"));
             DB.add(new CommandEntry("cmd appops get <package>", "Show ops for a package", "cmd appops get com.android.package"));
-            DB.add(new CommandEntry("cmd appops set <package> <Operation> <Mode>", "Change an app’s permission mode (Modes: allow, ignore, deny, default)", "cmd appops set com.android.package OPERATION_NAME deny"));
+            DB.add(new CommandEntry("cmd appops set <package> <Operation> <Mode>", "Change an appâ€™s permission mode (Modes: allow, ignore, deny, default)", "cmd appops set com.android.package OPERATION_NAME deny"));
             DB.add(new CommandEntry("cmd package resolve-activity --brief <package>", "Resolve the default launchable activity for the given package", "cmd package resolve-activity --brief com.android.package"));
             DB.add(new CommandEntry("cmd package install-existing <package>", "Reinstall (enable) a package that is present on the system but uninstalled for the user", "cmd package install-existing com.android.package"));
             DB.add(new CommandEntry("cmd role add-role-holder android.app.role.SMS <package>", "Assign the SMS role to an app, making it the default SMS handler", "cmd role add-role-holder android.app.role.SMS com.android.package"));

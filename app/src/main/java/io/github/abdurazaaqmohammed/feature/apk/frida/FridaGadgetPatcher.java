@@ -71,7 +71,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.utils.ApkZipAlignUtil;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
@@ -114,7 +114,7 @@ public final class FridaGadgetPatcher {
     public static final String SCRIPT_SO = "lib" + LIB_NAME + ".script.so";
     private static final String RENAMED_ON_CREATE = "onCreate$frida";
 
-    /** android.R.attr.extractNativeLibs — a binary manifest stores attributes by resource id. */
+    /** android.R.attr.extractNativeLibs â€” a binary manifest stores attributes by resource id. */
     private static final int ATTR_EXTRACT_NATIVE_LIBS = 0x010104ea;
 
     /** ABIs we can inject a gadget for, with the Frida release arch suffix. */
@@ -158,7 +158,7 @@ public final class FridaGadgetPatcher {
             if (dirs.contains(abi)) result.add(abi);
         }
         if (result.isEmpty()) {
-            // No native libraries yet: the gadget can be added for any ABI —
+            // No native libraries yet: the gadget can be added for any ABI â€”
             // Android loads the folder matching the device at install time.
             // The dialog pre-checks this device's ABI by default.
             return new ArrayList<>(Arrays.asList(SUPPORTED_ABIS));
@@ -191,7 +191,7 @@ public final class FridaGadgetPatcher {
     }
 
     /**
-     * frida-compile's bundle marker (✄ U+2704) separating the header/source
+     * frida-compile's bundle marker (âœ„ U+2704) separating the header/source
      * map from the code, as raw UTF-8 bytes to avoid char-encoding mistakes.
      */
     private static final byte[] BUNDLE_SCISSORS =
@@ -199,8 +199,8 @@ public final class FridaGadgetPatcher {
 
     /**
      * Extracts the raw JavaScript from the engine's pre-compiled agent. The
-     * bundle starts with a frida-compile header (📦, entry sizes) and ends
-     * with the source map, separated by ✂ markers — Gadget strips those
+     * bundle starts with a frida-compile header (ðŸ“¦, entry sizes) and ends
+     * with the source map, separated by âœ‚ markers â€” Gadget strips those
      * itself in Script mode, but a plain runtime (frida-inject) rejects the
      * file with a SyntaxError, so the console path needs the code section.
      */
@@ -742,8 +742,8 @@ public final class FridaGadgetPatcher {
 
     /**
      * Wraps every existing {@code onCreate} overload with a loading wrapper
-     * (each renamed original keeps its full signature), or — when the class
-     * does not override onCreate — adds the override the framework actually
+     * (each renamed original keeps its full signature), or â€” when the class
+     * does not override onCreate â€” adds the override the framework actually
      * calls for this component kind. Load failures are swallowed so the
      * target app keeps working without hooks; the original body always runs.
      */
@@ -767,7 +767,7 @@ public final class FridaGadgetPatcher {
             }
             if (m.getImplementation() == null) {
                 // An abstract onCreate cannot coexist with our concrete
-                // override in the same class — drop the declaration.
+                // override in the same class â€” drop the declaration.
                 droppedAbstract = true;
                 continue;
             }
@@ -786,7 +786,7 @@ public final class FridaGadgetPatcher {
             String superType = classDef.getSuperclass();
             if (TextUtils.isEmpty(superType)) {
                 throw new IOException(classType(classDef)
-                        + " has no onCreate to wrap and no superclass to inherit it from — "
+                        + " has no onCreate to wrap and no superclass to inherit it from â€” "
                         + "pick another injection point");
             }
             boolean activity = kind == KIND_ACTIVITY;
@@ -826,13 +826,13 @@ public final class FridaGadgetPatcher {
      * Builds the onCreate wrapper. Registers: v0 scratch, v1..vN = p0..pN.
      * Code unit addresses:
      * <pre>
-     * 0:  const-string v0                (2)  ┐ try [0,5)
-     * 2:  invoke-static {v0} load        (3)  ┘
+     * 0:  const-string v0                (2)  â” try [0,5)
+     * 2:  invoke-static {v0} load        (3)  â”˜
      * 5:  invoke-virtual/super-range {v1..vN} delegate (3)
      * 8:  return-void                    (2)
-     * 10: move-exception v0              (1)  ┐ catch-all handler
+     * 10: move-exception v0              (1)  â” catch-all handler
      * 11: invoke-virtual/super-range     (3) |
-     * 14: return-void                    (2)  ┘
+     * 14: return-void                    (2)  â”˜
      * </pre>
      */
     private static ImmutableMethod buildOnCreateWrapper(String classType, String delegateName,

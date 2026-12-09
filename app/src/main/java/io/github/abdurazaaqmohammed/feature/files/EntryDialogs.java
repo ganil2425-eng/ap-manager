@@ -45,7 +45,7 @@ import net.lingala.zip4j.model.enums.EncryptionMethod;
 import org.apache.commons.io.FilenameUtils;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.CopyConflictDialog;
 import io.github.abdurazaaqmohammed.ui.main.FileOperationsHelper;
 import io.github.abdurazaaqmohammed.domain.files.ZipEntryInfo;
@@ -750,7 +750,7 @@ public class EntryDialogs {
      * Rename-style restore dialog for one .bak file, exposed for the Restore
      * menu and any other caller that wants the same flow. Prefilled with the
      * default destination (the backup name minus its last ".bak") and offering
-     * Restore/Cancel. Tapping Restore only validates the name first — nothing
+     * Restore/Cancel. Tapping Restore only validates the name first â€” nothing
      * on disk changes there; when the name is taken, the replacement is
      * confirmed through {@link CopyConflictDialog} and failures are reported
      * instead of being swallowed.

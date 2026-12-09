@@ -55,7 +55,7 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 public class SmaliInstructionsDialog {
 	private final Context context;

@@ -65,7 +65,7 @@ import java.util.Locale;
 import java.util.Set;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.domain.files.ZipEntryInfo;
 import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.data.prefs.DirSizeCache;
@@ -173,13 +173,13 @@ public class FilePropertiesDialog {
                 size = (cached != null) ? cached : (file.isDirectory() ? -1 : file.length());
             }
         }
-        String initialSizeText = size >= 0 ? FileSize.getHumanReadableFileSize(size) : (context.getString(R.string.calculating) + "…");
+        String initialSizeText = size >= 0 ? FileSize.getHumanReadableFileSize(size) : (context.getString(R.string.calculating) + "â€¦");
         TextView sizeValue = addPropertyRow(propRows, context.getString(R.string.size), initialSizeText);
         boolean showCounts = (isFolder && !multi) || (multi && !isInZip);
         TextView fileCount = showCounts ? addPropertyRow(propRows,
-                context.getString(R.string.property_file_count), context.getString(R.string.calculating) + "…") : null;
+                context.getString(R.string.property_file_count), context.getString(R.string.calculating) + "â€¦") : null;
         TextView folderCount = showCounts ? addPropertyRow(propRows,
-                context.getString(R.string.property_folder_count), context.getString(R.string.calculating) + "…") : null;
+                context.getString(R.string.property_folder_count), context.getString(R.string.calculating) + "â€¦") : null;
         TransferControl statsControl = new TransferControl();
 
         final List<File> selectedFilesList = new ArrayList<>();
@@ -252,7 +252,7 @@ public class FilePropertiesDialog {
                     }
                 }
                 final TextView dateTakenView = addPropertyRow(propRows, context.getString(R.string.date_taken),
-                        "—",
+                        "â€”",
                         R.drawable.edit_24px,
                         v -> showEditDateTakenDialog(selectedFilesList, dateTakenHolder[0]));
                 dateTakenHolder[0] = dateTakenView;
@@ -377,7 +377,7 @@ public class FilePropertiesDialog {
                 }
             };
 
-            TextView permView = addPropertyRow(propRows, context.getString(R.string.permissions), "…",
+            TextView permView = addPropertyRow(propRows, context.getString(R.string.permissions), "â€¦",
                     R.drawable.edit_24px, openPermsAction);
             permViewHolder[0] = permView;
             permView.setTypeface(Typeface.MONOSPACE);
@@ -390,7 +390,7 @@ public class FilePropertiesDialog {
                     Extensions.showMessage(context, R.string.storage_root_needed);
                 }
             };
-            TextView ownerView = addPropertyRow(propRows, context.getString(R.string.owner), "…",
+            TextView ownerView = addPropertyRow(propRows, context.getString(R.string.owner), "â€¦",
                     R.drawable.edit_24px, openOwnerAction);
             ownerViewHolder[0] = ownerView;
             ownerView.setTypeface(Typeface.MONOSPACE);
@@ -476,8 +476,8 @@ public class FilePropertiesDialog {
                 if (numeric != null && (numeric.length() == 3 || numeric.length() == 4)) {
                     symbolic = PermissionsEditorHelper.numericToSymbolic(numeric);
                 }
-                final String permText = (symbolic != null && numeric != null) ? (symbolic + " (" + numeric + ")") : "—";
-                final String finalOwner = (ownerStr != null && !ownerStr.isEmpty()) ? ownerStr : "—";
+                final String permText = (symbolic != null && numeric != null) ? (symbolic + " (" + numeric + ")") : "â€”";
+                final String finalOwner = (ownerStr != null && !ownerStr.isEmpty()) ? ownerStr : "â€”";
                 context.handler.post(() -> {
                     permView.setText(permText);
                     ownerView.setText(finalOwner);
@@ -626,11 +626,11 @@ public class FilePropertiesDialog {
         layout.setPadding(pad, dp(12), pad, dp(12));
 
         addPropertyRow(layout, context.getString(R.string.reported_mime), MimeUtil.getReportedMimeType(context, file));
-        TextView realMimeView = addPropertyRow(layout, context.getString(R.string.real_mime), "…");
+        TextView realMimeView = addPropertyRow(layout, context.getString(R.string.real_mime), "â€¦");
 
         AppExecutors.io().execute(() -> {
             String realMime = MimeUtil.getRealMimeType(file);
-            context.handler.post(() -> realMimeView.setText(realMime != null ? realMime : "—"));
+            context.handler.post(() -> realMimeView.setText(realMime != null ? realMime : "â€”"));
         });
 
         AlertDialog mimeDialog = dialogUtil.getDialogBuilder()
@@ -883,7 +883,7 @@ public class FilePropertiesDialog {
             context.handler.post(() -> {
                 if (finalCount > 0) {
                     if (dateTakenView != null) {
-                        dateTakenView.setText(millis > 0 ? UiPrefs.formatDate(context, millis) : "—");
+                        dateTakenView.setText(millis > 0 ? UiPrefs.formatDate(context, millis) : "â€”");
                         if (millis > 0) dateTakenView.setTag(formatFullTimestamp(millis));
                         else dateTakenView.setTag(null);
                     }
@@ -953,7 +953,7 @@ public class FilePropertiesDialog {
         labelView.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.3f));
 
         TextView valueView = new TextView(context);
-        valueView.setText(value == null ? "—" : value);
+        valueView.setText(value == null ? "â€”" : value);
         valueView.setTextAppearance(context, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge);
         valueView.setOnLongClickListener(v -> {
             Object tag = valueView.getTag();
@@ -995,7 +995,7 @@ public class FilePropertiesDialog {
         row.addView(inner);
 
         TextView valueView = new TextView(context);
-        valueView.setText(value == null ? "—" : value);
+        valueView.setText(value == null ? "â€”" : value);
         valueView.setTextAppearance(context, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge);
         valueView.setOnLongClickListener(v -> {
             Object tag = valueView.getTag();

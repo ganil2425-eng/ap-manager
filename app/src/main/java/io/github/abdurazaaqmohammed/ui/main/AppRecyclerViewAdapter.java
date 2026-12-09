@@ -43,7 +43,7 @@ import java.util.Map;
 
 import io.github.abdurazaaqmohammed.feature.apk.APKExtractorActivity;
 import io.github.abdurazaaqmohammed.feature.apk.AppInfo;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 
 public class AppRecyclerViewAdapter extends RecyclerView.Adapter<AppRecyclerViewAdapter.ViewHolder> implements Filterable {
@@ -168,10 +168,10 @@ public class AppRecyclerViewAdapter extends RecyclerView.Adapter<AppRecyclerView
         holder.appName.setVisibility(View.VISIBLE);
         StringBuilder sub = new StringBuilder(appInfo.packageName);
         if (appInfo.versionName != null && !appInfo.versionName.isEmpty()) {
-            sub.append(" • v").append(appInfo.versionName);
+            sub.append(" â€¢ v").append(appInfo.versionName);
         }
         if (appInfo.totalSize > 0) {
-            sub.append(" • ").append(Formatter.formatFileSize(
+            sub.append(" â€¢ ").append(Formatter.formatFileSize(
                     holder.packageNameView.getContext(),
                     appInfo.totalSize));
         }

@@ -122,7 +122,7 @@ import java.util.zip.ZipOutputStream;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.feature.apk.MultiplexLauncher;
 import io.github.abdurazaaqmohammed.feature.apk.XposedPatcherLauncher;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.UIHelper;
 import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog;
@@ -1499,7 +1499,7 @@ public class ApkInfoDialogs {
                 loading.setPadding(0, dp(4), 0, dp(4));
                 rootInfoContent.addView(loading);
                 AppExecutors.io().execute(() -> {
-                    // Capture the package name on the UI thread first — posting
+                    // Capture the package name on the UI thread first â€” posting
                     // then sleeping races the APK-info loader below that fills
                     // pkgName, so the old code read "" and bailed out early.
                     final String[] pkgHolder = new String[1];
@@ -1567,7 +1567,7 @@ public class ApkInfoDialogs {
                     String uid = PrivilegeManager.Root.getAppUid(context, resolvedPkg);
                     List<String> apkPaths = PrivilegeManager.Root.getAppApkPaths(context, resolvedPkg);
                     List<String> dataDirs = PrivilegeManager.Root.getAppDataDirs(context, resolvedPkg);
-                    // pm path lists base APK first, then splits — show only
+                    // pm path lists base APK first, then splits â€” show only
                     // the base path to avoid duplicate-looking rows.
                     final String baseApkPath = (apkPaths != null && !apkPaths.isEmpty())
                             ? apkPaths.get(0) : null;
@@ -1644,7 +1644,7 @@ public class ApkInfoDialogs {
                     if (basic.icon != null) apkIcon.setImageDrawable(basic.icon);
                     apkTitle.setText(basic.label);
                     apkVersionName.setText(finalVerName);
-                    verCode.setText(basic.versionCode > 0 ? String.valueOf(basic.versionCode) : "—");
+                    verCode.setText(basic.versionCode > 0 ? String.valueOf(basic.versionCode) : "â€”");
                     pkgName.setText(basic.packageName);
                     uiHelper.scrollTextView(pkgName);
                     // Entry count arrives separately; show only the size until
@@ -1684,7 +1684,7 @@ public class ApkInfoDialogs {
             public void onProtection(boolean protectedApk, String summary) {
                 AppExecutors.runOnUiIfAlive(context, () -> {
                     if (!ad.isShowing()) return;
-                    protectedDisplay.setText(protectedApk ? "⚠️ " + summary
+                    protectedDisplay.setText(protectedApk ? "âš ï¸ " + summary
                             : context.getString(R.string.protection_not_found));
                     protectedDisplay.setTextColor(protectedApk ? 0xFFFF9800
                             : MaterialColors.getColor(protectedDisplay, android.R.attr.textColorPrimary));

@@ -115,7 +115,7 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.ApkToolsHandler;
 import io.github.abdurazaaqmohammed.ui.main.ChecksumDialogs;
 import io.github.abdurazaaqmohammed.ui.main.FileOperationsHelper;
@@ -280,7 +280,7 @@ public class FileOpener {
                 String defId = PreferenceManager.getDefaultSharedPreferences(context)
                         .getString(builtinDefaultKey(fileName), null);
                 String label = actionNames.get(position);
-                if (defId != null && defId.equals(actionIds.get(position))) label += " ✓";
+                if (defId != null && defId.equals(actionIds.get(position))) label += " âœ“";
                 labelView.setText(label);
                 labelView.setTextSize(12);
                 labelView.setGravity(Gravity.CENTER);
@@ -364,7 +364,7 @@ public class FileOpener {
             String real = MimeUtil.getRealMimeType(file);
             context.handler.post(() -> {
                 try {
-                    actualView.setText(context.getString(R.string.real_mime) + ": " + (real != null ? real : "—"));
+                    actualView.setText(context.getString(R.string.real_mime) + ": " + (real != null ? real : "â€”"));
                 } catch (Exception ignored) {
                 }
             });
@@ -727,7 +727,7 @@ public class FileOpener {
     }
 
     /**
-     * Launches the user's saved external default (Open with → long-press →
+     * Launches the user's saved external default (Open with â†’ long-press â†’
      * Set as default) for {@code mime} straight on its saved component, with
      * the read grant and ClipData the target needs for the content URI. Only
      * a genuinely unavailable target (uninstalled app or a malformed entry)
@@ -765,7 +765,7 @@ public class FileOpener {
     /**
      * Probes the MIME types the external default app could be registered under
      * (the app-reported one, then the sniffed and content-detected ones) and
-     * launches the user's external default (Open with → More → long-press →
+     * launches the user's external default (Open with â†’ More â†’ long-press â†’
      * Set as default), if any. {@code logicalName} is the name the user
      * clicked, which may differ from the staged copy's name (a
      * {@code foo.pdf.bak} dispatch probes {@code foo.pdf}). Returns true when
@@ -882,7 +882,7 @@ public class FileOpener {
 
     /**
      * Routes a file whose bytes look like an archive (epub, .zip and friends)
-     * either to the user's chosen default app or — when none was set — into
+     * either to the user's chosen default app or â€” when none was set â€” into
      * MP's archive viewer, exactly as before. Built-in defaults win before
      * this method is reached; SAF/root-staged copies keep opening externally
      * because the in-app archive browser cannot write them back.
@@ -1152,7 +1152,7 @@ public class FileOpener {
                 });
 
                 TextView meta = new TextView(context);
-                meta.setText(fileName + " · " + Formatter.formatFileSize(context, readable.length()));
+                meta.setText(fileName + " Â· " + Formatter.formatFileSize(context, readable.length()));
                 meta.setTextSize(13);
                 root.addView(meta);
 
@@ -1544,7 +1544,7 @@ public class FileOpener {
                         .setTitle("Kernel Info: " + fileName)
                         .setMessage(infoText)
                         .setPositiveButton(android.R.string.ok, null)
-                        .setNeutralButton("📋 Copy", (d, w) -> {
+                        .setNeutralButton("ðŸ“‹ Copy", (d, w) -> {
                             ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
                             if (cm != null) {
                                 cm.setPrimaryClip(ClipData.newPlainText("Kernel Info", infoText));

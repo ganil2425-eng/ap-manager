@@ -126,7 +126,7 @@ public final class PackPrompts {
     private static void startDownload(Activity activity, PackDescriptor pack, Runnable onInstalled, View action) {
         if (!pack.supportsDevice()) {
             Toast.makeText(activity, activity.getString(
-                    io.github.abdurazaaqmohammed.MPManager.R.string.tools_hub_min_sdk, pack.minSdk()), Toast.LENGTH_LONG).show();
+                    com.apmanager.app.R.string.tools_hub_min_sdk, pack.minSdk()), Toast.LENGTH_LONG).show();
             return;
         }
         if (!pack.hasChecksum()) {

@@ -5,7 +5,7 @@ import android.view.Menu
 import android.view.MenuItem
 import com.zerostudio.idea.widget.editor.symbolinput.v2.manager.SymbolDrawerManagerScreen
 import com.zerostudio.idea.widget.editor.symbolinput.v2.settings.SymbolDrawerSettingsScreen
-import io.github.abdurazaaqmohammed.MPManager.R
+import com.apmanager.app.R
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity
 import io.github.codehasan.colorpicker.extensions.Extensions
 

@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.UIHelper;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
 import io.github.codehasan.colorpicker.extensions.Extensions;
@@ -48,7 +48,7 @@ public final class FridaGadgetDialog {
         if (apkFile == null || !apkFile.isFile()) return;
 
         ProgressManager pm = new ProgressManager(context, true).show();
-        pm.setText("Analyzing APK…");
+        pm.setText("Analyzing APKâ€¦");
         AppExecutors.io().execute(() -> {
             List<String> abis = new ArrayList<>();
             List<Il2CppDumperUtil.Target> targets = new ArrayList<>();
@@ -137,7 +137,7 @@ public final class FridaGadgetDialog {
         }
 
         final List<MaterialCheckBox> abiChecks = new ArrayList<>();
-        // APKs without native libraries can take a gadget for any ABI —
+        // APKs without native libraries can take a gadget for any ABI â€”
         // default to this device's so the patched build runs here.
         boolean noLibs = !FridaGadgetPatcher.hasNativeLibDir(apkFile);
         String deviceAbi = PrivilegeManager.Native.deviceAbi();

@@ -5,7 +5,7 @@ import android.content.Context;
 import java.util.ArrayList;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 
 /** Built-in tool metadata shared by the hub, sidebar and launcher shortcuts. */

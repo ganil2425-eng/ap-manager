@@ -24,7 +24,7 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import java.io.File;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.feature.webpreview.WebPreviewManager;
 import io.github.abdurazaaqmohammed.feature.webpreview.engine.WebViewEngine;
@@ -37,7 +37,7 @@ import io.github.abdurazaaqmohammed.ui.common.util.PopupMenus;
 import io.github.abdurazaaqmohammed.ui.editor.EditorLongPressHints;
 
 /**
- * Tool B: Responsive Inspector — independent activity for testing viewport presets,
+ * Tool B: Responsive Inspector â€” independent activity for testing viewport presets,
  * custom dimensions, orientation, zoom level, and DPR simulation.
  */
 public class ResponsiveInspectorActivity extends BaseActivity {
@@ -240,7 +240,7 @@ public class ResponsiveInspectorActivity extends BaseActivity {
             return;
         }
         emptyState.setVisibility(View.GONE);
-        toolbar.setSubtitle(project.displayName + " · " + project.safeEntryPath());
+        toolbar.setSubtitle(project.displayName + " Â· " + project.safeEntryPath());
         WebPreviewManager.library(this).markPreviewed(project.id);
 
         new Thread(() -> {

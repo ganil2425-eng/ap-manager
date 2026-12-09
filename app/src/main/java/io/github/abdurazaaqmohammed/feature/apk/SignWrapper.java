@@ -14,7 +14,7 @@ import android.util.Base64;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 
@@ -317,7 +317,7 @@ public class SignWrapper {
      * materialize the engines' entry links and roughly double the file size.
      * The write is verified with a read-back of the same type (the engines read
      * exactly this way), because BKS/JKS provider support differs per Android
-     * version — e.g. KeyStore.getDefaultType() is JKS on some Android 12
+     * version â€” e.g. KeyStore.getDefaultType() is JKS on some Android 12
      * builds but BKS on others.
      */
     public void exportKey(File outFile, String storeType, String password, String alias) throws Exception {

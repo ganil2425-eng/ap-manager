@@ -81,23 +81,23 @@ public final class HookOrder {
         for (int i = 0; i < entries.size(); i++) {
             ExternalActions.Entry entry = entries.get(i);
             labels[i] = activity.getString(isHidden(activity, entry.hookId, entry.id)
-                            ? io.github.abdurazaaqmohammed.MPManager.R.string.plugin_action_hidden
-                            : io.github.abdurazaaqmohammed.MPManager.R.string.plugin_action_slot,
+                            ? com.apmanager.app.R.string.plugin_action_hidden
+                            : com.apmanager.app.R.string.plugin_action_slot,
                     entry.title, entry.hookId);
         }
         new MaterialAlertDialogBuilder(activity)
-                .setTitle(io.github.abdurazaaqmohammed.MPManager.R.string.plugin_hook_actions)
+                .setTitle(com.apmanager.app.R.string.plugin_hook_actions)
                 .setItems(labels, (dialog, which) -> {
                     ExternalActions.Entry entry = entries.get(which);
                     boolean hidden = isHidden(activity, entry.hookId, entry.id);
                     List<String> actions = new ArrayList<>();
                     actions.add(activity.getString(hidden
-                            ? io.github.abdurazaaqmohammed.MPManager.R.string.plugin_show_action
-                            : io.github.abdurazaaqmohammed.MPManager.R.string.plugin_hide_action));
+                            ? com.apmanager.app.R.string.plugin_show_action
+                            : com.apmanager.app.R.string.plugin_hide_action));
                     if (PluginContracts.HOOK_TOOLBAR_ACTIONS.equals(entry.hookId)
                             || PluginContracts.HOOK_ELF_DIALOG_EXTRA.equals(entry.hookId)) {
-                        actions.add(activity.getString(io.github.abdurazaaqmohammed.MPManager.R.string.plugin_move_up));
-                        actions.add(activity.getString(io.github.abdurazaaqmohammed.MPManager.R.string.plugin_move_down));
+                        actions.add(activity.getString(com.apmanager.app.R.string.plugin_move_up));
+                        actions.add(activity.getString(com.apmanager.app.R.string.plugin_move_down));
                     }
                     new MaterialAlertDialogBuilder(activity).setTitle(entry.title)
                             .setItems(actions.toArray(new String[0]), (d, action) -> {

@@ -16,7 +16,7 @@
  */
 package io.github.ratul.topactivity.repository;
 
-import io.github.abdurazaaqmohammed.MPManager.BuildConfig;
+import com.apmanager.app.BuildConfig;
 import io.github.ratul.topactivity.ui.ClipboardActivity;
 
 import java.util.ArrayDeque;

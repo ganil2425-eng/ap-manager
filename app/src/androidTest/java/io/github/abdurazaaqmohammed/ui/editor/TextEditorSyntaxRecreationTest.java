@@ -25,7 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.editor.ColorPreviewLanguageWrapper;
 import io.github.rosemoe.sora.lang.Language;
 import io.github.rosemoe.sora.lang.styling.Span;
@@ -48,7 +48,7 @@ import io.github.rosemoe.sora.widget.CodeEditor;
  * </ol>
  *
  * The assertions inspect the language actually attached to the editor view, its
- * TextMate delegate, and the resulting spans — a scope-only or wrapper-only
+ * TextMate delegate, and the resulting spans â€” a scope-only or wrapper-only
  * check would not catch the fallback-to-plain failure mode.
  */
 public class TextEditorSyntaxRecreationTest {

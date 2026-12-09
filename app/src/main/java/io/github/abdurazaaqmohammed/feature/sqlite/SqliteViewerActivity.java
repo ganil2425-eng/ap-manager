@@ -1,6 +1,6 @@
 package io.github.abdurazaaqmohammed.feature.sqlite;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
 import io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar;
 import io.github.codehasan.colorpicker.extensions.Extensions;

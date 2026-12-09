@@ -56,7 +56,7 @@ import java.util.UUID;
 import java.util.concurrent.Executor;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import mt.signature.generate.KeyStoreMakerDialog;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 
@@ -396,7 +396,7 @@ public class SignatureKeyDialog {
     /**
      * Wires the signature fields embedded in a settings screen (see
      * view_signature_fields.xml, included by the Signing settings card) so
-     * every change is persisted immediately — unlike {@link #show}, which
+     * every change is persisted immediately â€” unlike {@link #show}, which
      * only saves on the dialog's OK button.
      */
     public static void bindLive(AppCompatActivity activity, View view) {

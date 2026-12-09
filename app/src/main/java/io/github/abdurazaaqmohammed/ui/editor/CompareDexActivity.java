@@ -91,7 +91,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.common.util.PopupMenus;
@@ -683,7 +683,7 @@ public class CompareDexActivity extends BaseActivity {
         if (actionBar == null) return;
         actionBar.setTitle(R.string.compare_dex);
         String subtitle = names1;
-        if (names2 != null && !names2.isEmpty()) subtitle = names1 + "  ⟷  " + names2;
+        if (names2 != null && !names2.isEmpty()) subtitle = names1 + "  âŸ·  " + names2;
         actionBar.setSubtitle(subtitle);
     }
 
@@ -1082,7 +1082,7 @@ public class CompareDexActivity extends BaseActivity {
         EditText input = new EditText(this);
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_NUMBER);
-        input.setHint("1…" + diffLines.size());
+        input.setHint("1â€¦" + diffLines.size());
         AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.jump_to_line)
                 .setView(input)
@@ -1186,7 +1186,7 @@ public class CompareDexActivity extends BaseActivity {
         if (toolbar != null && toolbar.getSubtitle() != null) {
             detail = toolbar.getSubtitle().toString();
         } else if (!TextUtils.isEmpty(names1)) {
-            detail = !TextUtils.isEmpty(names2) ? (names1 + "  ⟷  " + names2) : names1;
+            detail = !TextUtils.isEmpty(names2) ? (names1 + "  âŸ·  " + names2) : names1;
         }
         return MinimizedEditors.composeLabel(this, R.string.compare_dex, detail);
     }
@@ -1791,7 +1791,7 @@ public class CompareDexActivity extends BaseActivity {
         for (Node node : nodes) sortNodes(node.children);
     }
 
-    /** Merges chains of single folders (a/b/c → a.b.c) like the DexEditor tree does. */
+    /** Merges chains of single folders (a/b/c â†’ a.b.c) like the DexEditor tree does. */
     private static void compactTree(List<Node> nodes) {
         for (Node node : nodes) {
             if (!node.dir) continue;

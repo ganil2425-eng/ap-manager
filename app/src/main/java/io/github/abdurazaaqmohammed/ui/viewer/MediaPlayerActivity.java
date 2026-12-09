@@ -41,7 +41,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.ListPrefs;
 import io.github.abdurazaaqmohammed.domain.files.FileSorting;
 import io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog;
@@ -797,11 +797,11 @@ public class MediaPlayerActivity extends BaseActivity implements
         List<Integer> indices = new ArrayList<>();
         String active = playerManager.getActiveSubtitleLabel();
         labels.add(getString(R.string.subtitles_off)
-                + (!playerManager.isSubtitlesEnabled() || active == null ? " ●" : ""));
+                + (!playerManager.isSubtitlesEnabled() || active == null ? " â—" : ""));
         indices.add(-1);
         for (PlayerManager.SubtitleTrack t : tracks) {
             String mark = playerManager.isSubtitlesEnabled() && t.label != null
-                    && t.label.equals(active) ? " ●" : "";
+                    && t.label.equals(active) ? " â—" : "";
             String detail = t.external && t.playerTrackIndex == PlayerManager.EXTERNAL_TRACK_INDEX
                     ? " (" + playerManager.getExternalCueCount() + ")" : "";
             labels.add((t.external ? getString(R.string.subtitle_external_prefix) + " " : "")
@@ -853,12 +853,12 @@ public class MediaPlayerActivity extends BaseActivity implements
             String[] delayLabel, String[] sizeLabel, String[] colorLabel, String[] bgLabel) {
         labels.clear();
         actions.clear();
-        labels.add((playerManager.isSubtitlesEnabled() ? "✓ " : "")
+        labels.add((playerManager.isSubtitlesEnabled() ? "âœ“ " : "")
                 + getString(R.string.subtitle_enable));
         actions.add(0);
-        labels.add((playerManager.isSubtitleAutoLoad() ? "✓ " : "")
+        labels.add((playerManager.isSubtitleAutoLoad() ? "âœ“ " : "")
                 + getString(R.string.subtitle_autoload)
-                + " — " + getString(R.string.subtitle_autoload_summary));
+                + " â€” " + getString(R.string.subtitle_autoload_summary));
         actions.add(1);
         labels.add(getString(R.string.subtitle_delay) + ": " + delayLabel[0]);
         actions.add(2);
@@ -866,7 +866,7 @@ public class MediaPlayerActivity extends BaseActivity implements
         actions.add(5);
         labels.add(getString(R.string.subtitle_color) + ": " + colorLabel[0]);
         actions.add(6);
-        labels.add((prefs.getBoolean("subtitle_bold", true) ? "✓ " : "")
+        labels.add((prefs.getBoolean("subtitle_bold", true) ? "âœ“ " : "")
                 + getString(R.string.subtitle_bold));
         actions.add(7);
         labels.add(getString(R.string.subtitle_background) + ": " + bgLabel[0]);
@@ -1060,7 +1060,7 @@ public class MediaPlayerActivity extends BaseActivity implements
             byte[] buffer = new byte[8192];
             int count;
             while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-            String notice = "LibVLC 3.7.8 — VideoLAN and VLC authors\n"
+            String notice = "LibVLC 3.7.8 â€” VideoLAN and VLC authors\n"
                     + "https://code.videolan.org/videolan/libvlcjni\n"
                     + "https://code.videolan.org/videolan/vlc\n\n"
                     + output.toString("UTF-8");

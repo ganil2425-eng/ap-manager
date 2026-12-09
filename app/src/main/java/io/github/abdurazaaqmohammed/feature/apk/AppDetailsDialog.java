@@ -34,7 +34,7 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.AppRecyclerViewAdapter;
 import io.github.abdurazaaqmohammed.feature.apk.SignatureInfoDialog;
 import io.github.abdurazaaqmohammed.util.io.CopyUtil;
@@ -287,7 +287,7 @@ public final class AppDetailsDialog {
 
         switch (id) {
             case "detail:version": {
-                String version = (ai.versionName == null || ai.versionName.isEmpty()) ? "—" : "v" + ai.versionName;
+                String version = (ai.versionName == null || ai.versionName.isEmpty()) ? "â€”" : "v" + ai.versionName;
                 TextView v = addRow(act, container, act.getString(R.string.version_name), version + " (" + ai.getVersionCode() + ")", null, false);
                 v.setOnLongClickListener(copy);
                 break;
@@ -297,9 +297,9 @@ public final class AppDetailsDialog {
                     String size;
                     if (ai.isSplit && ai.splitCount > 0) {
                         size = act.getString(R.string.base_label) + " "
-                                + Formatter.formatFileSize(act, ai.baseSize) + " • "
+                                + Formatter.formatFileSize(act, ai.baseSize) + " â€¢ "
                                 + act.getString(R.string.splits_label) + " (" + ai.splitCount + ") "
-                                + Formatter.formatFileSize(act, ai.totalSize - ai.baseSize) + " • "
+                                + Formatter.formatFileSize(act, ai.totalSize - ai.baseSize) + " â€¢ "
                                 + act.getString(R.string.total_label) + " "
                                 + Formatter.formatFileSize(act, ai.totalSize);
                     } else {
@@ -312,7 +312,7 @@ public final class AppDetailsDialog {
             }
             case "detail:signature": {
                 TextView sigValue = addRow(act, container, act.getString(R.string.signature),
-                        ai.sigType == null ? "…" : ai.sigType, null, false);
+                        ai.sigType == null ? "â€¦" : ai.sigType, null, false);
                 if (ai.filePath != null) {
                     View sigParent = (View) sigValue.getParent();
                     if (sigParent != null) {

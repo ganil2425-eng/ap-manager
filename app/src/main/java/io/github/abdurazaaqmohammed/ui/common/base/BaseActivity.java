@@ -12,7 +12,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
@@ -52,7 +52,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         // later bumps (selection change, import/refresh, accent) recreate us.
         appliedThemeEpoch = ThemeRegistry.currentEpoch();
         // Weakly held by the registry; unregistered in onDestroy. The
-        // listener only acts while foregrounded — backgrounded activities
+        // listener only acts while foregrounded â€” backgrounded activities
         // catch up through the resume epoch check below.
         themeListener = this::handleThemeChanged;
         ThemeRegistry.addActivityListener(themeListener);

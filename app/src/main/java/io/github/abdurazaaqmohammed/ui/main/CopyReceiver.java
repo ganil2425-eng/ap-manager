@@ -7,7 +7,7 @@ import android.text.ClipboardManager;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 
 public class CopyReceiver extends BroadcastReceiver {

@@ -6,7 +6,7 @@ import android.text.format.Formatter;
 import java.io.File;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.webpreview.detector.HtmlEntryPointResolver;
 import io.github.abdurazaaqmohammed.util.archive.ArchiveBrowseUtil;
 

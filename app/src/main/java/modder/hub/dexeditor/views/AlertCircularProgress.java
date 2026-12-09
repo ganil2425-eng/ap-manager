@@ -42,7 +42,7 @@ import android.os.Looper;
 import android.view.View;
 import android.widget.TextView;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 import android.view.KeyEvent;
 

@@ -31,7 +31,7 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.util.io.CopyUtil;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.data.prefs.WorkingModePrefs;
@@ -421,7 +421,7 @@ public final class InstallInfoDialog {
         labelView.setMinWidth(minWidth);
         row.addView(labelView, new LinearLayout.LayoutParams(minWidth, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView valueView = new TextView(context);
-        valueView.setText(TextUtils.isEmpty(value) ? "—" : value);
+        valueView.setText(TextUtils.isEmpty(value) ? "â€”" : value);
         valueView.setTextSize(13f);
         valueView.setTextIsSelectable(true);
         row.addView(valueView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -520,9 +520,9 @@ public final class InstallInfoDialog {
     }
 
     private static String shortHash(String full) {
-        if (full == null) return "—";
+        if (full == null) return "â€”";
         String flat = full.replace(":", "");
-        return flat.length() <= 24 ? flat : flat.substring(0, 24) + "…";
+        return flat.length() <= 24 ? flat : flat.substring(0, 24) + "â€¦";
     }
 
     private static int dp(Context context, int value) {

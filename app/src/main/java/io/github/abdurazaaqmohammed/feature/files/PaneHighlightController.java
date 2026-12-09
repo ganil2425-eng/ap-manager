@@ -11,7 +11,7 @@ import android.widget.RelativeLayout;
 import androidx.preference.PreferenceManager;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.PaneHighlightView;
 
 /**

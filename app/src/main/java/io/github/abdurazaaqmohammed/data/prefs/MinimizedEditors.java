@@ -26,7 +26,7 @@ import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.DexWorkspaceStore;
 import io.github.abdurazaaqmohammed.feature.apk.ArscTextActivity;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
@@ -146,7 +146,7 @@ public final class MinimizedEditors {
     public static String composeLabel(Context context, int labelRes, String detail) {
         if (context == null || labelRes == 0) return detail != null ? detail : "";
         String label = context.getString(labelRes);
-        return TextUtils.isEmpty(detail) ? label : label + " – " + detail;
+        return TextUtils.isEmpty(detail) ? label : label + " â€“ " + detail;
     }
 
     /** Extracts "entry/file - apk/parent" detail from standard editor intent extras. */
@@ -186,7 +186,7 @@ public final class MinimizedEditors {
         return fallback != null ? fallback.toString() : "";
     }
 
-    /** Convenience overload composing "Editor name – file name [- parent/archive]". */
+    /** Convenience overload composing "Editor name â€“ file name [- parent/archive]". */
     public static void minimize(Activity activity, int editorLabelRes, String fileName) {
         minimize(activity, editorLabelRes, fileName, null);
     }

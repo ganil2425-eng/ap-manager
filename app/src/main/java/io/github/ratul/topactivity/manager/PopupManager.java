@@ -33,7 +33,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import io.github.ratul.topactivity.App;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.ratul.topactivity.extensions.GenericExtensions;
 import io.github.ratul.topactivity.repository.DataRepository;

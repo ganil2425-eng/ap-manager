@@ -7,7 +7,7 @@ import android.content.pm.ShortcutManager;
 import android.graphics.drawable.Icon;
 import android.os.Build;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.plugins.packs.PackDescriptor;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 
@@ -38,7 +38,7 @@ public final class ToolShortcuts {
             Intent intent = new Intent(activity, ToolShortcutActivity.class)
                     .setAction(Intent.ACTION_VIEW).putExtra(EXTRA_TOOL_ID, id);
             ShortcutInfo shortcut = new ShortcutInfo.Builder(activity, "tool_" + id)
-                    .setShortLabel(title).setLongLabel(title + " — " + subtitle)
+                    .setShortLabel(title).setLongLabel(title + " â€” " + subtitle)
                     .setIcon(Icon.createWithResource(activity, icon)).setIntent(intent).build();
             boolean requested = manager.requestPinShortcut(shortcut, null);
             Extensions.showMessage(activity, requested ? R.string.plugin_shortcut_done

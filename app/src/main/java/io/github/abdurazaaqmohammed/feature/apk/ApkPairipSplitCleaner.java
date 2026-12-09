@@ -41,7 +41,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
@@ -150,10 +150,23 @@ public final class ApkPairipSplitCleaner {
                                     return;
                                 }
                                 unsigned = res.outputApk;
+                                File targetToSign = unsigned;
+                                File sigKilled = null;
+                                try {
+                                    // Always inject PMS signature hook when PairIP native VM runtime or
+                                    // PairIP classes were patched, preserving original certificate + orig APK path.
+                                    sigKilled = ApkSignatureKillEngine.killSignatureVerificationFromOriginal(
+                                            activity, apk, unsigned, true);
+                                    if (sigKilled != null && sigKilled.isFile()) {
+                                        targetToSign = sigKilled;
+                                    }
+                                } catch (Throwable ignored) {
+                                }
                                 File signed = FileUtils.getUnusedFile(new File(apk.getParentFile(),
                                         apk.getName().replaceFirst("(?i)\\.apk$", "") + "_nopairip_signed.apk"));
-                                sw.signApk(unsigned, signed);
-                                unsigned.delete();
+                                sw.signApk(targetToSign, signed);
+                                if (sigKilled != null && sigKilled.exists()) sigKilled.delete();
+                                if (unsigned != null && unsigned.exists()) unsigned.delete();
                                 pm.dismiss();
                                 AppExecutors.runOnUiIfAlive(activity, () -> {
                                     Extensions.showMessage(activity, activity.getString(
@@ -311,32 +324,65 @@ public final class ApkPairipSplitCleaner {
         if (impl == null) return m;
         String name = m.getName();
         String cls = m.getDefiningClass();
-        boolean isPairipCheck = cls.contains("SignatureCheck") || cls.contains("LicenseClient")
-                || name.contains("verify") || name.contains("Verify")
-                || name.contains("License") || name.contains("license")
-                || name.contains("Integrity") || name.contains("integrity")
+        String lowerName = name.toLowerCase(Locale.ROOT);
+        boolean isCheckClass = cls.contains("SignatureCheck")
+                || cls.contains("LicenseClient")
+                || cls.contains("StartupUtility")
+                || cls.contains("AppCheck")
+                || cls.contains("Integrity");
+        boolean isPairipCheck = (isCheckClass && (lowerName.contains("verify")
+                || lowerName.contains("check")
+                || lowerName.contains("license")
+                || lowerName.contains("integrity")
+                || lowerName.contains("validate")
+                || lowerName.contains("connect")
+                || lowerName.contains("initialize")
+                || lowerName.contains("processresponse")
+                || lowerName.contains("handleerror")
+                || lowerName.contains("showerror")
+                || lowerName.equals("run")))
+                || "verifyIntegrity".equals(name)
                 || "connectToLicensingService".equals(name)
-                || "initializeLicenseCheck".equals(name);
+                || "initializeLicenseCheck".equals(name)
+                || "processResponse".equals(name);
         if (!isPairipCheck || "<init>".equals(name) || "<clinit>".equals(name)) {
             return m;
         }
+        int paramRegs = computeParameterRegisterWords(m);
         String ret = m.getReturnType();
         if ("V".equals(ret)) {
-            MutableMethodImplementation mut = new MutableMethodImplementation(1);
+            MutableMethodImplementation mut = new MutableMethodImplementation(Math.max(1, paramRegs));
             mut.addInstruction(new BuilderInstruction10x(Opcode.RETURN_VOID));
             return new ImmutableMethod(
                     m.getDefiningClass(), m.getName(), m.getParameters(), m.getReturnType(),
                     m.getAccessFlags(), m.getAnnotations(), m.getHiddenApiRestrictions(), mut);
         }
         if ("Z".equals(ret)) {
-            MutableMethodImplementation mut = new MutableMethodImplementation(1);
+            MutableMethodImplementation mut = new MutableMethodImplementation(paramRegs + 1);
             mut.addInstruction(new BuilderInstruction11n(Opcode.CONST_4, 0, 1));
             mut.addInstruction(new BuilderInstruction11x(Opcode.RETURN, 0));
             return new ImmutableMethod(
                     m.getDefiningClass(), m.getName(), m.getParameters(), m.getReturnType(),
                     m.getAccessFlags(), m.getAnnotations(), m.getHiddenApiRestrictions(), mut);
         }
+        if ("I".equals(ret)) {
+            MutableMethodImplementation mut = new MutableMethodImplementation(paramRegs + 1);
+            mut.addInstruction(new BuilderInstruction11n(Opcode.CONST_4, 0, 0));
+            mut.addInstruction(new BuilderInstruction11x(Opcode.RETURN, 0));
+            return new ImmutableMethod(
+                    m.getDefiningClass(), m.getName(), m.getParameters(), m.getReturnType(),
+                    m.getAccessFlags(), m.getAnnotations(), m.getHiddenApiRestrictions(), mut);
+        }
         return m;
+    }
+
+    private static int computeParameterRegisterWords(Method m) {
+        int words = (m.getAccessFlags() & com.android.tools.smali.dexlib2.AccessFlags.STATIC.getValue()) != 0 ? 0 : 1;
+        for (com.android.tools.smali.dexlib2.iface.MethodParameter p : m.getParameters()) {
+            String t = p.getType();
+            words += ("J".equals(t) || "D".equals(t)) ? 2 : 1;
+        }
+        return words;
     }
 
     private static int cleanManifest(ZipFile zip, Options opts, File out) throws Exception {

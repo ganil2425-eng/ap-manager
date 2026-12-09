@@ -33,7 +33,7 @@ import java.util.List;
 
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
 
 public class UIHelper {
@@ -302,7 +302,7 @@ public class UIHelper {
         // Drop tail segments from the front until the compressed form fits.
         List<String> middle = new ArrayList<>();
         String tail = full.substring(head.length());
-        String sep = head.endsWith("/") ? "…" : "/…";
+        String sep = head.endsWith("/") ? "â€¦" : "/â€¦";
         while (!tail.isEmpty() && paint.measureText(head + sep + tail) > available) {
             String seg = leadingSegment(tail);
             middle.add(seg);

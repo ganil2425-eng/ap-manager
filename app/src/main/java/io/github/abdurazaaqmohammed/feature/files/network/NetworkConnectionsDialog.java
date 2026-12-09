@@ -30,7 +30,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.ftp.FtpProfile;
 import io.github.abdurazaaqmohammed.data.prefs.SidebarPins;
 import io.github.abdurazaaqmohammed.ui.UiFields;
@@ -292,7 +292,7 @@ final class NetworkConnectionsDialog implements AutoCloseable {
                     for (NetworkProfile found : discovered.values()) {
                         MaterialButton result = textButton(0);
                         result.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-                        result.setText((found.protocol.equals("smb") ? "SMB • " : "WebDAV • ") + found.name + "\n" + found.address);
+                        result.setText((found.protocol.equals("smb") ? "SMB â€¢ " : "WebDAV â€¢ ") + found.name + "\n" + found.address);
                         result.setOnClickListener(v -> {
                             Form target = forms.get(found.protocol);
                             target.load(found, false);

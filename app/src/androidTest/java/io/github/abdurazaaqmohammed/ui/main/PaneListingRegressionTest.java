@@ -21,7 +21,7 @@ import java.io.FileFilter;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.privilege.internal.ShizukuFile;
 
 /** Exercises the pane with realistic ShizukuFile listing results, without requiring Shizuku. */

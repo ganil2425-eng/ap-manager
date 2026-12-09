@@ -18,7 +18,7 @@ import androidx.core.app.NotificationCompat;
 
 import java.io.File;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 /**
  * Foreground service hosting the MCP HTTP server (mirrors the FTP server

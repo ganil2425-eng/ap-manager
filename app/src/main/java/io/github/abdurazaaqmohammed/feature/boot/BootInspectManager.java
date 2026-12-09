@@ -10,7 +10,7 @@ import android.os.Looper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 
 import java.io.File;
@@ -175,7 +175,7 @@ public class BootInspectManager {
             return;
         }
 
-        // Changes were made — ask the user before overwriting the boot image
+        // Changes were made â€” ask the user before overwriting the boot image
         new MaterialAlertDialogBuilder(context)
                 .setTitle("Save Changes to Boot Image?")
                 .setMessage("Modifications were detected in the ramdisk. Do you want to repack and update '" + session.originalImg.getName() + "'?")

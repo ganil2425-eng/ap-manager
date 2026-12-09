@@ -152,7 +152,7 @@ public final class CodecPackManager {
                 KeyStore bundled = KeyStore.getInstance(KeyStore.getDefaultType());
                 bundled.load(null, null);
                 try (InputStream input = context.getResources().openRawResource(
-                        io.github.abdurazaaqmohammed.MPManager.R.raw.isrg_root_x1)) {
+                        com.apmanager.app.R.raw.isrg_root_x1)) {
                     Certificate root = certificates.generateCertificate(input);
                     bundled.setCertificateEntry("isrg-root-x1", root);
                 }

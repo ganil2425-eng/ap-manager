@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
@@ -172,6 +172,16 @@ public final class ApkComponentBlocker {
         dialogUtil.styleAlertDialog(dialogUtil.getDialogBuilder()
                 .setTitle(R.string.component_blocker)
                 .setView(root)
+                .setNeutralButton("Privacy / Custom Patch", (d, w) -> {
+                    String[] choices = {"Permission & Virtual Location Guard", "Custom Clean Patch (Malware-Free)"};
+                    dialogUtil.styleAlertDialog(dialogUtil.getDialogBuilder()
+                            .setTitle("APK Privacy & Custom Tools")
+                            .setItems(choices, (d2, which) -> {
+                                if (which == 0) ApkPermissionPrivacyGuard.show(activity, dialogUtil, apk);
+                                else CustomPatchManager.showForApk(activity, dialogUtil, apk);
+                            })
+                            .show());
+                })
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.save, (d, w) -> applyChanges(activity, apk, components))
                 .show());

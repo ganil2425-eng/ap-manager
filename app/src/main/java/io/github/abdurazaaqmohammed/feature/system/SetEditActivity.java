@@ -57,7 +57,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 
@@ -204,8 +204,8 @@ public class SetEditActivity extends BaseActivity {
             adapter.notifyDataSetChanged();
         }
         String msg = added
-                ? (isAr() ? "تمت الإضافة للمفضلة ❤️" : "Added to favorites ❤️")
-                : (isAr() ? "تمت الإزالة من المفضلة" : "Removed from favorites");
+                ? (isAr() ? "ØªÙ…Øª Ø§Ù„Ø¥Ø¶Ø§ÙØ© Ù„Ù„Ù…ÙØ¶Ù„Ø© â¤ï¸" : "Added to favorites â¤ï¸")
+                : (isAr() ? "ØªÙ…Øª Ø§Ù„Ø¥Ø²Ø§Ù„Ø© Ù…Ù† Ø§Ù„Ù…ÙØ¶Ù„Ø©" : "Removed from favorites");
         Extensions.showMessage(this, msg);
     }
 
@@ -557,11 +557,11 @@ public class SetEditActivity extends BaseActivity {
 
         int primaryColor = MaterialColors.getColor(this, android.R.attr.colorPrimary, 0xFF64B5F6);
 
-        TextView btnCopyKey = createActionPill("📋 " + (isAr() ? "نسخ المفتاح" : "Copy Key"), primaryColor, () -> {
+        TextView btnCopyKey = createActionPill("ðŸ“‹ " + (isAr() ? "Ù†Ø³Ø® Ø§Ù„Ù…ÙØªØ§Ø­" : "Copy Key"), primaryColor, () -> {
             copyToClipboard(entry.key);
             Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
         });
-        TextView btnCopyVal = createActionPill("📋 " + (isAr() ? "نسخ القيمة" : "Copy Value"), primaryColor, () -> {
+        TextView btnCopyVal = createActionPill("ðŸ“‹ " + (isAr() ? "Ù†Ø³Ø® Ø§Ù„Ù‚ÙŠÙ…Ø©" : "Copy Value"), primaryColor, () -> {
             copyToClipboard(entry.value);
             Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
         });
@@ -579,7 +579,7 @@ public class SetEditActivity extends BaseActivity {
         etValue.setTypeface(Typeface.MONOSPACE);
         etValue.setTextSize(13f);
         etValue.setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, 0xFFFFFFFF));
-        etValue.setHint(isAr() ? "أدخل القيمة…" : "Enter value…");
+        etValue.setHint(isAr() ? "Ø£Ø¯Ø®Ù„ Ø§Ù„Ù‚ÙŠÙ…Ø©â€¦" : "Enter valueâ€¦");
         etValue.setHintTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF888888));
 
         GradientDrawable inputBg = new GradientDrawable();
@@ -595,7 +595,7 @@ public class SetEditActivity extends BaseActivity {
         layout.addView(etValue);
 
         builder.setView(layout);
-        builder.setTitle(isAr() ? "تعديل الإعداد" : "Edit Setting");
+        builder.setTitle(isAr() ? "ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯" : "Edit Setting");
 
         // Save
         builder.setPositiveButton(R.string.save, (d, w) -> {
@@ -608,7 +608,7 @@ public class SetEditActivity extends BaseActivity {
             builder.setNeutralButton(R.string.delete, (d, w) -> {
                 new MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.delete)
-                        .setMessage(isAr() ? ("هل أنت متأكد من حذف الإعداد " + entry.key + "؟") : ("Delete setting " + entry.key + "?"))
+                        .setMessage(isAr() ? ("Ù‡Ù„ Ø£Ù†Øª Ù…ØªØ£ÙƒØ¯ Ù…Ù† Ø­Ø°Ù Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯ " + entry.key + "ØŸ") : ("Delete setting " + entry.key + "?"))
                         .setPositiveButton(R.string.yes, (d2, w2) -> deleteSetting(entry))
                         .setNegativeButton(android.R.string.no, null)
                         .show();
@@ -655,7 +655,7 @@ public class SetEditActivity extends BaseActivity {
 
         // Spinner: Type
         TextView tvType = new TextView(this);
-        tvType.setText(isAr() ? "نوع الإعداد:" : "Setting Type:");
+        tvType.setText(isAr() ? "Ù†ÙˆØ¹ Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯:" : "Setting Type:");
         tvType.setTextSize(12f);
         tvType.setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF888888));
         layout.addView(tvType);
@@ -668,28 +668,28 @@ public class SetEditActivity extends BaseActivity {
 
         // Key
         TextView tvKey = new TextView(this);
-        tvKey.setText(isAr() ? "المفتاح (Key):" : "Key:");
+        tvKey.setText(isAr() ? "Ø§Ù„Ù…ÙØªØ§Ø­ (Key):" : "Key:");
         tvKey.setTextSize(12f);
         tvKey.setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF888888));
         tvKey.setPadding(0, (int)(8 * getResources().getDisplayMetrics().density), 0, 0);
         layout.addView(tvKey);
 
         EditText etKey = new EditText(this);
-        etKey.setHint(isAr() ? "اسم الإعداد" : "Setting name");
+        etKey.setHint(isAr() ? "Ø§Ø³Ù… Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯" : "Setting name");
         etKey.setTypeface(Typeface.MONOSPACE);
         etKey.setTextSize(13f);
         layout.addView(etKey);
 
         // Value
         TextView tvVal = new TextView(this);
-        tvVal.setText(isAr() ? "القيمة (Value):" : "Value:");
+        tvVal.setText(isAr() ? "Ø§Ù„Ù‚ÙŠÙ…Ø© (Value):" : "Value:");
         tvVal.setTextSize(12f);
         tvVal.setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF888888));
         tvVal.setPadding(0, (int)(8 * getResources().getDisplayMetrics().density), 0, 0);
         layout.addView(tvVal);
 
         EditText etVal = new EditText(this);
-        etVal.setHint(isAr() ? "أدخل القيمة…" : "Enter value…");
+        etVal.setHint(isAr() ? "Ø£Ø¯Ø®Ù„ Ø§Ù„Ù‚ÙŠÙ…Ø©â€¦" : "Enter valueâ€¦");
         etVal.setTypeface(Typeface.MONOSPACE);
         etVal.setTextSize(13f);
         layout.addView(etVal);
@@ -699,7 +699,7 @@ public class SetEditActivity extends BaseActivity {
             String key = etKey.getText().toString().trim();
             String val = etVal.getText().toString();
             if (key.isEmpty()) {
-                Toast.makeText(this, isAr() ? "المفتاح لا يمكن أن يكون فارغاً" : "Key cannot be empty", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, isAr() ? "Ø§Ù„Ù…ÙØªØ§Ø­ Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø£Ù† ÙŠÙƒÙˆÙ† ÙØ§Ø±ØºØ§Ù‹" : "Key cannot be empty", Toast.LENGTH_SHORT).show();
                 return;
             }
             int pos = spType.getSelectedItemPosition();
@@ -762,7 +762,7 @@ public class SetEditActivity extends BaseActivity {
 
     private void deleteSetting(SettingEntry entry) {
         if (entry.type == SettingType.PROP) {
-            Extensions.showMessage(this, isAr() ? "لا يمكن حذف خصائص النظام" : "System properties cannot be deleted");
+            Extensions.showMessage(this, isAr() ? "Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø­Ø°Ù Ø®ØµØ§Ø¦Øµ Ø§Ù„Ù†Ø¸Ø§Ù…" : "System properties cannot be deleted");
             return;
         }
         progressBar.setVisibility(View.VISIBLE);
@@ -776,7 +776,7 @@ public class SetEditActivity extends BaseActivity {
                 updateCounts();
                 progressBar.setVisibility(View.GONE);
                 applyFilter();
-                Extensions.showMessage(this, isAr() ? "تم الحذف بنجاح" : "Deleted successfully");
+                Extensions.showMessage(this, isAr() ? "ØªÙ… Ø§Ù„Ø­Ø°Ù Ø¨Ù†Ø¬Ø§Ø­" : "Deleted successfully");
             });
         });
     }

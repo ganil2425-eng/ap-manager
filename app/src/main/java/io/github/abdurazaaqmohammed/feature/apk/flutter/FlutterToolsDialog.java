@@ -35,7 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 import io.github.abdurazaaqmohammed.util.text.FileSize;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
@@ -57,7 +57,7 @@ public final class FlutterToolsDialog {
         if (apkFile == null || !apkFile.isFile()) return;
 
         ProgressManager pm = new ProgressManager(context, true).show();
-        pm.setText("Analyzing Flutter app…");
+        pm.setText("Analyzing Flutter appâ€¦");
 
         AppExecutors.io().execute(() -> {
             FlutterInfo info = FlutterInfo.parseFromApk(apkFile);
@@ -72,7 +72,7 @@ public final class FlutterToolsDialog {
         if (libFile == null || !libFile.isFile()) return;
 
         ProgressManager pm = new ProgressManager(context, true).show();
-        pm.setText("Analyzing library…");
+        pm.setText("Analyzing libraryâ€¦");
 
         AppExecutors.io().execute(() -> {
             FlutterInfo info = FlutterInfo.parseFromLibrary(libFile);
@@ -254,7 +254,7 @@ public final class FlutterToolsDialog {
 
     private static void showStringsDialog(MainActivity context, File targetFile, boolean isApk) {
         ProgressManager pm = new ProgressManager(context, true).show();
-        pm.setText("Extracting strings…");
+        pm.setText("Extracting stringsâ€¦");
 
         AppExecutors.io().execute(() -> {
             try {
@@ -432,15 +432,15 @@ public final class FlutterToolsDialog {
 
     private static void showFullInfoDialog(MainActivity context, FlutterInfo info) {
         StringBuilder sb = new StringBuilder();
-        sb.append("• Engine Commit: \n  ").append(info.engineCommit).append("\n\n");
-        sb.append("• Dart Snapshot Hash: \n  ").append(info.dartSnapshotHash).append("\n\n");
+        sb.append("â€¢ Engine Commit: \n  ").append(info.engineCommit).append("\n\n");
+        sb.append("â€¢ Dart Snapshot Hash: \n  ").append(info.dartSnapshotHash).append("\n\n");
         if (!info.dartFeatures.isEmpty()) {
-            sb.append("• Snapshot Features: \n  ").append(info.dartFeatures).append("\n\n");
+            sb.append("â€¢ Snapshot Features: \n  ").append(info.dartFeatures).append("\n\n");
         }
         if (!info.abis.isEmpty()) {
-            sb.append("• Target ABIs: \n  ").append(String.join(", ", info.abis)).append("\n\n");
+            sb.append("â€¢ Target ABIs: \n  ").append(String.join(", ", info.abis)).append("\n\n");
         }
-        sb.append("• Assets: \n  ").append(info.assetsCount).append(" files (Manifest: ").append(info.hasManifest ? "yes" : "no").append(")");
+        sb.append("â€¢ Assets: \n  ").append(info.assetsCount).append(" files (Manifest: ").append(info.hasManifest ? "yes" : "no").append(")");
 
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.flutter_snapshot_info)
@@ -451,6 +451,6 @@ public final class FlutterToolsDialog {
 
     private static String truncate(String s, int max) {
         if (s == null) return "Unknown";
-        return s.length() > max ? s.substring(0, max) + "…" : s;
+        return s.length() > max ? s.substring(0, max) + "â€¦" : s;
     }
 }

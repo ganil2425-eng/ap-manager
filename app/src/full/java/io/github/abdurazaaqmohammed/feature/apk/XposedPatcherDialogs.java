@@ -35,7 +35,7 @@ import java.util.LinkedHashMap;
 import java.util.function.IntConsumer;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.util.misc.ErrorUtil;
@@ -663,7 +663,7 @@ public class XposedPatcherDialogs {
 
     /**
      * The engine writes {@code <base>-<verCode><suffix>} into the output dir;
-     * pick the newest and normalize to {@code <base><suffix>} (with _2, _3…
+     * pick the newest and normalize to {@code <base><suffix>} (with _2, _3â€¦
      * dedup suffixes).
      */
     private static File normalizeOutput(File outputDir, String baseName, String suffix)

@@ -5,7 +5,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.text.ClipboardManager;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 
 public class CopyUtil {

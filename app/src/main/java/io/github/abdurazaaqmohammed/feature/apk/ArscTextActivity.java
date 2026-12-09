@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.editor.EditorLongPressHints;
 import io.github.abdurazaaqmohammed.ui.editor.EditorSettingsActivity;
 import io.github.abdurazaaqmohammed.ui.editor.UnifiedEditorFragment;
@@ -409,7 +409,7 @@ public class ArscTextActivity extends BaseActivity {
         final String content = text;
         final int version = editVersion;
         applyingText = true;
-        Extensions.showMessage(this, "Applying…");
+        Extensions.showMessage(this, "Applyingâ€¦");
         AppExecutors.io().execute(() -> {
             try {
                 ArscData.TextApplyResult r = spec != null ? data.applyTypeInfoText(spec, content)
@@ -670,8 +670,8 @@ public class ArscTextActivity extends BaseActivity {
                 if (cv == null) continue;
                 String label = (cv.qualifiers == null || cv.qualifiers.isEmpty()) ? "default" : cv.qualifiers;
                 String value = cv.value == null ? "" : cv.value;
-                if (value.length() > 60) value = value.substring(0, 60) + "…";
-                TextView row = menuRow(label + "  —  " + value);
+                if (value.length() > 60) value = value.substring(0, 60) + "â€¦";
+                TextView row = menuRow(label + "  â€”  " + value);
                 row.setBackgroundResource(R.drawable.bg_ripple);
                 final ArscData.ConfigValue item = cv;
                 row.setOnClickListener(v -> {

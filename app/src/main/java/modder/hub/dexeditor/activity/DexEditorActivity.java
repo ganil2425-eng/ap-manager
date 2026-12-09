@@ -130,11 +130,12 @@ import io.github.rosemoe.sora.text.Content;
 import io.github.rosemoe.sora.text.Cursor;
 import io.github.rosemoe.sora.widget.CodeEditor;
 import io.github.rosemoe.sora.widget.component.EditorTextActionWindow;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import modder.hub.dexeditor.adapter.HeaderAdapter;
 import modder.hub.dexeditor.adapter.StringAdapter;
 import modder.hub.dexeditor.adapter.TreeAdapter;
 import io.github.abdurazaaqmohammed.feature.apk.PatchAuditLog;
+import io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine;
 import io.github.abdurazaaqmohammed.ui.editor.UnifiedEditorFragment;
 import modder.hub.dexeditor.fragment.GraphFragment;
 import modder.hub.dexeditor.fragment.SearchFragment;
@@ -783,7 +784,7 @@ public class DexEditorActivity extends BaseActivity {
                     stringList.clear();
                     stringList.addAll(strings);
                     refreshExplorerPage(3);
-                    // Refresh the toolbar counter from the source of truth —
+                    // Refresh the toolbar counter from the source of truth â€”
                     // an adapter built before the data landed would report 0/0.
                     updateTranslationCounter(0, stringList.size());
                     showProcessingProgress(false);
@@ -961,13 +962,19 @@ public class DexEditorActivity extends BaseActivity {
             menu.findItem(R.id.edit_menu).setVisible(isCodeEditable);
 
             // Sub-items in "More"
-            menu.findItem(R.id.smali2java).setVisible(isSmali).setEnabled(Build.VERSION.SDK_INT > 23);
+            menu.findItem(R.id.smali2java).setVisible(isSmali).setEnabled(true);
             MenuItem viewSmaliItem = menu.findItem(R.id.view_smali);
             if (viewSmaliItem != null) viewSmaliItem.setVisible(isJava);
             MenuItem javaQuickPatchItem = menu.findItem(R.id.java_quick_patch);
             if (javaQuickPatchItem != null) javaQuickPatchItem.setVisible(isJava);
             MenuItem patchSuggestionsItem = menu.findItem(R.id.dex_patch_suggestions);
             if (patchSuggestionsItem != null) patchSuggestionsItem.setVisible(isCodeEditable);
+            MenuItem aiAdvisorItem = menu.findItem(R.id.dex_ai_advisor);
+            if (aiAdvisorItem != null) aiAdvisorItem.setVisible(isCodeEditable);
+            MenuItem customPatchItem = menu.findItem(R.id.dex_custom_patch);
+            if (customPatchItem != null) customPatchItem.setVisible(isSmali);
+            MenuItem regAnalyzerItem = menu.findItem(R.id.smali_register_analyzer);
+            if (regAnalyzerItem != null) regAnalyzerItem.setVisible(isSmali);
             MenuItem patchAuditItem = menu.findItem(R.id.dex_patch_audit);
             if (patchAuditItem != null) patchAuditItem.setVisible(isCodeEditable);
             menu.findItem(R.id.smali_instruction).setVisible(isSmali);
@@ -1171,6 +1178,19 @@ public class DexEditorActivity extends BaseActivity {
                     showDexPatchSuggestionsDialog(tabs.get(currentTabIndex), editorFragment);
                 }
                 return true;
+            } else if (id == R.id.dex_ai_advisor) {
+                if (currentTabIndex >= 0 && currentTabIndex < tabs.size()) {
+                    showOfflineAiAdvisorDialog(tabs.get(currentTabIndex), editorFragment);
+                }
+                return true;
+            } else if (id == R.id.dex_custom_patch) {
+                if (currentTabIndex >= 0 && currentTabIndex < tabs.size()) {
+                    showCleanCustomPatchDialog(tabs.get(currentTabIndex), editorFragment);
+                }
+                return true;
+            } else if (id == R.id.smali_register_analyzer) {
+                showRegisterAnalyzerDialog(editorFragment);
+                return true;
             } else if (id == R.id.dex_patch_audit) {
                 PatchAuditLog.showDialog(this, null);
                 return true;
@@ -1368,13 +1388,14 @@ public class DexEditorActivity extends BaseActivity {
                     String[] labels = new String[suggestions.size()];
                     for (int i = 0; i < suggestions.size(); i++) {
                         DexPatchSuggester.Suggestion s = suggestions.get(i);
-                        labels[i] = "[" + s.category + " | " + s.confidence + "] " + s.methodName + "() -> " + s.actionLabel;
+                        labels[i] = "[" + s.safetyBadge + " | " + s.category + "] " + s.methodName + "() -> " + s.actionLabel;
                     }
                     new MaterialAlertDialogBuilder(DexEditorActivity.this)
-                            .setTitle("Smart Patch Suggestions (" + suggestions.size() + ")")
+                            .setTitle("Smart Patch Suggestions (" + suggestions.size() + " | 100% Free)")
                             .setItems(labels, (d, which) -> {
                                 DexPatchSuggester.Suggestion s = suggestions.get(which);
                                 String preview = "Target: " + tab.className + "->" + s.methodName + "(...)" + s.returnType + "\n"
+                                        + "Safety: [" + s.safetyBadge + "] " + s.safetyNote + "\n"
                                         + "Reason: " + s.reason + "\n\n"
                                         + "New Smali Body:\n" + s.suggestedSmaliBody;
                                 new MaterialAlertDialogBuilder(DexEditorActivity.this)
@@ -1383,6 +1404,22 @@ public class DexEditorActivity extends BaseActivity {
                                         .setNegativeButton(android.R.string.cancel, null)
                                         .setPositiveButton("Apply Patch", (d2, w2) -> applyDexSuggestion(tab, fragment, smali, s))
                                         .show();
+                            })
+                            .setNeutralButton("Where NOT to Patch", (d, w) -> {
+                                String safetyGuide = DexPatchSuggester.buildWhereToPatchGuide(smali);
+                                new MaterialAlertDialogBuilder(DexEditorActivity.this)
+                                        .setTitle("Patch Safety & Mistake Prevention")
+                                        .setMessage(safetyGuide)
+                                        .setNeutralButton("AI Guide", (d2, w2) -> showOfflineAiAdvisorDialog(tab, fragment))
+                                        .setPositiveButton(android.R.string.ok, null)
+                                        .show();
+                            })
+                            .setPositiveButton("Apply All (" + suggestions.size() + ")", (d, w) -> {
+                                String batchPatched = DexPatchSuggester.applySuggestions(smali, suggestions);
+                                if (!batchPatched.equals(smali)) {
+                                    applyUpdatedSmaliFromSuggestion(tab, fragment, batchPatched,
+                                            "Batch Applied " + suggestions.size() + " suggestions");
+                                }
                             })
                             .setNegativeButton(android.R.string.cancel, null)
                             .show();
@@ -1399,13 +1436,17 @@ public class DexEditorActivity extends BaseActivity {
     private void applyDexSuggestion(EditorTab tab, UnifiedEditorFragment fragment, String smali, DexPatchSuggester.Suggestion s) {
         String updatedSmali = DexPatchSuggester.applySuggestion(smali, s);
         if (updatedSmali.equals(smali)) return;
+        applyUpdatedSmaliFromSuggestion(tab, fragment, updatedSmali,
+                s.category + ": " + s.methodName + "() -> " + s.actionLabel);
+    }
+
+    private void applyUpdatedSmaliFromSuggestion(EditorTab tab, UnifiedEditorFragment fragment, String updatedSmali, String auditLabel) {
         if (tab.type == 0) {
             fragment.setText(updatedSmali);
             tab.content = updatedSmali;
             tab.isModified = !updatedSmali.equals(tab.originalContent);
             saveTab(tab, null);
-            PatchAuditLog.record(this, tab.className, "PATCH_SUGGESTION",
-                    s.category + ": " + s.methodName + "() -> " + s.actionLabel, s.suggestedSmaliBody);
+            PatchAuditLog.record(this, tab.className, "PATCH_SUGGESTION", auditLabel, "");
             return;
         }
         AlertCircularProgress pd = new AlertCircularProgress(this);
@@ -1428,9 +1469,8 @@ public class DexEditorActivity extends BaseActivity {
                     needsModifiedTreeRebuild = true;
                     refreshExplorerPage(1);
                     if (tabsAdapter != null) tabsAdapter.notifyDataSetChanged();
-                    PatchAuditLog.record(DexEditorActivity.this, tab.className, "PATCH_SUGGESTION",
-                            s.category + ": " + s.methodName + "() -> " + s.actionLabel, s.suggestedSmaliBody);
-                    Extensions.showMessage(DexEditorActivity.this, "Applied: " + s.methodName + "() -> " + s.actionLabel);
+                    PatchAuditLog.record(DexEditorActivity.this, tab.className, "PATCH_SUGGESTION", auditLabel, "");
+                    Extensions.showMessage(DexEditorActivity.this, "Applied: " + auditLabel);
                 });
             } catch (Throwable t) {
                 AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
@@ -1439,6 +1479,180 @@ public class DexEditorActivity extends BaseActivity {
                 });
             }
         });
+    }
+
+    private void showOfflineAiAdvisorDialog(EditorTab tab, UnifiedEditorFragment fragment) {
+        if (tab == null || fragment == null || classTree == null) return;
+        AlertCircularProgress pd = new AlertCircularProgress(this);
+        pd.setMessage("Analyzing protections & logic offline...");
+        pd.show();
+        AppExecutors.io().execute(() -> {
+            try {
+                String smali = (tab.type == 0 && fragment.getEditor() != null)
+                        ? fragment.getEditor().getText().toString()
+                        : readClassSmaliFromTree(tab.className);
+                String java = (tab.type == 1 && fragment.getEditor() != null)
+                        ? fragment.getEditor().getText().toString()
+                        : "";
+                OfflineReAiEngine.AnalysisReport report =
+                        OfflineReAiEngine.analyzeClass(tab.className, smali, java);
+                String bodyText = report.summary + "\n\n--- Step-by-Step Guide ---\n"
+                        + report.stepByStepGuide + "\n\n--- Frida Hook Template ---\n"
+                        + report.fridaSnippet;
+                AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
+                    dismissProgressSafe(pd);
+                    new MaterialAlertDialogBuilder(DexEditorActivity.this)
+                            .setTitle("Offline RE AI: " + report.protectionTags)
+                            .setMessage(bodyText)
+                            .setPositiveButton("Copy Frida Hook", (d, w) -> {
+                                android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                                        getSystemService(CLIPBOARD_SERVICE);
+                                if (cm != null) {
+                                    cm.setPrimaryClip(android.content.ClipData.newPlainText(
+                                            "frida_hook.js", report.fridaSnippet));
+                                }
+                                Toast.makeText(DexEditorActivity.this, "Frida script copied", Toast.LENGTH_SHORT).show();
+                            })
+                            .setNeutralButton("Ask Local GGUF", (d, w) -> promptLocalGgufQuery(tab, fragment, smali, java))
+                            .setNegativeButton(R.string.close, null)
+                            .show();
+                });
+            } catch (Throwable t) {
+                AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
+                    dismissProgressSafe(pd);
+                    Notify_MT.Notify(DexEditorActivity.this, getString(R.string.error), t.toString(), getString(R.string.close));
+                });
+            }
+        });
+    }
+
+    private void promptLocalGgufQuery(EditorTab tab, UnifiedEditorFragment fragment, String smali, String java) {
+        android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
+        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        layout.setPadding(pad, pad / 2, pad, 0);
+
+        final android.widget.EditText endpointEt = new android.widget.EditText(this);
+        endpointEt.setHint("Local GGUF Endpoint (127.0.0.1 only)");
+        endpointEt.setText(OfflineReAiEngine.DEFAULT_LOCAL_ENDPOINT);
+        endpointEt.setSingleLine(true);
+
+        final android.widget.EditText promptEt = new android.widget.EditText(this);
+        promptEt.setHint("Question (e.g. Explain check logic / suggest Smali fix)");
+        promptEt.setText("Explain what this class protects or checks, and suggest minimal audit steps.");
+        layout.addView(endpointEt);
+        layout.addView(promptEt);
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Ask Local Loopback GGUF (Termux/llama.cpp)")
+                .setView(layout)
+                .setPositiveButton("Ask", (d, w) -> {
+                    String endpoint = endpointEt.getText().toString().trim();
+                    String question = promptEt.getText().toString().trim();
+                    String snippet = (java != null && !java.isEmpty()) ? java : smali;
+                    AlertCircularProgress lpd = new AlertCircularProgress(DexEditorActivity.this);
+                    lpd.setMessage("Querying local GGUF server...");
+                    lpd.show();
+                    AppExecutors.io().execute(() -> {
+                        try {
+                            String answer = OfflineReAiEngine.askLocalLoopbackLlm(endpoint, question, snippet);
+                            AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
+                                dismissProgressSafe(lpd);
+                                Extensions.showMessage(DexEditorActivity.this, answer);
+                            });
+                        } catch (Throwable err) {
+                            AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
+                                dismissProgressSafe(lpd);
+                                Notify_MT.Notify(DexEditorActivity.this, "Local GGUF Server Offline",
+                                        err.getMessage() + "\n\nTip: Run llama-server -m qwen2.5-coder-1.5b-q4_k_m.gguf --port 8080 in Termux, or use AP Manager's built-in 0MB Offline AI Guide.",
+                                        getString(R.string.close));
+                            });
+                        }
+                    });
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showCleanCustomPatchDialog(EditorTab tab, UnifiedEditorFragment fragment) {
+        if (tab == null || fragment == null || fragment.getEditor() == null) return;
+        android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
+        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        layout.setPadding(pad, pad / 2, pad, 0);
+
+        final android.widget.EditText methodEt = new android.widget.EditText(this);
+        methodEt.setHint("Target method name (e.g. isPro or checkLicense)");
+        methodEt.setSingleLine(true);
+
+        final android.widget.RadioGroup rg = new android.widget.RadioGroup(this);
+        String[] labels = {
+                "Force boolean return true (0x1)",
+                "Force boolean return false (0x0)",
+                "Force int return 0",
+                "Stub void method (return-void)",
+                "Replace string literal (Find -> Replace)"
+        };
+        String[] modes = {"BOOLEAN_TRUE", "BOOLEAN_FALSE", "INT_ZERO", "VOID_STUB", "STRING_REPLACE"};
+        for (int i = 0; i < labels.length; i++) {
+            android.widget.RadioButton rb = new android.widget.RadioButton(this);
+            rb.setText(labels[i]);
+            rb.setTag(modes[i]);
+            rb.setId(android.view.View.generateViewId());
+            rg.addView(rb);
+            if (i == 0) rb.setChecked(true);
+        }
+
+        final android.widget.EditText findEt = new android.widget.EditText(this);
+        findEt.setHint("Find text (for String Replace mode)");
+        findEt.setSingleLine(true);
+        final android.widget.EditText replEt = new android.widget.EditText(this);
+        replEt.setHint("Replace text (for String Replace mode)");
+        replEt.setSingleLine(true);
+
+        layout.addView(methodEt);
+        layout.addView(rg);
+        layout.addView(findEt);
+        layout.addView(replEt);
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Custom Clean Patch (Malware-Free)")
+                .setView(layout)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton("Apply", (d, w) -> {
+                    io.github.abdurazaaqmohammed.feature.apk.CustomPatchManager.PatchRecipe recipe =
+                            new io.github.abdurazaaqmohammed.feature.apk.CustomPatchManager.PatchRecipe();
+                    recipe.methodName = methodEt.getText().toString().trim();
+                    android.view.View chosen = rg.findViewById(rg.getCheckedRadioButtonId());
+                    recipe.returnMode = chosen != null && chosen.getTag() != null ? chosen.getTag().toString() : "BOOLEAN_TRUE";
+                    recipe.findText = findEt.getText().toString();
+                    recipe.replaceText = replEt.getText().toString();
+                    String err = io.github.abdurazaaqmohammed.feature.apk.CustomPatchManager.validateCleanRecipe(recipe);
+                    if (err != null) {
+                        Notify_MT.Notify(this, "Safety Guard", err, getString(R.string.close));
+                        return;
+                    }
+                    String orig = fragment.getEditor().getText().toString();
+                    String updated = io.github.abdurazaaqmohammed.feature.apk.CustomPatchManager.applyToSmaliSource(orig, recipe);
+                    if (updated.equals(orig)) {
+                        Extensions.showMessage(this, "No matching method/string found in this class.");
+                        return;
+                    }
+                    applyUpdatedSmaliFromSuggestion(tab, fragment, updated, "CUSTOM_CLEAN_PATCH: " + recipe.returnMode);
+                })
+                .show();
+    }
+
+    private void showRegisterAnalyzerDialog(UnifiedEditorFragment fragment) {
+        if (fragment == null || fragment.getEditor() == null) return;
+        String text = fragment.getEditor().getText().toString();
+        int offset = fragment.getEditor().getCursor().getLeft();
+        String result = OfflineReAiEngine.analyzeAvailableRegisters(text, offset);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Register Availability Analyzer")
+                .setMessage(result)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private void showJavaQuickPatchDialog(EditorTab tab, UnifiedEditorFragment fragment) {
@@ -1475,6 +1689,14 @@ public class DexEditorActivity extends BaseActivity {
                         snippets.add("return 1;");
                         actionLabels.add("Force return 999999;");
                         snippets.add("return 999999;");
+                    } else if ("float".equals(m.returnType) || "double".equals(m.returnType)) {
+                        boolean isF = "float".equals(m.returnType);
+                        actionLabels.add(isF ? "Force return 0.0f;" : "Force return 0.0;");
+                        snippets.add(isF ? "return 0.0f;" : "return 0.0;");
+                        actionLabels.add(isF ? "Force return 1.0f;" : "Force return 1.0;");
+                        snippets.add(isF ? "return 1.0f;" : "return 1.0;");
+                        actionLabels.add(isF ? "Force return 99999.0f;" : "Force return 99999.0;");
+                        snippets.add(isF ? "return 99999.0f;" : "return 99999.0;");
                     } else if ("String".equals(m.returnType) || "java.lang.String".equals(m.returnType)
                             || "CharSequence".equals(m.returnType)) {
                         actionLabels.add("Force return \"\";");
@@ -1552,7 +1774,7 @@ public class DexEditorActivity extends BaseActivity {
         CodeEditor smaliEditor = fragment.getEditor();
 
         // set dynamic hint
-        String hint = "1⋯" + smaliEditor.getLineCount();
+        String hint = "1â‹¯" + smaliEditor.getLineCount();
         editText.setHint(hint);
 
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
@@ -1882,7 +2104,7 @@ public class DexEditorActivity extends BaseActivity {
 
         EditorTab tab = new EditorTab(className, title, subtitle, code, type);
         tab.javaMethodName = javaMethodName;
-        if (type == 1 || type == 2) { // Java or Graph
+        if (type == 2) { // Graph view is read-only; Java tabs are editable via JavaPatchBridge
             tab.isReadOnly = true;
         }
         tabs.add(tab);
@@ -2446,7 +2668,7 @@ public class DexEditorActivity extends BaseActivity {
                         return;
                     }
                     classTree.saveClassDefIfChanged(Smali.assemble(res.patchedSmali, SharedSmaliUtils.ASSEMBLE_OPTIONS, dexVersion), res.patchedSmali);
-                    final String patchedSummary = String.join("\n• ", res.appliedChanges);
+                    final String patchedSummary = String.join("\nâ€¢ ", res.appliedChanges);
                     final String updatedSmali = res.patchedSmali;
                     AppExecutors.runOnUiIfAlive(DexEditorActivity.this, () -> {
                         pd.dismiss();
@@ -2479,7 +2701,7 @@ public class DexEditorActivity extends BaseActivity {
                                 "JAVA_BRIDGE",
                                 "Patched DEX via Java tab (" + tab.title + ")",
                                 patchedSummary);
-                        Extensions.showMessage(DexEditorActivity.this, "Patched DEX via Java:\n• " + patchedSummary);
+                        Extensions.showMessage(DexEditorActivity.this, "Patched DEX via Java:\nâ€¢ " + patchedSummary);
                         if (onSaved != null) onSaved.run();
                     });
                     return;

@@ -3,7 +3,7 @@ package io.github.abdurazaaqmohammed.feature.apk;
 import android.content.res.Configuration;
 import android.util.Log;
 
-import io.github.abdurazaaqmohammed.MPManager.BuildConfig;
+import com.apmanager.app.BuildConfig;
 
 import java.io.File;
 import java.util.LinkedHashMap;

@@ -4,7 +4,7 @@ import android.app.Activity;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 /**
  * Bundled themes backed by styles.xml. Keeps theme choice out of
@@ -17,6 +17,8 @@ public final class BuiltInThemes {
     public static final String LIGHT_ID = "myapp_light";
     public static final String DARK_ID = "myapp_dark";
     public static final String BLACK_ID = "myapp_black";
+    public static final String MT_SLATE_ID = "mt_slate";
+    public static final String MT_LIGHT_ID = "mt_light";
 
     private BuiltInThemes() {
     }
@@ -31,6 +33,10 @@ public final class BuiltInThemes {
                 R.style.Theme_MyApp_Dark, AppCompatDelegate.MODE_NIGHT_YES));
         ThemeRegistry.register(new Simple(BLACK_ID, "Black",
                 R.style.Theme_MyApp_Black, AppCompatDelegate.MODE_NIGHT_YES));
+        ThemeRegistry.register(new Simple(MT_SLATE_ID, "MT Pro Dark (Slate Blue)",
+                R.style.Theme_MyApp_MTSlate, AppCompatDelegate.MODE_NIGHT_YES));
+        ThemeRegistry.register(new Simple(MT_LIGHT_ID, "MT Pro Light (Classic Blue)",
+                R.style.Theme_MyApp_MTLight, AppCompatDelegate.MODE_NIGHT_NO));
     }
 
     private static final class Simple implements ThemePlugin {

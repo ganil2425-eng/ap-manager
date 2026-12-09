@@ -18,7 +18,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.io.File;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.apk.Aapt2BinaryManager;
 import io.github.abdurazaaqmohammed.feature.apk.frida.FridaGadgetPatcher;
 import io.github.abdurazaaqmohammed.plugins.packs.PackCatalog;
@@ -112,17 +112,17 @@ public final class ToolUpdatesManager {
         sb.append("Telemetry: OFF  |  Login: None (100% Local)\n\n");
 
         boolean aaptReady = Aapt2BinaryManager.isReady(context);
-        sb.append("• AAPT2 Binary: ").append(aaptReady ? "READY (SHA-256 verified)" : "Not installed / Download on demand").append('\n');
+        sb.append("â€¢ AAPT2 Binary: ").append(aaptReady ? "READY (SHA-256 verified)" : "Not installed / Download on demand").append('\n');
 
         boolean fridaReady = FridaGadgetPatcher.isBundleReady(context);
-        sb.append("• Frida Engine (v").append(FridaGadgetPatcher.FRIDA_VERSION).append("): ")
+        sb.append("â€¢ Frida Engine (v").append(FridaGadgetPatcher.FRIDA_VERSION).append("): ")
                 .append(fridaReady ? "Bundle cached locally" : "Download on demand").append('\n');
 
         List<PackDescriptor> packs = PackCatalog.load(context);
-        sb.append("• Extension Tool Packs: ").append(packs.size()).append(" pack(s) in local catalog\n");
+        sb.append("â€¢ Extension Tool Packs: ").append(packs.size()).append(" pack(s) in local catalog\n");
 
         boolean codecs = CodecPackManager.isInstalled(context);
-        sb.append("• LibVLC Codecs: ").append(codecs ? "Installed & verified" : "Optional (install on demand)").append("\n\n");
+        sb.append("â€¢ LibVLC Codecs: ").append(codecs ? "Installed & verified" : "Optional (install on demand)").append("\n\n");
 
         sb.append("Bundled Offline Engines (Always Ready):\n")
                 .append("  - Smali / Baksmali & FastDexPatch\n")

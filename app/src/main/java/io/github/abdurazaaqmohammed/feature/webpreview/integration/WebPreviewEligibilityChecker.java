@@ -6,7 +6,7 @@ import android.os.Environment;
 import java.io.File;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.webpreview.detector.WebProjectDetector;
 import io.github.abdurazaaqmohammed.feature.webpreview.model.DetectionStatus;
 import io.github.abdurazaaqmohammed.feature.webpreview.model.ProjectStructureReport;
@@ -129,7 +129,7 @@ public final class WebPreviewEligibilityChecker {
             preview.append(deps.get(i));
         }
         if (deps.size() > shown) {
-            preview.append("…");
+            preview.append("â€¦");
         }
         return context.getString(R.string.wp_open_incomplete_warning, deps.size(), preview.toString());
     }

@@ -36,7 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.webpreview.WebPreviewManager;
 import io.github.abdurazaaqmohammed.feature.webpreview.detector.ArchiveProjectAnalyzer;
 import io.github.abdurazaaqmohammed.feature.webpreview.detector.HtmlEntryPointResolver;
@@ -424,7 +424,7 @@ public class WebPreviewStudioActivity extends BaseActivity {
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
             WebProject p = items.get(position);
-            h.label.setText(p.displayName + " · " + p.safeEntryPath());
+            h.label.setText(p.displayName + " Â· " + p.safeEntryPath());
             h.itemView.setOnClickListener(v ->
                     WebPreviewManager.launchTool(WebPreviewStudioActivity.this,
                             WebPreviewManager.ToolTarget.PROJECT_PREVIEW, p));
@@ -482,7 +482,7 @@ public class WebPreviewStudioActivity extends BaseActivity {
             h.title.setText(p.displayName);
             String typeStr = WebPreviewUiHelper.typeLabel(WebPreviewStudioActivity.this, p.type);
             String entryStr = getString(R.string.wp_entry_point, p.safeEntryPath());
-            h.meta.setText(typeStr + "  ·  " + entryStr);
+            h.meta.setText(typeStr + "  Â·  " + entryStr);
 
             h.status.setText(WebPreviewUiHelper.statusLabel(WebPreviewStudioActivity.this, p.detectionStatus));
             if (p.detectionStatus == DetectionStatus.PARTIALLY_SUPPORTED) {
@@ -498,7 +498,7 @@ public class WebPreviewStudioActivity extends BaseActivity {
             String lastPrev = p.lastPreviewedTimestamp > 0
                     ? getString(R.string.wp_last_previewed, WebPreviewUiHelper.formatDateTime(p.lastPreviewedTimestamp))
                     : getString(R.string.wp_never_previewed);
-            h.dates.setText(imported + "  ·  " + lastPrev);
+            h.dates.setText(imported + "  Â·  " + lastPrev);
 
             h.itemView.setOnClickListener(v ->
                     WebPreviewManager.launchTool(WebPreviewStudioActivity.this,

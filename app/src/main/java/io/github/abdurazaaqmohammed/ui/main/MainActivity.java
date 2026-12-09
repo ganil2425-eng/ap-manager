@@ -22,7 +22,7 @@ import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
 import io.github.abdurazaaqmohammed.util.misc.EditorTasks;
 import io.github.abdurazaaqmohammed.util.misc.UpdateUtil;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import static io.github.abdurazaaqmohammed.util.io.FileUtils.doesNotHaveStoragePerm;
 
 import android.Manifest;
@@ -1790,7 +1790,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                                 // Locate mode: onResume loads the located folder
                                 // into pane 1. This block runs after onResume,
                                 // so loading home here would clobber the
-                                // located folder — leave pane 1 alone.
+                                // located folder â€” leave pane 1 alone.
                                 loadFolderInPaneAsync(f2, false, true);
                             } catch (Exception ignored) {
                             }
@@ -2234,7 +2234,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
     /**
      * Opens a granted SAF tree in pane 1. Used by the Documents providers
-     * screen, which only collects locations — browsing happens here, in the
+     * screen, which only collects locations â€” browsing happens here, in the
      * pane, like any other folder.
      */
     public void openSafTree(String treeUri) {
@@ -2847,7 +2847,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
     /**
      * Background-safe half of an archive listing: entry scan + filter. Works
-     * for every browsable archive format — zip via the central directory, the
+     * for every browsable archive format â€” zip via the central directory, the
      * other formats through {@link ArchiveBrowseUtil}.
      */
     private ZipRead readZipFolder(File zipFile, String path, char[] password) throws IOException {
@@ -3351,7 +3351,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
      * disabled-package filtering already come from the parent registry, so the
      * popup only dedups by stable id and dispatches via
      * {@link ExternalActions#intent} (hook's own public action plus
-     * plugin/hook/contract extras — never raw paths or legacy string actions).
+     * plugin/hook/contract extras â€” never raw paths or legacy string actions).
      */
     private void showToolbarActionsMenu(View anchor) {
         if (HookRegistry.isCacheFresh()) {
@@ -4314,7 +4314,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
         } catch (Exception ignored) {
         }
         // Returning from editors/viewers (started with startActivity, not for result)
-        // leaves listings stale — re-list the visible panes off the main thread,
+        // leaves listings stale â€” re-list the visible panes off the main thread,
         // preserving scroll position.
         try {
             refreshAllPanes();

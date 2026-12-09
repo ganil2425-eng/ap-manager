@@ -38,7 +38,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemePackEditorColors;
@@ -52,7 +52,7 @@ import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
  * Built-in HTML preview backed by the system {@link WebView} (no external engine).
  * <p>
  * SECURITY: the document is untrusted content. The WebView is hardened as much as
- * possible — JavaScript, cookies, storage, geolocation, content access and
+ * possible â€” JavaScript, cookies, storage, geolocation, content access and
  * cross-origin file access are all off, external links leave the app, and a
  * prominent warning must be acknowledged before every file is rendered. Still,
  * a vulnerable renderer can be exploited by a malicious page, especially on
@@ -199,7 +199,7 @@ public class HtmlViewerActivity extends BaseActivity {
 
             private boolean shouldOverrideUrlLoading(WebView view, String url, Uri resolved) {
                 // Our document (file://) and WebView-internal schemes stay inside
-                // the viewer; anything else (http, mailto, intent:, …) leaves the app.
+                // the viewer; anything else (http, mailto, intent:, â€¦) leaves the app.
                 if (url.startsWith("file://") || url.startsWith("about:")
                         || url.startsWith("data:") || url.startsWith("blob:")) {
                     return false;
@@ -386,7 +386,7 @@ public class HtmlViewerActivity extends BaseActivity {
                 AppExecutors.runOnUiIfAlive(HtmlViewerActivity.this, () -> new ErrorUtil(this).showError(e));
                 return;
             }
-            if (truncated) text = text + "\n\n[… " + getString(R.string.html_source_truncated) + " …]";
+            if (truncated) text = text + "\n\n[â€¦ " + getString(R.string.html_source_truncated) + " â€¦]";
             final String source = text;
             AppExecutors.runOnUiIfAlive(HtmlViewerActivity.this, () -> {
                 TextView tv = new TextView(this);

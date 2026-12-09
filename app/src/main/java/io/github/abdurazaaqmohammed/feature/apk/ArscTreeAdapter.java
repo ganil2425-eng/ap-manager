@@ -32,7 +32,7 @@ import com.reandroid.arsc.chunk.TypeBlock;
 import java.util.ArrayList;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.FileIconSpec;
 
 public class ArscTreeAdapter extends RecyclerView.Adapter<ArscTreeAdapter.Holder> {

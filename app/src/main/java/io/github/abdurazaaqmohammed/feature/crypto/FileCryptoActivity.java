@@ -41,7 +41,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
@@ -95,7 +95,7 @@ public class FileCryptoActivity extends BaseActivity {
             adapter.clear();
             for (FileCryptoEngine.Finding f : findings) {
                 adapter.add(f.shortLabel() + "\n" + FileCryptoEngine.formatSize(f.size)
-                        + "  ·  " + f.path);
+                        + "  Â·  " + f.path);
             }
             adapter.notifyDataSetChanged();
             sourceInfo.setText(getString(R.string.crypto_source) + ": " + source.getName() + "\n"
@@ -573,7 +573,7 @@ public class FileCryptoActivity extends BaseActivity {
                 adapter.clear();
                 for (FileCryptoEngine.Finding f : findings) {
                     adapter.add(f.shortLabel() + "\n" + FileCryptoEngine.formatSize(f.size)
-                            + "  ·  " + f.path);
+                            + "  Â·  " + f.path);
                 }
                 adapter.notifyDataSetChanged();
                 statusText.setText(getString(R.string.crypto_scan_found, findings.size()));
@@ -601,7 +601,7 @@ public class FileCryptoActivity extends BaseActivity {
         if (!f.encoding.isEmpty()) sb.append(getString(R.string.crypto_field_encoding)).append(": ").append(f.encoding).append('\n');
         if (!f.cipher.isEmpty()) sb.append(getString(R.string.crypto_field_cipher)).append(": ").append(f.cipher).append('\n');
         sb.append(getString(R.string.crypto_field_entropy)).append(": ").append(String.format(java.util.Locale.US, "%.2f", f.entropy))
-                .append("/8.0  ·  ").append(getString(R.string.crypto_field_confidence)).append(": ").append(f.confidence).append("%\n");
+                .append("/8.0  Â·  ").append(getString(R.string.crypto_field_confidence)).append(": ").append(f.confidence).append("%\n");
         if (!f.detail.isEmpty()) sb.append('\n').append(f.detail);
         if (f.needsKey || f.encrypted) {
             sb.append("\n\n").append(getString(R.string.crypto_details_key_note));
@@ -739,19 +739,19 @@ public class FileCryptoActivity extends BaseActivity {
                         File saved = writeResult(f, r, outDir);
                         if (saved != null) {
                             ok++;
-                            lines.add("✔ " + f.name + " → " + r.method + " → " + saved.getName());
+                            lines.add("âœ” " + f.name + " â†’ " + r.method + " â†’ " + saved.getName());
                         } else {
                             failed++;
-                            lines.add("✘ " + f.name + " -> " + getString(R.string.crypto_failed_to_save_short));
+                            lines.add("âœ˜ " + f.name + " -> " + getString(R.string.crypto_failed_to_save_short));
                         }
                     } else {
                         failed++;
                         if (r.needsKey) needKey++;
-                        lines.add("✘ " + f.name + " → " + r.message);
+                        lines.add("âœ˜ " + f.name + " â†’ " + r.message);
                     }
                 } catch (Exception e) {
                     failed++;
-                    lines.add("✘ " + f.name + " → " + e.getMessage());
+                    lines.add("âœ˜ " + f.name + " â†’ " + e.getMessage());
                 }
                 final int done = i + 1;
                 AppExecutors.runOnUiIfAlive(this, () -> {
@@ -990,7 +990,7 @@ public class FileCryptoActivity extends BaseActivity {
             if (!f.cipher.isEmpty()) sb.append("  Cipher: ").append(f.cipher).append('\n');
             if (!f.encoding.isEmpty()) sb.append("  Encoding: ").append(f.encoding).append('\n');
             sb.append("  Entropy: ").append(String.format(java.util.Locale.US, "%.2f", f.entropy))
-                    .append(" · Confidence: ").append(f.confidence).append("%\n");
+                    .append(" Â· Confidence: ").append(f.confidence).append("%\n");
             if (!f.detail.isEmpty()) sb.append("  ").append(f.detail.replace("\n", "\n  ")).append('\n');
             sb.append('\n');
         }

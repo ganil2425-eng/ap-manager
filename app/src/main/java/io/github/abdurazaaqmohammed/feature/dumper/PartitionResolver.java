@@ -1,7 +1,7 @@
 package io.github.abdurazaaqmohammed.feature.dumper;
 
 import android.content.Context;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;

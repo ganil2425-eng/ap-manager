@@ -81,7 +81,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.translation.TranslationExportDialog;
 import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog;
@@ -760,7 +760,7 @@ public class ArscEditorPlusActivity extends BaseActivity {
     private void applyStringsStaged() {
         if (data == null || !stringsAdapter.hasStaged()) return;
         final Map<ResourceEntry, String> staged = stringsAdapter.stagedCopy();
-        Extensions.showMessage(this, "Applying…");
+        Extensions.showMessage(this, "Applyingâ€¦");
         AppExecutors.io().execute(() -> {
             int updated = 0;
             int invalid = 0;
@@ -795,7 +795,7 @@ public class ArscEditorPlusActivity extends BaseActivity {
     }
 
     private void loadAsync(File arsc, File apk, String entryPath) {
-        Extensions.showMessage(this, "Loading resources.arsc…");
+        Extensions.showMessage(this, "Loading resources.arscâ€¦");
         AppExecutors.io().execute(() -> {
             try {
                 ArscData loaded = ArscData.load(arsc, apk, entryPath);
@@ -845,7 +845,7 @@ public class ArscEditorPlusActivity extends BaseActivity {
             if (onDone != null) onDone.run();
             return;
         }
-        Extensions.showMessage(this, "Saving…");
+        Extensions.showMessage(this, "Savingâ€¦");
         AppExecutors.io().execute(() -> {
             try {
                 data.save();

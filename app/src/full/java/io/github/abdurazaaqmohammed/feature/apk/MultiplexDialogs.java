@@ -13,7 +13,7 @@ import java.security.cert.X509Certificate;
 import java.util.Locale;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.util.misc.ErrorUtil;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
@@ -25,7 +25,7 @@ import top.nkbe.nza.sign.V2V3SchemeSigner;
 /**
  * Full-flavor APK data multiplexing flow: detects the stored embedded APK,
  * redirects identical entries (ApkDataMultiplexer), then signs with the raw
- * NeoApk V2/V3 signer — the only signing that preserves the layout.
+ * NeoApk V2/V3 signer â€” the only signing that preserves the layout.
  */
 final class MultiplexDialogs {
 

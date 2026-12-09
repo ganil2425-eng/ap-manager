@@ -31,7 +31,7 @@ import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.preference.PreferenceManager;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 import com.google.android.material.color.ColorRoles;
 import com.google.android.material.color.DynamicColors;
@@ -182,7 +182,7 @@ public final class ThemeRegistry {
      * Syncs the launcher alias to the pack request. Always runs on the main
      * thread: ThemePacks notifies from its background refresh executor, and
      * {@code LauncherIcons.sync} mutates global PackageManager component
-     * state that user-driven settings changes also touch on main — posting
+     * state that user-driven settings changes also touch on main â€” posting
      * keeps those writes serialized instead of racing.
      */
     private static void syncLauncherIcon(Context context, ThemePacks.Snapshot pack) {
@@ -355,11 +355,11 @@ public final class ThemeRegistry {
             if (prefs.contains("theme")) {
                 try {
                     int legacy = prefs.getInt("theme", 0);
-                    if (legacy == io.github.abdurazaaqmohammed.MPManager.R.style.Theme_MyApp_Light)
+                    if (legacy == com.apmanager.app.R.style.Theme_MyApp_Light)
                         return BuiltInThemes.LIGHT_ID;
-                    if (legacy == io.github.abdurazaaqmohammed.MPManager.R.style.Theme_MyApp_Dark)
+                    if (legacy == com.apmanager.app.R.style.Theme_MyApp_Dark)
                         return BuiltInThemes.DARK_ID;
-                    if (legacy == io.github.abdurazaaqmohammed.MPManager.R.style.Theme_MyApp_Black)
+                    if (legacy == com.apmanager.app.R.style.Theme_MyApp_Black)
                         return BuiltInThemes.BLACK_ID;
                 } catch (Exception ignored) {
                 }
@@ -519,7 +519,7 @@ public final class ThemeRegistry {
      *
      *  Paths by platform capability:
      *  - API 30+: runtime Material ColorRoles injected via ThemePackPalette
-     *    (ResourcesLoader) — preferred on every supported device and the only
+     *    (ResourcesLoader) â€” preferred on every supported device and the only
      *    path that keeps pure-black surfaces intact.
      *  - API 31+ fallback (non-Black, only when the loader cannot be
      *    installed): Material DynamicColors with content-based seed. Seeded
@@ -710,7 +710,7 @@ public final class ThemeRegistry {
         });
     }
 
-    private static final int WALLPAPER_TAG = io.github.abdurazaaqmohammed.MPManager.R.id.theme_pack_wallpaper_state;
+    private static final int WALLPAPER_TAG = com.apmanager.app.R.id.theme_pack_wallpaper_state;
 
     private record WallpaperState(android.graphics.drawable.Drawable original) {}
 
@@ -743,7 +743,7 @@ public final class ThemeRegistry {
     /**
      * Applies the pack wallpaper to the whole activity content ("all"
      * scope). No-op (returns false) when no pack is active, the pack ships
-     * no wallpaper, or the pack's scope is "files"/"none" — the caller keeps
+     * no wallpaper, or the pack's scope is "files"/"none" â€” the caller keeps
      * its plain background in those cases.
      */
     public static boolean applyActivityBackground(Activity activity) {
@@ -792,7 +792,7 @@ public final class ThemeRegistry {
      * {@code onThemeChanged()} to avoid recreate (editors with unsaved
      * state). Re-applies system bars, the scoped activity background, and
      * restyles only host-known chrome classes found in the content
-     * hierarchy — appcompat/widget Toolbars and Material TabLayouts:
+     * hierarchy â€” appcompat/widget Toolbars and Material TabLayouts:
      * backgrounds, toolbar title/subtitle colors and nav/overflow/menu icon
      * tints from onSurface, tab colors. Traversal is capped at
      * {@value #MAX_CHROME_VIEWS} views. No inflation, no reflection, no
@@ -1097,7 +1097,7 @@ public final class ThemeRegistry {
      * primitives only, attached via {@link PluginTheme#putThemeExtras} with
      * the {@link io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts}
      * theme extras: theme id (resolved base id), dark flag, accent ARGB
-     * (present when non-zero) and the palette Bundle — every allowlisted
+     * (present when non-zero) and the palette Bundle â€” every allowlisted
      * {@link ThemePackContracts#COLOR_TOKENS} name resolved to an ARGB int
      * (pack token, else the caller's actual themed Material attrs for
      * built-ins, else a sensible token fallback). Editor syntax colors are

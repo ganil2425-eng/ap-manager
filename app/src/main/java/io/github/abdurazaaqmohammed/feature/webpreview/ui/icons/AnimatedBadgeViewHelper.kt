@@ -5,7 +5,7 @@ import android.view.View
 import android.widget.ImageView
 import androidx.core.widget.ImageViewCompat
 import com.google.android.material.color.MaterialColors
-import io.github.abdurazaaqmohammed.MPManager.R
+import com.apmanager.app.R
 
 /**
  * Binds the Web Preview Studio badge icons onto plain ImageView instances.

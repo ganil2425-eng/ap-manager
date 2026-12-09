@@ -31,7 +31,7 @@ import java.util.Locale;
 
 import io.github.abdurazaaqmohammed.ui.main.FileIconSpec;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.boot.BootInspectManager;
 import io.github.abdurazaaqmohammed.util.text.FileSize;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
@@ -163,8 +163,8 @@ public final class PayloadDialog {
                 holder.title.setText(item.getFileName());
 
                 String comp = String.join(", ", item.compressionTypes);
-                String sub = item.getDisplaySize() + (comp.isEmpty() ? "" : (" • " + comp))
-                        + " • " + item.operations.size() + " ops";
+                String sub = item.getDisplaySize() + (comp.isEmpty() ? "" : (" â€¢ " + comp))
+                        + " â€¢ " + item.operations.size() + " ops";
                 holder.subtitle.setText(sub);
 
                 holder.itemView.setOnClickListener(v -> showPartitionActionDialog(context, payloadFile, info, item, pane1));
@@ -289,7 +289,7 @@ public final class PayloadDialog {
         File outputDir = new File(parent, baseName + "_extracted");
 
         ProgressManager pm = new ProgressManager(context, true).show();
-        pm.setText("Extracting all partitions…");
+        pm.setText("Extracting all partitionsâ€¦");
 
         AppExecutors.io().execute(() -> {
             try {
@@ -300,7 +300,7 @@ public final class PayloadDialog {
                     PayloadEntry entry = info.partitions.get(i);
                     final String name = entry.getFileName();
                     final int idx = i + 1;
-                    AppExecutors.runOnUiIfAlive(context, () -> pm.setText("Extracting [" + idx + "/" + total + "] " + name + "…"));
+                    AppExecutors.runOnUiIfAlive(context, () -> pm.setText("Extracting [" + idx + "/" + total + "] " + name + "â€¦"));
                     PayloadExtractor.extractPartition(payloadFile, info, entry, outputDir, pm);
                 }
                 AppExecutors.runOnUiIfAlive(context, () -> {
@@ -320,13 +320,13 @@ public final class PayloadDialog {
     private static void showPayloadInfo(MainActivity context, File payloadFile,
                                         PayloadParser.PayloadInfo info) {
         StringBuilder sb = new StringBuilder();
-        sb.append("• File: ").append(payloadFile.getName()).append("\n");
-        sb.append("• Size: ").append(FileSize.getHumanReadableFileSize(payloadFile.length())).append("\n");
-        sb.append("• Total Uncompressed: ").append(FileSize.getHumanReadableFileSize(info.getTotalUncompressedSize())).append("\n");
-        sb.append("• OTA Version: ").append(info.version).append(info.version >= 2 ? " (Full A/B OTA)" : " (Legacy)").append("\n");
-        sb.append("• Block Size: ").append(info.blockSize).append(" bytes\n");
-        sb.append("• Partitions: ").append(info.partitions.size()).append("\n");
-        sb.append("• Manifest Size: ").append(FileSize.getHumanReadableFileSize(info.manifestSize));
+        sb.append("â€¢ File: ").append(payloadFile.getName()).append("\n");
+        sb.append("â€¢ Size: ").append(FileSize.getHumanReadableFileSize(payloadFile.length())).append("\n");
+        sb.append("â€¢ Total Uncompressed: ").append(FileSize.getHumanReadableFileSize(info.getTotalUncompressedSize())).append("\n");
+        sb.append("â€¢ OTA Version: ").append(info.version).append(info.version >= 2 ? " (Full A/B OTA)" : " (Legacy)").append("\n");
+        sb.append("â€¢ Block Size: ").append(info.blockSize).append(" bytes\n");
+        sb.append("â€¢ Partitions: ").append(info.partitions.size()).append("\n");
+        sb.append("â€¢ Manifest Size: ").append(FileSize.getHumanReadableFileSize(info.manifestSize));
 
         new MaterialAlertDialogBuilder(context)
                 .setTitle("Payload Manifest Info")

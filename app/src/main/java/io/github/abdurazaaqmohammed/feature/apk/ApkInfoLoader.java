@@ -9,7 +9,7 @@ import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.Log;
 
-import io.github.abdurazaaqmohammed.MPManager.BuildConfig;
+import com.apmanager.app.BuildConfig;
 import io.github.abdurazaaqmohammed.feature.apk.flutter.FlutterDetector;
 import io.github.abdurazaaqmohammed.utils.CertUtil;
 import io.github.abdurazaaqmohammed.util.archive.ZipCompat;
@@ -143,7 +143,7 @@ public final class ApkInfoLoader {
         }
     }
 
-    /** Cold path reuses the already parsed ApplicationInfo — no second parse. */
+    /** Cold path reuses the already parsed ApplicationInfo â€” no second parse. */
     private Drawable loadIcon(ApplicationInfo ai, PackageManager pm) {
         try {
             if (TextUtils.isEmpty(ai.sourceDir)) ai.sourceDir = path;
@@ -284,7 +284,7 @@ public final class ApkInfoLoader {
                 boolean il2cpp = facts != null && facts.il2cpp;
                 boolean libs = facts != null && facts.nativeLibs;
                 boolean flutter = facts != null && facts.flutter;
-                // Always publish, even on failure, so no row is left "Loading…".
+                // Always publish, even on failure, so no row is left "Loadingâ€¦".
                 listener.onEntries(count);
                 if (!live()) return;
                 listener.onNative(il2cpp, libs, flutter);

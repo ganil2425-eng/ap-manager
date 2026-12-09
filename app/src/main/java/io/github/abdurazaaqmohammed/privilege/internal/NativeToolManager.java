@@ -43,13 +43,13 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.util.text.ShellQuote;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 
 public class NativeToolManager {
 
-    public static final String DEFAULT_BASE_URL = "https://github.com/AbdurazaaqMohammed/MP-Manager/releases/download/native-tools-v1";
+    public static final String DEFAULT_BASE_URL = "https://github.com/ganil2425-eng/ap-manager/releases/download/native-tools-v1";
 
     public interface ReadyCallback {
         void onReady();

@@ -15,7 +15,7 @@ import android.content.Context;
 import android.widget.EditText;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 import java.io.File;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;

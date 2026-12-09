@@ -74,7 +74,7 @@ import java.util.zip.Deflater;
 
 import io.github.abdurazaaqmohammed.feature.apk.APKExtractorActivity;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 public class MergeUtil {
     public static final String APK_COMPRESS_LEVEL_KEY = "apk_compress_level";
@@ -593,7 +593,7 @@ public class MergeUtil {
                     }
                     ApkProtectionDetector.Result prot = ApkProtectionDetector.detect(bundle);
                     if (prot.isProtected) {
-                        logger.logMessage("⚠️ Protected APK: " + prot.getSummary());
+                        logger.logMessage("âš ï¸ Protected APK: " + prot.getSummary());
                     }
                     System.gc();
                     try(ApkModule mergedModule = bundle.mergeModules(false)) {
@@ -627,6 +627,24 @@ public class MergeUtil {
                                 }
                             } catch (Exception cleanEx) {
                                 logger.logMessage("PairIP check skipped: " + cleanEx.getMessage());
+                            }
+                            if (prot.isProtected) {
+                                File origBaseApk = findBaseSplitApk(dir);
+                                if (origBaseApk != null && origBaseApk.isFile()) {
+                                    try {
+                                        boolean needOrigRedirect = prot.getSummary() != null
+                                                && prot.getSummary().contains("PairIP");
+                                        File sigKilled = ApkSignatureKillEngine.killSignatureVerificationFromOriginal(
+                                                context, origBaseApk, sourceForOut, needOrigRedirect);
+                                        if (sigKilled != null && sigKilled.isFile()) {
+                                            if (sourceForOut != rawMerged && sourceForOut.exists()) sourceForOut.delete();
+                                            sourceForOut = sigKilled;
+                                            logger.logMessage("Injected Signature Kill hook from base split certificate");
+                                        }
+                                    } catch (Throwable hookEx) {
+                                        logger.logMessage("SigKill hook skipped: " + hookEx.getMessage());
+                                    }
+                                }
                             }
                         }
 
@@ -834,6 +852,26 @@ public class MergeUtil {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    private static File findBaseSplitApk(File dir) {
+        if (dir == null || !dir.isDirectory()) return null;
+        File[] children = dir.listFiles();
+        if (children == null) return null;
+        File fallback = null;
+        for (File c : children) {
+            if (c.isDirectory()) {
+                File nested = findBaseSplitApk(c);
+                if (nested != null) {
+                    if ("base.apk".equalsIgnoreCase(nested.getName())) return nested;
+                    if (fallback == null) fallback = nested;
+                }
+            } else if (c.getName().toLowerCase(Locale.ROOT).endsWith(".apk")) {
+                if ("base.apk".equalsIgnoreCase(c.getName())) return c;
+                if (fallback == null && !c.getName().startsWith("split_config.")) fallback = c;
+            }
+        }
+        return fallback;
     }
 
     private static void collectObbFiles(File dir, List<File> out) {

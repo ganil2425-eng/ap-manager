@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 /**
  * The Frida Hook Engine runtime configuration: the 21 module flags plus their
@@ -270,7 +270,7 @@ public final class FridaConfig {
     }
 
     /**
-     * Full Gadget config file content (strict JSON, no comments — the exact
+     * Full Gadget config file content (strict JSON, no comments â€” the exact
      * shape of the engine bundle's libfrida-gadget.config.so with our
      * parameters filled in). Written into the APK as libfrida-gadget.config.so.
      */

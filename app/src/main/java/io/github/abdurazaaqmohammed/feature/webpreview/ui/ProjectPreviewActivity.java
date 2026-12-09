@@ -30,7 +30,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.feature.webpreview.WebPreviewManager;
 import io.github.abdurazaaqmohammed.feature.webpreview.detector.HtmlEntryPointResolver;
@@ -45,7 +45,7 @@ import io.github.abdurazaaqmohammed.ui.common.util.PopupMenus;
 import io.github.abdurazaaqmohammed.ui.editor.EditorLongPressHints;
 
 /**
- * Tool D: Project Preview — dedicated multi-page project previewer with an integrated
+ * Tool D: Project Preview â€” dedicated multi-page project previewer with an integrated
  * Project File Explorer drawer, HTML entry switcher, structure inspection, and relative path navigation.
  */
 public class ProjectPreviewActivity extends BaseActivity {

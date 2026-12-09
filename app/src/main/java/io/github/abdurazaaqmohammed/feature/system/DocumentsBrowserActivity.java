@@ -38,7 +38,7 @@ import io.github.abdurazaaqmohammed.ui.UiFields;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.data.prefs.SidebarPins;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.util.io.SafFs;
 import io.github.codehasan.colorpicker.extensions.Extensions;
@@ -53,7 +53,7 @@ import io.github.codehasan.colorpicker.extensions.Extensions;
  * {@code android.permission.MANAGE_DOCUMENTS} (the one MP-Manager injects into
  * a patched APK, and the ones other apps ship for their own data) can be bound
  * by the system Documents UI alone. So the list is exactly what the user has
- * granted through the picker — the same set the system Files app offers —
+ * granted through the picker â€” the same set the system Files app offers â€”
  * rather than a guess at which providers exist.</p>
  */
 public class DocumentsBrowserActivity extends BaseActivity {

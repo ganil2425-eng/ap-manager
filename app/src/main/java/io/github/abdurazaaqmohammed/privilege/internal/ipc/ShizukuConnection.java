@@ -12,7 +12,7 @@ import android.os.IBinder;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-import io.github.abdurazaaqmohammed.MPManager.BuildConfig;
+import com.apmanager.app.BuildConfig;
 import rikka.shizuku.Shizuku;
 
 public final class ShizukuConnection {

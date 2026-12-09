@@ -75,8 +75,25 @@ public class Smali2Java {
         return decompileClassDef(classDef, version);
     }
 
+    private static final java.util.Map<String, String> JAVA_LRU_CACHE =
+            java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<String, String>(48, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(java.util.Map.Entry<String, String> eldest) {
+                    return size() > 48;
+                }
+            });
+
     private static String decompileClassDef(ClassDef classDef, int version) throws Exception {
+        if (classDef == null) {
+            return "// No class definition provided";
+        }
+        String cacheKey = version + ":" + classDef.getType() + ":" + classDef.hashCode();
+        String cached = JAVA_LRU_CACHE.get(cacheKey);
+        if (cached != null) {
+            return cached;
+        }
         File tmp = File.createTempFile("cls", ".dex");
+        File outDir = new File(tmp.getParentFile(), "jadx_cls_" + System.nanoTime());
         JadxDecompiler decompiler = null;
         try {
             DexPool pool = new DexPool(Opcodes.forDexVersion(version));
@@ -85,16 +102,27 @@ public class Smali2Java {
             JadxArgs args = new JadxArgs();
             args.setSkipResources(true);
             args.setShowInconsistentCode(true);
+            args.setDeobfuscationOn(false);
+            args.setUseImports(true);
+            int threads = Math.min(2, Math.max(1, Runtime.getRuntime().availableProcessors() / 2));
+            args.setThreadsCount(threads);
+            args.setOutDir(outDir);
             args.setInputFiles(ImmutableList.of(tmp));
             decompiler = new JadxDecompiler(args);
             decompiler.load();
             if (decompiler.getClasses().isEmpty()) {
-                return "// No classes found in decompiled DEX";
+                return DexFallbackDecompiler.decompile(classDef, null);
             }
             JavaClass jcls = decompiler.getClasses().iterator().next();
             jcls.decompile();
             String code = jcls.getCode();
-            return code != null ? code : "";
+            String result = (code != null && !code.trim().isEmpty())
+                    ? code
+                    : DexFallbackDecompiler.decompile(classDef, null);
+            JAVA_LRU_CACHE.put(cacheKey, result);
+            return result;
+        } catch (Throwable t) {
+            return DexFallbackDecompiler.decompile(classDef, t);
         } finally {
             if (decompiler != null) {
                 try {
@@ -102,7 +130,20 @@ public class Smali2Java {
                 } catch (Throwable ignored) {}
             }
             tmp.delete();
+            deleteDirQuiet(outDir);
         }
+    }
+
+    private static void deleteDirQuiet(File dir) {
+        if (dir == null || !dir.exists()) return;
+        File[] children = dir.listFiles();
+        if (children != null) {
+            for (File c : children) {
+                if (c.isDirectory()) deleteDirQuiet(c);
+                else c.delete();
+            }
+        }
+        dir.delete();
     }
 
 }

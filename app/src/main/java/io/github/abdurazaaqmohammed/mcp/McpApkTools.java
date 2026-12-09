@@ -681,7 +681,10 @@ public final class McpApkTools {
                 }
                 throw new McpJson.McpToolException("Class not found in dex: " + className);
             } finally {
-                decompiler.close();
+                try {
+                    decompiler.close();
+                } catch (Throwable ignored) {
+                }
             }
         } catch (McpJson.McpToolException e) {
             throw e;

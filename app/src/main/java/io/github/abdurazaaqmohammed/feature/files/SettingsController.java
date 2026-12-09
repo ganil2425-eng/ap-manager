@@ -57,7 +57,7 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.FileMenuCustomizer;
 import io.github.abdurazaaqmohammed.ui.main.FileMenuOrder;
 import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
@@ -912,10 +912,10 @@ public class SettingsController {
         AutoCompleteTextView languageTv = root.findViewById(R.id.languageTv);
         String[] langTags = {"", "ar", "en", "es", "fa", "id", "ru", "th", "tr", "vi", "zh-CN",
                 "de", "fr", "it", "pt", "ja", "ko", "hi"};
-        String[] langLabels = {activity.getString(R.string.language_system), "العربية", "English",
-                "Español", "فارسی", "Bahasa Indonesia", "Русский", "ภาษาไทย", "Türkçe",
-                "Tiếng Việt", "中文 (简体)", "Deutsch", "Français", "Italiano", "Português",
-                "日本語", "한국어", "हिन्दी"};
+        String[] langLabels = {activity.getString(R.string.language_system), "Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©", "English",
+                "EspaÃ±ol", "ÙØ§Ø±Ø³ÛŒ", "Bahasa Indonesia", "Ð ÑƒÑÑÐºÐ¸Ð¹", "à¸ à¸²à¸©à¸²à¹„à¸—à¸¢", "TÃ¼rkÃ§e",
+                "Tiáº¿ng Viá»‡t", "ä¸­æ–‡ (ç®€ä½“)", "Deutsch", "FranÃ§ais", "Italiano", "PortuguÃªs",
+                "æ—¥æœ¬èªž", "í•œêµ­ì–´", "à¤¹à¤¿à¤¨à¥à¤¦à¥€"};
         languageTv.setAdapter(dropdownAdapter(langLabels));
         String current = AppCompatDelegate.getApplicationLocales().toLanguageTags();
         int selected = matchLocaleTagIndex(langTags, current);
@@ -1589,7 +1589,7 @@ public class SettingsController {
             String picked = modeLabels.get(position);
             if (picked.equals(labelRoot)) {
                 workingModeTv.setText(labelRoot, false);
-                Extensions.showMessage(activity, "Checking root…");
+                Extensions.showMessage(activity, "Checking rootâ€¦");
                 AppExecutors.io().execute(() -> {
                     boolean ok = PrivilegeManager.Root.isRootAvailable(activity);
                     AppExecutors.runOnUiIfAlive(activity, () -> {

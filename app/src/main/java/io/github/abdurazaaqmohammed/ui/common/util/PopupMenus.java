@@ -20,7 +20,7 @@ import androidx.appcompat.widget.Toolbar;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 /**
  * PopupMenu and Toolbar overflow helpers. Extracted from MainActivity.forceShowIcons.
@@ -136,7 +136,7 @@ public final class PopupMenus {
             View child = menuView.getChildAt(i);
             if (!isOverflowButton(child)) continue;
             if (!Boolean.TRUE.equals(child.getTag(R.id.tag_overflow_touch_hooked))) {
-                // Clear AppCompat ForwardingListener so long-pressing ⋮ fires
+                // Clear AppCompat ForwardingListener so long-pressing â‹® fires
                 // OnLongClickListener instead of popping open the menu on hold;
                 // normal taps still go through OverflowMenuButton.performClick().
                 child.setOnTouchListener(null);

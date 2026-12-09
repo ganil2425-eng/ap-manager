@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 
 import com.google.gson.reflect.TypeToken;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.util.text.AppGson;
 
 import java.lang.reflect.Type;

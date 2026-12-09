@@ -46,7 +46,7 @@ final class OcrSelectionView extends View {
         primary = MaterialColors.getColor(context, android.R.attr.colorPrimary, Color.BLUE);
         setFocusable(true);
         setClickable(true);
-        setContentDescription(context.getString(io.github.abdurazaaqmohammed.MPManager.R.string.ocr_select_region));
+        setContentDescription(context.getString(com.apmanager.app.R.string.ocr_select_region));
         gestures = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
             @Override public boolean onDown(MotionEvent event) { return true; }
             @Override public boolean onDoubleTap(MotionEvent event) {

@@ -32,7 +32,7 @@ import org.eclipse.tm4e.core.registry.IThemeSource;
 import java.util.List;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 import io.github.rosemoe.sora.event.ClickEvent;
 import io.github.rosemoe.sora.event.ContentChangeEvent;
@@ -72,7 +72,7 @@ public final class LiveCodeEditor {
     }
 
     private static final String[] QUICK_SYMBOLS = {
-            "⇥", "<", ">", "/", "\"", "'", "{", "}", "(", ")", ":", ";", "#", ".", "=", "-", "_"
+            "â‡¥", "<", ">", "/", "\"", "'", "{", "}", "(", ")", ":", ";", "#", ".", "=", "-", "_"
     };
 
     private static final Object TM_LOCK = new Object();
@@ -666,7 +666,7 @@ public final class LiveCodeEditor {
         int btnPadH = (int) (9 * density);
         int textColor = resolveThemeColor(com.google.android.material.R.attr.colorOnSurface);
 
-        TextView undoBtn = makeSymbolChip("↶", textColor, btnPadH);
+        TextView undoBtn = makeSymbolChip("â†¶", textColor, btnPadH);
         undoBtn.setContentDescription(context.getString(R.string.undo));
         undoBtn.setOnClickListener(v -> {
             if (editor.canUndo()) {
@@ -676,7 +676,7 @@ public final class LiveCodeEditor {
         });
         symbolBar.addView(undoBtn);
 
-        TextView redoBtn = makeSymbolChip("↷", textColor, btnPadH);
+        TextView redoBtn = makeSymbolChip("â†·", textColor, btnPadH);
         redoBtn.setContentDescription(context.getString(R.string.redo));
         redoBtn.setOnClickListener(v -> {
             if (editor.canRedo()) {
@@ -690,7 +690,7 @@ public final class LiveCodeEditor {
             TextView chip = makeSymbolChip(sym, textColor, btnPadH);
             chip.setOnClickListener(v -> {
                 manualScrollPaused = false;
-                String textToInsert = "⇥".equals(sym) ? "  " : sym;
+                String textToInsert = "â‡¥".equals(sym) ? "  " : sym;
                 editor.commitText(textToInsert, false, false);
                 editor.requestFocus();
             });
@@ -882,7 +882,7 @@ public final class LiveCodeEditor {
         updateHeaderMode(stateManager.getPanelMode());
         WorkspaceStateManager.LangType lang = WorkspaceStateManager.detectLanguage(buffer.relativePath);
         footerLang.setText(lang.badge);
-        footerEncoding.setText(stateManager.isReadOnlyProject() ? "UTF-8 · R/O" : "UTF-8");
+        footerEncoding.setText(stateManager.isReadOnlyProject() ? "UTF-8 Â· R/O" : "UTF-8");
         updateCursorFooter(line1Based, col0Based);
     }
 

@@ -42,7 +42,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.files.SettingsController;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.plugins.themes.LocalThemes;
@@ -68,7 +68,7 @@ import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
  * to the user.
  *
  * <p>Integration: {@code ThemeEditorDialog.show(activity,
- * externalSettingLauncher, onApplied)} — {@code launcher} is the settings
+ * externalSettingLauncher, onApplied)} â€” {@code launcher} is the settings
  * SAF bridge ({@link SettingsController.ExternalSettingLauncher}),
  * {@code onApplied} runs after a local theme was saved AND applied.
  */
@@ -89,7 +89,7 @@ public final class ThemeEditorDialog {
     /**
      * Manager dialog currently shown. Apply/Delete flows reopen the manager
      * with a refreshed list while the first manager dialog is still open
-     * behind the actions dialog — without this bookkeeping the user ends up
+     * behind the actions dialog â€” without this bookkeeping the user ends up
      * with two stacked manager dialogs and a stale list underneath.
      * Weak so a dismissed dialog is never pinned by this class.
      */

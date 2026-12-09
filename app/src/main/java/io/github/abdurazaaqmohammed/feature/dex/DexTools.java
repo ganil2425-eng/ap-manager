@@ -80,7 +80,7 @@ import java.util.zip.ZipOutputStream;
 import io.github.abdurazaaqmohammed.ui.main.ChecksumDialogs;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.util.hash.HashUtil;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.domain.files.ZipEntryInfo;
 import io.github.abdurazaaqmohammed.ui.viewer.ApkDrawableRenderer;
 import io.github.abdurazaaqmohammed.ui.editor.DrawablePreviewDialog;
@@ -389,7 +389,7 @@ public class DexTools {
      * is not one of ours.
      *
      * <p>Lets the caller recover the "update the archive?" prompt for any editor
-     * that returns nothing but the staged file path — the extras are the fast
+     * that returns nothing but the staged file path â€” the extras are the fast
      * path, this is the fallback when they are missing or the pane moved on.</p>
      */
     public static File archiveForStagedFile(String stagedPath) {
@@ -1126,7 +1126,7 @@ public class DexTools {
     /**
      * Dex Anti Confuse: removes the dead array-payload junk that APKEditor-style dex
      * "protect"/confuse injects after every method body (odd element width 3..19,
-     * unreferenced). Only that transformation is undone — no mappings needed, no
+     * unreferenced). Only that transformation is undone â€” no mappings needed, no
      * renaming reversal, no string decryption; those are separate/impossible without
      * the original mapping file. The scanner reports exact counts and a true no-op
      * (nothing written, honest toast) when the dex carries no junk.
@@ -1137,7 +1137,7 @@ public class DexTools {
         int pad = (int) (16 * context.getResources().getDisplayMetrics().density);
         layout.setPadding(pad, pad, pad, pad);
         TextView desc = new TextView(context);
-        desc.setText("Removes the unreachable array-data payload junk that Protect/confuse (APKEditor) appends to every method (odd element width 3-19, nothing references it). No mappings needed. It does NOT reverse renamed classes/methods or encrypted strings — de-renaming needs the original mapping file, and other string fog needs its algorithm and key.");
+        desc.setText("Removes the unreachable array-data payload junk that Protect/confuse (APKEditor) appends to every method (odd element width 3-19, nothing references it). No mappings needed. It does NOT reverse renamed classes/methods or encrypted strings â€” de-renaming needs the original mapping file, and other string fog needs its algorithm and key.");
         desc.setPadding(0, 0, 0, pad / 2);
         layout.addView(desc);
 
@@ -1164,7 +1164,7 @@ public class DexTools {
                     tmpOut = null;
                     noopOut.delete();
                     context.handler.post(() -> Extensions.showMessage(context,
-                            "Anti Confuse: no confuser junk found — dex left unchanged ("
+                            "Anti Confuse: no confuser junk found â€” dex left unchanged ("
                                     + result.methodsScanned + " methods scanned, 0 payloads removed)"));
                     return;
                 }

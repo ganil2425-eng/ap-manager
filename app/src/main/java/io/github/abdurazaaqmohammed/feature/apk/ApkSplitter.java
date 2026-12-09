@@ -1,6 +1,7 @@
 package io.github.abdurazaaqmohammed.feature.apk;
 
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.graphics.Typeface;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
@@ -45,7 +46,7 @@ import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
@@ -97,11 +98,11 @@ public final class ApkSplitter {
                     }
                 }
             } catch (Exception e) {
-                scanPm.dismiss();
+                AppExecutors.runOnUiIfAlive(activity, scanPm::dismiss);
                 new ErrorUtil(activity).showError(e);
                 return;
             }
-            scanPm.dismiss();
+            AppExecutors.runOnUiIfAlive(activity, scanPm::dismiss);
 
             final String finalPkg = pkgName;
             AppExecutors.runOnUiIfAlive(activity, () ->
@@ -132,7 +133,7 @@ public final class ApkSplitter {
         List<CheckBox> boxes = new ArrayList<>();
         if (abiEntries.isEmpty()) {
             TextView noAbiNote = new TextView(activity);
-            noAbiNote.setText("No native ABI splits found — universal base.apk will be packaged.");
+            noAbiNote.setText("No native ABI splits found â€” universal base.apk will be packaged.");
             noAbiNote.setAlpha(0.75f);
             listHolder.addView(noAbiNote);
         } else {
@@ -149,8 +150,25 @@ public final class ApkSplitter {
         sv.addView(listHolder);
         root.addView(sv, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                Math.min(Math.round(180 * activity.getResources().getDisplayMetrics().density),
-                        LinearLayout.LayoutParams.WRAP_CONTENT)));
+                boxes.size() > 3
+                        ? Math.round(180 * activity.getResources().getDisplayMetrics().density)
+                        : LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        if (boxes.size() > 1) {
+            String primaryAbi = Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0
+                    ? Build.SUPPORTED_ABIS[0] : "arm64-v8a";
+            com.google.android.material.button.MaterialButton btnDeviceAbi =
+                    io.github.abdurazaaqmohammed.ui.common.util.UiButtons.create(
+                            activity, R.string.apply,
+                            io.github.abdurazaaqmohammed.ui.common.util.UiButtons.Variant.TEXT);
+            btnDeviceAbi.setText("Only This Device ABI (" + primaryAbi + ")");
+            btnDeviceAbi.setOnClickListener(v -> {
+                for (CheckBox cb : boxes) {
+                    cb.setChecked(primaryAbi.equals(cb.getTag()));
+                }
+            });
+            root.addView(btnDeviceAbi);
+        }
 
         TextView fmtLabel = new TextView(activity);
         fmtLabel.setText("Bundle format:");
@@ -286,23 +304,36 @@ public final class ApkSplitter {
 
                             byte[] buf = new byte[65536];
                             for (FileHeader fh : headers) {
-                                ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                                try (InputStream in = zf.getInputStream(fh)) {
-                                    int n;
-                                    while ((n = in.read(buf)) != -1) baos.write(buf, 0, n);
-                                }
-                                byte[] data = baos.toByteArray();
-                                ZipEntry entry = new ZipEntry(fh.getFileName());
-                                // Keep .so uncompressed for Android 11+ & direct mmap
-                                entry.setMethod(ZipEntry.STORED);
-                                entry.setSize(data.length);
-                                entry.setCompressedSize(data.length);
+                                File tmpSo = File.createTempFile("split_so_", ".tmp", workDir);
+                                long soSize = 0L;
                                 CRC32 crc = new CRC32();
-                                crc.update(data);
-                                entry.setCrc(crc.getValue());
-                                zos.putNextEntry(entry);
-                                zos.write(data);
-                                zos.closeEntry();
+                                try {
+                                    try (InputStream in = zf.getInputStream(fh);
+                                         FileOutputStream soFos = new FileOutputStream(tmpSo)) {
+                                        int n;
+                                        while ((n = in.read(buf)) != -1) {
+                                            crc.update(buf, 0, n);
+                                            soFos.write(buf, 0, n);
+                                            soSize += n;
+                                        }
+                                    }
+                                    ZipEntry entry = new ZipEntry(fh.getFileName());
+                                    // Keep .so uncompressed for Android 11+ & direct mmap without OOM
+                                    entry.setMethod(ZipEntry.STORED);
+                                    entry.setSize(soSize);
+                                    entry.setCompressedSize(soSize);
+                                    entry.setCrc(crc.getValue());
+                                    zos.putNextEntry(entry);
+                                    try (java.io.FileInputStream soFis = new java.io.FileInputStream(tmpSo)) {
+                                        int n;
+                                        while ((n = soFis.read(buf)) != -1) {
+                                            zos.write(buf, 0, n);
+                                        }
+                                    }
+                                    zos.closeEntry();
+                                } finally {
+                                    tmpSo.delete();
+                                }
                             }
                         }
 
@@ -340,7 +371,7 @@ public final class ApkSplitter {
                             "Converted APK (" + apk.getName() + ") to ." + outExt + " bundle",
                             "Package: " + pkgName + "\nSplits created: " + bundleApks.size() + "\nSigned: " + (sw != null));
 
-                    pm.dismiss();
+                    AppExecutors.runOnUiIfAlive(activity, pm::dismiss);
                     logger.close();
                     AppExecutors.runOnUiIfAlive(activity, () -> {
                         Extensions.showMessage(activity,
@@ -349,12 +380,12 @@ public final class ApkSplitter {
                     });
                 }
             } catch (OutOfMemoryError oom) {
-                pm.dismiss();
+                AppExecutors.runOnUiIfAlive(activity, pm::dismiss);
                 System.gc();
                 logger.close();
                 AppExecutors.runOnUiIfAlive(activity, () -> Extensions.showMessage(activity, R.string.out_of_memory_operation));
             } catch (Exception e) {
-                pm.dismiss();
+                AppExecutors.runOnUiIfAlive(activity, pm::dismiss);
                 logger.close();
                 new ErrorUtil(activity).showError(e);
             } finally {

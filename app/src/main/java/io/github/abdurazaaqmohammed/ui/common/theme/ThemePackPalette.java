@@ -10,7 +10,7 @@ import java.util.Map;
 
 import com.google.android.material.color.ThemePackColorLoaderBridge;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 /** Owns one host-generated exact-color loader per Resources (Android 11+). */
 final class ThemePackPalette {
@@ -63,7 +63,7 @@ final class ThemePackPalette {
      * would produce at least one slot replacement, i.e. a palette
      * {@link #apply} would install. Callers use this to fall back to the
      * user accent path when a pack is active but carries no slot colors
-     * (for example an editor-syntax or chrome-token-only pack) — applying
+     * (for example an editor-syntax or chrome-token-only pack) â€” applying
      * such a pack must not suppress the user's accent.
      */
     static boolean contributes(Map<String, Integer> colors, Integer accent) {
@@ -80,7 +80,7 @@ final class ThemePackPalette {
      * Resources re-applies styles WITHOUT creating a new loader; a changed
      * palette replaces the owned loader (previous one uninstalled first);
      * an empty palette uninstalls it. Returns false when the override cannot
-     * be provided (pre-R or factory failure) — the caller keeps its base
+     * be provided (pre-R or factory failure) â€” the caller keeps its base
      * theme.
      */
     static boolean apply(Activity activity, Map<String, Integer> colors, Integer accent) {

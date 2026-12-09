@@ -20,7 +20,7 @@ import java.io.File;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 /** User-controlled foreground service that keeps the SFTP listener alive while the app is backgrounded. */
 public final class SftpServerService extends Service {

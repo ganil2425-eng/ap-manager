@@ -85,7 +85,7 @@ import io.github.abdurazaaqmohammed.ui.editor.symbols.SoraSymbolActionHost;
 import io.github.abdurazaaqmohammed.ui.editor.symbols.SymbolDrawerActivity;
 import io.github.abdurazaaqmohammed.ui.editor.symbols.SymbolDrawerMigration;
 import kotlin.Unit;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.editor.TextEditorActivity;
 import modder.hub.dexeditor.utils.EditorHelper;
 import io.github.rosemoe.sora.event.ContentChangeEvent;
@@ -1628,8 +1628,8 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
             // Caret after the replacement + scroll there, so repeated taps walk forward.
             // Select the replacement exactly like EditorSearcher.gotoNext() selects a
             // match (position 6 = caret at the region end): identical snap/scroll
-            // animation to the regular search arrows, and cursor.getRight() — the
-            // anchor of the next search below — lands at the END of the replacement
+            // animation to the regular search arrows, and cursor.getRight() â€” the
+            // anchor of the next search below â€” lands at the END of the replacement
             // so the next press continues after it instead of re-replacing this one.
             CharPosition newEnd = content.getIndexer().getCharPosition(
                     m.start() + replacement.length());

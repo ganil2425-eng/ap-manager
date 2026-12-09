@@ -27,7 +27,7 @@ import java.util.function.Consumer;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 
 public class MainSettingsActivity extends BaseActivity {
 
@@ -204,7 +204,7 @@ public class MainSettingsActivity extends BaseActivity {
 
         /**
          * The static page for each position. onCreateViewHolder receives a
-         * view type, not a position — without this override every holder
+         * view type, not a position â€” without this override every holder
          * would be handed page 0's already-attached view.
          */
         @Override

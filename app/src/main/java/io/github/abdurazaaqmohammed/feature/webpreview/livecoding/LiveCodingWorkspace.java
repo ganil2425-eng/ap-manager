@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.webpreview.WebPreviewManager;
 import io.github.abdurazaaqmohammed.feature.webpreview.detector.HtmlEntryPointResolver;
 import io.github.abdurazaaqmohammed.feature.webpreview.detector.WebProjectDetector;
@@ -700,7 +700,7 @@ public final class LiveCodingWorkspace {
             if (mapping.sourceKind == CodePreviewMapper.SourceKind.JS) {
                 String label = activity.getString(R.string.wp_lc_tracking_fallback_js, mapping.sourceLine1Based);
                 if (!mapping.displayLabel.isEmpty()) {
-                    label = mapping.displayLabel + " · " + label;
+                    label = mapping.displayLabel + " Â· " + label;
                 }
                 webPreview.updateTrackingBadge(label);
             } else {

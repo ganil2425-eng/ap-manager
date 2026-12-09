@@ -43,7 +43,7 @@ import java.util.Map;
 
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.domain.files.ZipEntryInfo;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.util.io.CopyUtil;
@@ -77,7 +77,7 @@ public class ChecksumDialogs {
         labelView.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.3f));
 
         TextView valueView = new TextView(context);
-        valueView.setText("—");
+        valueView.setText("â€”");
         valueView.setTypeface(Typeface.MONOSPACE);
         valueView.setTextSize(12);
         valueView.setTextIsSelectable(true);
@@ -232,7 +232,7 @@ public class ChecksumDialogs {
                 });
             } catch (Exception e) {
                 context.handler.post(() -> {
-                    for (TextView tv : views.values()) tv.setText("—");
+                    for (TextView tv : views.values()) tv.setText("â€”");
                 });
                 new ErrorUtil(context).showError(e);
             }
@@ -270,7 +270,7 @@ public class ChecksumDialogs {
                 });
             } catch (Exception e) {
                 context.handler.post(() -> {
-                    for (TextView tv : views.values()) tv.setText("—");
+                    for (TextView tv : views.values()) tv.setText("â€”");
                 });
                 if (!TransferCancelledException.isCancellation(e)) {
                     new ErrorUtil(context).showError(e);
@@ -372,7 +372,7 @@ public class ChecksumDialogs {
      * Writes "folder.sfv"/"folder.md5" next to the files. All files must share
      * one folder so manifest entries are plain names; when the target already
      * exists the user confirms the overwrite. The target manifest itself is
-     * never an entry — hashing the file that is about to be replaced would
+     * never an entry â€” hashing the file that is about to be replaced would
      * embed a permanently wrong checksum.
      */
     private void generateChecksumFile(List<File> files, boolean sfv) {
@@ -480,7 +480,7 @@ public class ChecksumDialogs {
 
         if (r.valid) {
             TextView statusView = new TextView(context);
-            statusView.setText(context.getString(R.string.verify_checksum_pass) + " · " + r.algorithm + ": " + r.actual);
+            statusView.setText(context.getString(R.string.verify_checksum_pass) + " Â· " + r.algorithm + ": " + r.actual);
             statusView.setTextAppearance(context, com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
             statusView.setTextColor(color);
             info.addView(statusView);
@@ -519,7 +519,7 @@ public class ChecksumDialogs {
     /**
      * Verifies manifest entries against {@code baseDir}. Entry reads go through
      * {@link #entryOpener}, so siblings in app-readable folders hash directly
-     * while root/Shizuku-owned ones are staged per entry — needed when the
+     * while root/Shizuku-owned ones are staged per entry â€” needed when the
      * manifest itself was a staged copy from an elevated folder.
      */
     public void showHashVerifyDialog(File checksumFile, File baseDir) {
@@ -687,7 +687,7 @@ public class ChecksumDialogs {
                         info.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
                         TextView algoView = new TextView(context);
-                        algoView.setText(algo + " · " + (same ? context.getString(R.string.hash_equal) : context.getString(R.string.hash_not_equal)));
+                        algoView.setText(algo + " Â· " + (same ? context.getString(R.string.hash_equal) : context.getString(R.string.hash_not_equal)));
                         algoView.setTextAppearance(context, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge);
                         algoView.setTypeface(null, Typeface.BOLD);
                         algoView.setTextColor(color);

@@ -19,7 +19,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.function.Consumer;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.webpreview.WebPreviewManager;
 import io.github.abdurazaaqmohammed.feature.webpreview.model.DetectionStatus;
 import io.github.abdurazaaqmohammed.feature.webpreview.model.HtmlEntryPoint;
@@ -98,7 +98,7 @@ public final class WebPreviewUiHelper {
                     boolean isActive = activeProjectId != null && activeProjectId.equals(p.id);
                     String name = p.displayName != null ? p.displayName : p.safeEntryPath();
                     title.setText(isActive
-                            ? name + " · [" + activity.getString(R.string.wp_lc_active_project_badge) + "]"
+                            ? name + " Â· [" + activity.getString(R.string.wp_lc_active_project_badge) + "]"
                             : name);
                     title.setTypeface(null, isActive ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
                     String loc = (p.originalPath != null && !p.originalPath.isEmpty())
@@ -184,24 +184,24 @@ public final class WebPreviewUiHelper {
 
         sb.append(activity.getString(R.string.wp_struct_entries)).append(":\n");
         if (report.entryPoints == null || report.entryPoints.isEmpty()) {
-            sb.append("• ").append(activity.getString(R.string.wp_status_unsupported)).append("\n");
+            sb.append("â€¢ ").append(activity.getString(R.string.wp_status_unsupported)).append("\n");
         } else {
             for (HtmlEntryPoint ep : report.entryPoints) {
-                sb.append("• ").append(ep.relativePath);
-                if (ep.relativePath.equals(report.selectedEntry)) sb.append(" ★");
+                sb.append("â€¢ ").append(ep.relativePath);
+                if (ep.relativePath.equals(report.selectedEntry)) sb.append(" â˜…");
                 sb.append("\n");
             }
         }
         sb.append("\n").append(activity.getString(R.string.wp_struct_missing_deps)).append(":\n");
         if (report.missingDependencies == null || report.missingDependencies.isEmpty()) {
-            sb.append("• ").append(activity.getString(R.string.wp_struct_no_missing)).append("\n");
+            sb.append("â€¢ ").append(activity.getString(R.string.wp_struct_no_missing)).append("\n");
         } else {
             int max = Math.min(report.missingDependencies.size(), 25);
             for (int i = 0; i < max; i++) {
-                sb.append("• ").append(report.missingDependencies.get(i)).append("\n");
+                sb.append("â€¢ ").append(report.missingDependencies.get(i)).append("\n");
             }
             if (report.missingDependencies.size() > max) {
-                sb.append("… +").append(report.missingDependencies.size() - max).append("\n");
+                sb.append("â€¦ +").append(report.missingDependencies.size() - max).append("\n");
             }
         }
 

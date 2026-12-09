@@ -2,7 +2,7 @@ package io.github.abdurazaaqmohammed.feature.apk;
 
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import android.content.Intent;
 import android.net.Uri;
 

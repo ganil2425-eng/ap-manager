@@ -47,7 +47,7 @@ import java.util.Locale;
 
 import androidx.preference.PreferenceManager;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
 import io.github.abdurazaaqmohammed.ui.common.util.ThemeDialogs;
 import io.github.abdurazaaqmohammed.ui.main.SidebarAdapter;
@@ -384,7 +384,7 @@ public class ToolsHubActivity extends BaseActivity {
     private String shortDigest(String hex) {
         if (hex == null || hex.isEmpty()) return getString(R.string.tools_hub_cert_unavailable);
         if (hex.length() <= 32) return hex;
-        return hex.substring(0, 16) + "…" + hex.substring(hex.length() - 8);
+        return hex.substring(0, 16) + "â€¦" + hex.substring(hex.length() - 8);
     }
 
     private void rebuildPacks() {
@@ -716,7 +716,7 @@ public class ToolsHubActivity extends BaseActivity {
     /**
      * Add/restore: clears the hide key and, for rows whose membership is
      * explicit (hub-only registry tools, pack and custom tools), keeps/adds
-     * the added id — never a blind toggle.
+     * the added id â€” never a blind toggle.
      */
     private void addSidebarTool(String sidebarId) {
         if (hasExplicitMembership(sidebarId)) {
@@ -748,7 +748,7 @@ public class ToolsHubActivity extends BaseActivity {
     /**
      * Long-press menu on a hub tool card: add/remove the sidebar entry and
      * (when supported) pin a launcher shortcut. {@code sidebarId} is the
-     * sidebar row id — a canonical registry id, "packtool:<pack>.<tool>",
+     * sidebar row id â€” a canonical registry id, "packtool:<pack>.<tool>",
      * "custom:<pluginId>" or an extension action id. The label mirrors what
      * the sidebar renders: an organize-hidden row (or an un-added hub-only
      * tool) offers Add, a visible row offers Remove.
@@ -810,7 +810,7 @@ public class ToolsHubActivity extends BaseActivity {
                 bindPackCard(holder.itemView, (PackDescriptor) row);
             } else if (holder instanceof HeaderHolder) {
                 Header header = (Header) row;
-                ((HeaderHolder) holder).label.setText(header.title + "  ·  " + header.count);
+                ((HeaderHolder) holder).label.setText(header.title + "  Â·  " + header.count);
             } else if (holder instanceof ToolViewHolder h
                     && row instanceof PluginHost.ExternalPlugin ext) {
                 h.badge.setVisibility(View.GONE);
@@ -843,7 +843,7 @@ public class ToolsHubActivity extends BaseActivity {
                     trusted = PluginHost.isTrusted(h.card.getContext(), ext.packageName);
                 } catch (Exception ignored) {
                 }
-                h.subtitle.setText(ext.packageName + "  •  " + ToolsHubActivity.this.getString(
+                h.subtitle.setText(ext.packageName + "  â€¢  " + ToolsHubActivity.this.getString(
                         trusted ? R.string.tools_hub_trusted : R.string.tools_hub_not_trusted));
                 h.card.setOnClickListener(v -> showExternalDialog(ext));
             } else if (holder instanceof ToolViewHolder h && row instanceof PackTool entry) {

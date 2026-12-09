@@ -41,7 +41,7 @@ import org.junit.Before;
 import org.junit.After;
 import org.junit.Test;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.SidebarAdapter;
 import io.github.abdurazaaqmohammed.ui.main.RemoteFilesArrayAdapter;
 import io.github.abdurazaaqmohammed.ui.main.FtpFilesArrayAdapter;
@@ -386,7 +386,7 @@ public class NetworkRegressionTest {
                 assertTrue(result.get().address.endsWith("/dav/"));
                 discovery.close();
                 instrumentation.runOnMainSync(() -> main.getNetwork().showDiscovery());
-                String label = "WebDAV • " + result.get().name + "\n" + result.get().address;
+                String label = "WebDAV â€¢ " + result.get().name + "\n" + result.get().address;
                 // Check the visible list as well as the backend callback: a dialog
                 // message must not accidentally hide its server-result list.
                 click(label);
@@ -411,13 +411,13 @@ public class NetworkRegressionTest {
             client.mkdir(folder);
             try {
                 byte[] bytes = {0, 1, 2, 3};
-                client.upload(folder + "/測試.bin", new ByteArrayInputStream(bytes), bytes.length);
+                client.upload(folder + "/æ¸¬è©¦.bin", new ByteArrayInputStream(bytes), bytes.length);
                 assertEquals(1, client.list(folder).size());
                 ByteArrayOutputStream output = new ByteArrayOutputStream();
-                client.download(folder + "/測試.bin", output);
+                client.download(folder + "/æ¸¬è©¦.bin", output);
                 assertArrayEquals(bytes, output.toByteArray());
-                client.rename(folder + "/測試.bin", folder + "/renamed.bin");
-                assertNull(client.stat(folder + "/測試.bin"));
+                client.rename(folder + "/æ¸¬è©¦.bin", folder + "/renamed.bin");
+                assertNull(client.stat(folder + "/æ¸¬è©¦.bin"));
                 client.upload(folder + "/empty", new ByteArrayInputStream(new byte[0]), 0);
                 output.reset();
                 client.download(folder + "/empty", output);

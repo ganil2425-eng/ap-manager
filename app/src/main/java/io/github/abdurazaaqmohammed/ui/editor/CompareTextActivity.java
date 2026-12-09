@@ -46,7 +46,7 @@ import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 import io.github.abdurazaaqmohammed.ui.common.util.PopupMenus;
@@ -161,7 +161,7 @@ public class CompareTextActivity extends BaseActivity {
         if (bar != null) {
             bar.setTitle(R.string.compare_text);
             String subtitle = names1;
-            if (names2 != null && !names2.isEmpty()) subtitle = names1 + "  ⟷  " + names2;
+            if (names2 != null && !names2.isEmpty()) subtitle = names1 + "  âŸ·  " + names2;
             bar.setSubtitle(subtitle);
         }
         ParkedCompareTextState parked = takeParkedState(ParkedCompareTextState.class);
@@ -503,7 +503,7 @@ public class CompareTextActivity extends BaseActivity {
         EditText input = new EditText(this);
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_NUMBER);
-        input.setHint("1…" + visibleLines.size());
+        input.setHint("1â€¦" + visibleLines.size());
         AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.jump_to_line)
                 .setView(input)
@@ -595,7 +595,7 @@ public class CompareTextActivity extends BaseActivity {
     private void updateDiffCounterSubtitle() {
         ActionBar bar = getSupportActionBar();
         if (bar == null) return;
-        String base = (names2 != null && !names2.isEmpty()) ? (names1 + " ⟷ " + names2) : names1;
+        String base = (names2 != null && !names2.isEmpty()) ? (names1 + " âŸ· " + names2) : names1;
         if (currentDiffHunkCursor >= 0 && !diffHunkIndices.isEmpty()) {
             bar.setSubtitle("[" + (currentDiffHunkCursor + 1) + "/" + diffHunkIndices.size() + "]  " + base);
         } else {

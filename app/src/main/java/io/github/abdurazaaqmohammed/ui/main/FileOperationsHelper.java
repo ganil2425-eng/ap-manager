@@ -55,7 +55,7 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.feature.dex.DexTools;
 import io.github.abdurazaaqmohammed.ui.main.FtpFilesArrayAdapter;
 import io.github.abdurazaaqmohammed.feature.files.network.RemoteFile;
@@ -196,7 +196,7 @@ public class FileOperationsHelper {
     }
 
     /**
-     * @param operationRes caption shown above the title ({@code COPY}, {@code MOVE}, …);
+     * @param operationRes caption shown above the title ({@code COPY}, {@code MOVE}, â€¦);
      *                     0 leaves it off
      */
     private void runWithProgress(String text, List<?> items, int operationRes, IoOperation op) {
@@ -255,7 +255,7 @@ public class FileOperationsHelper {
         return measureInfo(items).total;
     }
 
-    /** Cached totals only — never measures, so it is safe on the UI thread. */
+    /** Cached totals only â€” never measures, so it is safe on the UI thread. */
     private FileUtils.Measure cachedMeasure(List<?> items) {
         MeasureInfo info = measuredInfo;
         if (info == null) return null;
@@ -267,8 +267,8 @@ public class FileOperationsHelper {
      * File and byte totals for {@code items}, computed at most once per list
      * instance.
      *
-     * <p>A plain walk returns nothing for root-only paths — {@code listFiles()}
-     * simply fails — which is why elevated transfers used to show a bar that
+     * <p>A plain walk returns nothing for root-only paths â€” {@code listFiles()}
+     * simply fails â€” which is why elevated transfers used to show a bar that
      * never moved. When the walk comes back blind and an elevated backend is
      * active, the same numbers are asked for over the shell instead.
      */
@@ -553,7 +553,7 @@ public class FileOperationsHelper {
 
         // Fast path, and the reason a move no longer feels like a copy: try a
         // plain rename for every item the app itself can reach. On one
-        // filesystem that is a directory-entry update — instant for any size —
+        // filesystem that is a directory-entry update â€” instant for any size â€”
         // and it costs no su/Shizuku round trip at all, so the elevated
         // backends are only used for the items that really need them (a
         // source or destination the app uid cannot touch).
@@ -653,7 +653,7 @@ public class FileOperationsHelper {
                 long itemBytes = im.bytes;
                 // A failed batch can still have moved some items (mv exits
                 // non-zero after the data landed). For those the source is
-                // gone and the destination is the moved data — the replace
+                // gone and the destination is the moved data â€” the replace
                 // logic below must not run, it would recycle the good copy
                 // and then fail to re-copy from the vanished source.
                 boolean srcGone = useElevated
@@ -754,7 +754,7 @@ public class FileOperationsHelper {
             } else {
                 context.loadFolderInPane(destinationFolder, destPane1);
             }
-            // Source pane also changed after a move (files deleted) — reload only source without clearing dest highlights
+            // Source pane also changed after a move (files deleted) â€” reload only source without clearing dest highlights
             try {
                 if (destPane1 != adapter.pane1) {
                     context.loadFolderInPane(adapter.pane1 ? context.pane1Folder : context.pane2Folder, adapter.pane1);

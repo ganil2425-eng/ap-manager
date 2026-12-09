@@ -15,15 +15,15 @@ import androidx.annotation.Nullable;
 import java.io.File;
 import java.util.ArrayList;
 
-import io.github.abdurazaaqmohammed.MPManager.BuildConfig;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.BuildConfig;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
 
 /**
  * MP Manager as the picker window itself.
  *
- * <p>When another app asks for a file through an activity resolver —
- * {@code ACTION_GET_CONTENT} or {@code ACTION_PICK} — MP Manager can be
+ * <p>When another app asks for a file through an activity resolver â€”
+ * {@code ACTION_GET_CONTENT} or {@code ACTION_PICK} â€” MP Manager can be
  * selected as the built-in picker. Choosing it opens the same
  * {@link FilePickerDialog} the rest of the app uses, so the user browses with
  * the app's own list, including folders that need root or Shizuku to be read

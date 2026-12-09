@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
 import io.github.abdurazaaqmohammed.feature.webpreview.WebPreviewManager;
 import io.github.abdurazaaqmohammed.feature.webpreview.engine.WebViewEngine;
@@ -47,7 +47,7 @@ import io.github.abdurazaaqmohammed.ui.common.util.PopupMenus;
 import io.github.abdurazaaqmohammed.ui.editor.EditorLongPressHints;
 
 /**
- * Tool C: JavaScript Console — independent developer console capturing console.log/warn/error,
+ * Tool C: JavaScript Console â€” independent developer console capturing console.log/warn/error,
  * JS exceptions, rendering errors, and failed resource requests with filtering, search,
  * timestamps, and expandable details.
  */
@@ -229,7 +229,7 @@ public class JavaScriptConsoleActivity extends BaseActivity {
             return;
         }
         previewEmpty.setVisibility(View.GONE);
-        toolbar.setSubtitle(project.displayName + " · " + project.safeEntryPath());
+        toolbar.setSubtitle(project.displayName + " Â· " + project.safeEntryPath());
         WebPreviewManager.library(this).markPreviewed(project.id);
         console.clear();
 

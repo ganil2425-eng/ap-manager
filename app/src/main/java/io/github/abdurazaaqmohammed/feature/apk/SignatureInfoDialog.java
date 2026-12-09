@@ -31,7 +31,7 @@ import java.security.cert.X509Certificate;
 import java.util.List;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.utils.CertUtil;
 import io.github.abdurazaaqmohammed.util.io.CopyUtil;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
@@ -112,7 +112,7 @@ public final class SignatureInfoDialog {
 
         addRow(root, context.getString(R.string.signature_file), displayName(info.getApk()), false);
         addRow(root, context.getString(R.string.signature_scheme),
-                info.getSchemes().isEmpty() ? "—" : info.getSchemes(), false);
+                info.getSchemes().isEmpty() ? "â€”" : info.getSchemes(), false);
         addRow(root, context.getString(R.string.signature_status), statusText(context, info), true);
 
         List<X509Certificate> certs = info.getCertificates();
@@ -261,14 +261,14 @@ public final class SignatureInfoDialog {
         labelView.setMinWidth(minWidth);
         row.addView(labelView, new LinearLayout.LayoutParams(minWidth, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView valueView = new TextView(context);
-        valueView.setText(TextUtils.isEmpty(value) ? "—" : value);
+        valueView.setText(TextUtils.isEmpty(value) ? "â€”" : value);
         valueView.setTextSize(13f);
         valueView.setTextIsSelectable(false);
         row.addView(valueView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         
         View.OnLongClickListener copyListener = v -> {
             CharSequence txt = valueView.getText();
-            if (!TextUtils.isEmpty(txt) && !txt.equals("—")) {
+            if (!TextUtils.isEmpty(txt) && !txt.equals("â€”")) {
                 CopyUtil.copyToClipboard(context, txt);
                 return true;
             }
@@ -307,7 +307,7 @@ public final class SignatureInfoDialog {
         labelView.setMinWidth(minWidth);
         row.addView(labelView, new LinearLayout.LayoutParams(minWidth, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView valueView = new TextView(context);
-        valueView.setText(TextUtils.isEmpty(value) ? "—" : value);
+        valueView.setText(TextUtils.isEmpty(value) ? "â€”" : value);
         valueView.setTextSize(13f);
         valueView.setTextIsSelectable(false);
         if (emphasize) {
@@ -318,7 +318,7 @@ public final class SignatureInfoDialog {
         
         View.OnLongClickListener copyListener = v -> {
             CharSequence txt = valueView.getText();
-            if (!TextUtils.isEmpty(txt) && !txt.equals("—")) {
+            if (!TextUtils.isEmpty(txt) && !txt.equals("â€”")) {
                 CopyUtil.copyToClipboard(context, txt);
                 return true;
             }
@@ -353,13 +353,13 @@ public final class SignatureInfoDialog {
     }
 
     private static String displayName(File apk) {
-        return apk == null ? "—" : apk.getName();
+        return apk == null ? "â€”" : apk.getName();
     }
 
     private static String formatDate(long millis) {
-        if (millis <= 0) return "—";
+        if (millis <= 0) return "â€”";
         String formatted = UiPrefs.formatDate("yyyy-MM-dd HH:mm:ss", millis);
-        return TextUtils.isEmpty(formatted) ? "—" : formatted;
+        return TextUtils.isEmpty(formatted) ? "â€”" : formatted;
     }
 
     private static int dp(Context context, int value) {

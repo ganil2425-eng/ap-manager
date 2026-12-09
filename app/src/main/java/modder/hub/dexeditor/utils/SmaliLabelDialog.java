@@ -48,7 +48,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.List;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import modder.hub.dexeditor.views.FastScrollerRecyclerView;
 
 import android.text.*;

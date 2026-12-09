@@ -33,7 +33,7 @@ public final class PackCatalog {
 
     /** Remote catalog location; update on release. */
     public static final String REMOTE_URL =
-            "https://github.com/AbdurazaaqMohammed/MP-Manager/releases/download/tool-packs-v1/packs.json";
+            "https://github.com/ganil2425-eng/ap-manager/releases/download/tool-packs-v1/packs.json";
 
     /** Detached base64 signature of the remote catalog (same release). */
     public static final String REMOTE_SIG_URL = REMOTE_URL + ".sig";

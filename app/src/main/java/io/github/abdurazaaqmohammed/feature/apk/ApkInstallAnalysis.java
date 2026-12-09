@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.utils.CertUtil;
 
 /**
@@ -133,15 +133,15 @@ public final class ApkInstallAnalysis {
         }
         switch (signerRelation) {
             case SIGNER_SAME:
-                sb.append(" · ").append(context.getString(R.string.apk_compare_same_signer));
+                sb.append(" Â· ").append(context.getString(R.string.apk_compare_same_signer));
                 break;
             case SIGNER_DIFFERENT:
-                sb.append(" · ").append(context.getString(R.string.apk_compare_other_signer));
+                sb.append(" Â· ").append(context.getString(R.string.apk_compare_other_signer));
                 break;
             default:
                 break;
         }
-        if (sameBytes) sb.append(" · ").append(context.getString(R.string.apk_compare_same_file));
+        if (sameBytes) sb.append(" Â· ").append(context.getString(R.string.apk_compare_same_file));
         return sb.toString();
     }
 
@@ -376,7 +376,7 @@ public final class ApkInstallAnalysis {
         if (cert == null) return null;
         try {
             String dn = CertUtil.formatPrincipal(cert.getSubjectX500Principal());
-            if (dn != null && dn.length() > 120) dn = dn.substring(0, 120) + "…";
+            if (dn != null && dn.length() > 120) dn = dn.substring(0, 120) + "â€¦";
             return dn;
         } catch (Throwable t) {
             return null;

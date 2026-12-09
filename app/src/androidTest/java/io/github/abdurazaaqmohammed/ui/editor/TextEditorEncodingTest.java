@@ -15,7 +15,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.util.misc.TextFileEncoding;
 import static org.junit.Assert.*;
 
@@ -118,10 +118,10 @@ public class TextEditorEncodingTest {
     @Test public void detectsAndSavesOriginalBytesThroughRealEditor() throws Exception {
         for (String charset : new String[]{"UTF-8", "UTF-16LE", "UTF-16BE", "windows-1251", "windows-1252"}) {
             String content = charset.equals("windows-1251")
-                    ? "Привет, мир! Это русский текст для проверки определения кодировки.\r\nСохранение исходного текста.\n"
+                    ? "ÐŸÑ€Ð¸Ð²ÐµÑ‚, Ð¼Ð¸Ñ€! Ð­Ñ‚Ð¾ Ñ€ÑƒÑÑÐºÐ¸Ð¹ Ñ‚ÐµÐºÑÑ‚ Ð´Ð»Ñ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¸ Ð¾Ð¿Ñ€ÐµÐ´ÐµÐ»ÐµÐ½Ð¸Ñ ÐºÐ¾Ð´Ð¸Ñ€Ð¾Ð²ÐºÐ¸.\r\nÐ¡Ð¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ð¸Ðµ Ð¸ÑÑ…Ð¾Ð´Ð½Ð¾Ð³Ð¾ Ñ‚ÐµÐºÑÑ‚Ð°.\n"
                     : charset.equals("windows-1252")
-                    ? "Résumé français: déjà vu, café, naïve, élève. “Hello” — £25 €30.\r\n"
-                    : "Hello file editor. A long English line for BOM-less detection. Привет 😀\r\nSecond\rThird\n";
+                    ? "RÃ©sumÃ© franÃ§ais: dÃ©jÃ  vu, cafÃ©, naÃ¯ve, Ã©lÃ¨ve. â€œHelloâ€ â€” Â£25 â‚¬30.\r\n"
+                    : "Hello file editor. A long English line for BOM-less detection. ÐŸÑ€Ð¸Ð²ÐµÑ‚ ðŸ˜€\r\nSecond\rThird\n";
             for (boolean bom : new boolean[]{false, true}) {
                 if (bom && charset.startsWith("windows")) continue;
                 byte[] expected = fixtureBytes(charset, bom, content);
@@ -136,7 +136,7 @@ public class TextEditorEncodingTest {
     }
 
     @Test public void manualReloadConversionAndReopenRetainSelection() throws Exception {
-        byte[] original = "Привет, мир!".getBytes("UTF-8");
+        byte[] original = "ÐŸÑ€Ð¸Ð²ÐµÑ‚, Ð¼Ð¸Ñ€!".getBytes("UTF-8");
         File file = open(original);
         TextFileEncoding legacy = new TextFileEncoding("windows-1251", false);
         instrumentation.runOnMainSync(() -> activity.changeTextFileEncoding(legacy, true));
@@ -154,25 +154,25 @@ public class TextEditorEncodingTest {
     }
 
     @Test public void lossySaveAndWrongReloadKeepOriginalFileAndBuffer() throws Exception {
-        String content = "Привет, мир! Это русский текст для проверки определения кодировки.\n";
+        String content = "ÐŸÑ€Ð¸Ð²ÐµÑ‚, Ð¼Ð¸Ñ€! Ð­Ñ‚Ð¾ Ñ€ÑƒÑÑÐºÐ¸Ð¹ Ñ‚ÐµÐºÑÑ‚ Ð´Ð»Ñ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¸ Ð¾Ð¿Ñ€ÐµÐ´ÐµÐ»ÐµÐ½Ð¸Ñ ÐºÐ¾Ð´Ð¸Ñ€Ð¾Ð²ÐºÐ¸.\n";
         byte[] original = content.getBytes("windows-1251");
         File file = open(original);
         instrumentation.runOnMainSync(() -> activity.changeTextFileEncoding(TextFileEncoding.UTF8, true));
         await(() -> !(boolean) field(tab(), "loading"));
         assertEquals(content, text());
         instrumentation.runOnMainSync(() -> {
-            fragment().getEditor().getText().insert(0, 0, "😀");
+            fragment().getEditor().getText().insert(0, 0, "ðŸ˜€");
             activity.changeTextFileEncoding(new TextFileEncoding("windows-1252", false), false);
         });
         save();
         assertArrayEquals(original, Files.readAllBytes(file.toPath()));
-        assertTrue(text().startsWith("😀"));
+        assertTrue(text().startsWith("ðŸ˜€"));
         assertTrue((boolean) field(tab(), "modified"));
     }
 
     @Test public void largeDocumentStreamingSavePreservesEncodingAndBom() throws Exception {
         StringBuilder value = new StringBuilder();
-        while (value.length() < 70000) value.append("Hello café 😀\r\n");
+        while (value.length() < 70000) value.append("Hello cafÃ© ðŸ˜€\r\n");
         String content = value.toString();
         File file = open(fixtureBytes("UTF-16LE", true, content));
         instrumentation.runOnMainSync(() -> fragment().getEditor().getText().insert(0, 0, "Edit\r\n"));

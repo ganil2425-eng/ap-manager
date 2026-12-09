@@ -48,7 +48,7 @@
     import java.util.Set;
     import java.util.regex.Pattern;
 
-    import io.github.abdurazaaqmohammed.MPManager.R;
+    import com.apmanager.app.R;
     import io.github.abdurazaaqmohammed.ui.common.util.Haptics;
 
     /*
@@ -481,7 +481,7 @@
                 holder.translation.setText(pending);
                 holder.translation.setTextColor(hasPending ? COLOR_MODIFIED : COLOR_NORMAL);
             } else {
-                holder.translation.setText("—");
+                holder.translation.setText("â€”");
                 holder.translation.setTextColor(COLOR_HINT);
             }
 

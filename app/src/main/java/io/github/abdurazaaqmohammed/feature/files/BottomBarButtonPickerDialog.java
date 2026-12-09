@@ -30,7 +30,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarItems.Item;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarItems.Kind;
 import io.github.abdurazaaqmohammed.data.prefs.BottomBarShortcuts;

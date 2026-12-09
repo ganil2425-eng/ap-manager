@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
-import io.github.abdurazaaqmohammed.MPManager.R;
+import com.apmanager.app.R;
 import io.github.abdurazaaqmohammed.ui.main.DialogAdapter;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 
@@ -33,7 +33,7 @@ public final class FileMenuDialog {
     /**
      * @param longPressAction invoked instead of {@code action} when a row is
      *                        long-pressed; the dialog is dismissed first. May
-     *                        be null — rows then only respond to taps.
+     *                        be null â€” rows then only respond to taps.
      */
     public static void show(MainActivity activity, String title, List<FileMenuOrder.MenuItem> visible,
                             boolean inArchive, Set<String> disabled, Consumer<String> action,

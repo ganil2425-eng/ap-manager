@@ -146,7 +146,7 @@ public class PluginThemeEditorInstrumentedTest {
         while (SystemClock.uptimeMillis() < deadline) {
             instrumentation.runOnMainSync(() -> {
                 androidx.fragment.app.Fragment fragment = activity.getSupportFragmentManager()
-                        .findFragmentById(io.github.abdurazaaqmohammed.MPManager.R.id.editor_container);
+                        .findFragmentById(com.apmanager.app.R.id.editor_container);
                 if (fragment instanceof UnifiedEditorFragment) {
                     CodeEditor editor = ((UnifiedEditorFragment) fragment).getEditor();
                     if (editor != null && editor.getText().length() > 0) ref.set(editor);
