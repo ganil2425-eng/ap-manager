@@ -180,6 +180,7 @@ public class DexEditorActivity extends BaseActivity {
 
     // --- Constants and Static State ---
     private static final long DOUBLE_PRESS_INTERVAL = 2000;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private DexEditorSession session;
     private EditorViewState retainedView;
     public volatile ClassTree classTree;
@@ -2095,9 +2096,9 @@ public class DexEditorActivity extends BaseActivity {
     }
 
     private void retryPendingNavigation(UnifiedEditorFragment fragment, final int attempt) {
-        if (fragment.consumePendingNavigation()) return;
+        if (isFinishing() || isDestroyed() || fragment.consumePendingNavigation()) return;
         if (attempt >= 30) return; // ~3s; postInitialize/fragment recreation still consumes it
-        new Handler(Looper.getMainLooper()).postDelayed(() -> retryPendingNavigation(fragment, attempt + 1), 100);
+        mainHandler.postDelayed(() -> retryPendingNavigation(fragment, attempt + 1), 100);
     }
 
     @SuppressLint("NotifyDataSetChanged")
