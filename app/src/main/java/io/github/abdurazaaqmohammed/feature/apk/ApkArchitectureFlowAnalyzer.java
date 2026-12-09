@@ -153,7 +153,8 @@ public final class ApkArchitectureFlowAnalyzer {
         if (appNameAttr != null && appNameAttr.getValueAsString() != null && !appNameAttr.getValueAsString().isEmpty()) {
             report.applicationClass = qualify(report.packageName, appNameAttr.getValueAsString());
         }
-        for (ResXmlElement el : app.listElements()) {
+        for (java.util.Iterator<ResXmlElement> it = app.getElements(); it.hasNext(); ) {
+            ResXmlElement el = it.next();
             String tag = el.getName();
             ResXmlAttribute na = el.searchAttributeByResourceId(ATTR_NAME);
             String comp = na != null ? qualify(report.packageName, na.getValueAsString()) : null;

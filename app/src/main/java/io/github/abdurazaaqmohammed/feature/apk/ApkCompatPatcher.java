@@ -222,7 +222,7 @@ public final class ApkCompatPatcher {
             btn.setTextSize(11.5f);
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            blp.marginEnd = Math.round(6 * activity.getResources().getDisplayMetrics().density);
+            blp.setMarginEnd(Math.round(6 * activity.getResources().getDisplayMetrics().density));
             btn.setLayoutParams(blp);
             btn.setOnClickListener(v -> {
                 rbCustom.setChecked(true);

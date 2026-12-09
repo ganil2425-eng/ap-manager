@@ -709,7 +709,7 @@ public class CommandShellActivity extends BaseActivity {
 
     private String withWorkingDir(String cmd) {
         if (TextUtils.isEmpty(shellWorkingDir)) return cmd;
-        return "cd " + ShellQuote.quote(shellWorkingDir) + " 2>/dev/null; " + cmd;
+        return "cd " + ShellQuote.quoteForSh(shellWorkingDir) + " 2>/dev/null; " + cmd;
     }
 
     private void executeRootProcess(String cmd) throws Exception {

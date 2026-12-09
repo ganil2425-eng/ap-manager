@@ -65,7 +65,7 @@ public final class OfflineAiStudioDialog {
         btnLoopback.setTextSize(12);
         LinearLayout.LayoutParams lpBtn = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        lpBtn.marginEnd = Math.round(6 * d);
+        lpBtn.setMarginEnd(Math.round(6 * d));
         btnExplain.setLayoutParams(lpBtn);
         btnLoopback.setLayoutParams(new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));

@@ -111,8 +111,6 @@ public class AIOverViewActivity extends BaseActivity {
     }
 
     private void initialize(Bundle savedInstanceState) {
-        appBarLayout = findViewById(R.id._app_bar);
-        coordinatorLayout = findViewById(R.id._coordinator);
         toolbar = findViewById(R.id._toolbar);
         setSupportActionBar(toolbar);
 
