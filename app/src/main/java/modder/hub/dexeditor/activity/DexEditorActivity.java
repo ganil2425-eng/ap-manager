@@ -338,6 +338,7 @@ public class DexEditorActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        mainHandler.removeCallbacksAndMessages(null);
         boolean discard = shouldDiscardStateOnDestroy();
         if (session != null) session.setFinishedCleanly(discard);
         if (!discard) retainViewState();
@@ -2564,7 +2565,8 @@ public class DexEditorActivity extends BaseActivity {
 
     public void openClassWithMethod(String className, String methodName) {
         openClass(className);
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+        mainHandler.postDelayed(() -> {
+            if (isFinishing() || isDestroyed()) return;
             UnifiedEditorFragment fragment = getCurrentFragment();
             if (fragment != null) {
                 fragment.extractMethodFieldInfo(methodName);

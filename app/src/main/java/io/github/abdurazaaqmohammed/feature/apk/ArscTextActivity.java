@@ -822,6 +822,7 @@ public class ArscTextActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        selHandler.removeCallbacksAndMessages(null);
         dismissIdPopup();
         if (shouldDiscardStateOnDestroy()) sessions.remove(getIntent().getStringExtra("arscTextSession"));
         try {

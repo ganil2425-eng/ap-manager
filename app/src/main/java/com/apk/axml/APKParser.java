@@ -481,40 +481,41 @@ public class APKParser {
                     }
                 }
 
-                InputStream rawUriStream = resolver.openInputStream(apkUri);
-                if (rawUriStream == null) return;
-                try (ZipInputStream zis = new ZipInputStream(rawUriStream)) {
-                    InputStream manifestStream = null;
-                    InputStream resStream = null;
-                    InputStream certStream = null;
+                try (InputStream rawUriStream = resolver.openInputStream(apkUri)) {
+                    if (rawUriStream == null) return;
+                    try (ZipInputStream zis = new ZipInputStream(rawUriStream)) {
+                        InputStream manifestStream = null;
+                        InputStream resStream = null;
+                        InputStream certStream = null;
 
-                    ZipEntry entry;
-                    while ((entry = zis.getNextEntry()) != null) {
-                        switch (entry.getName()) {
-                            case "AndroidManifest.xml":
-                                manifestStream = copyEntryStream(zis);
-                                break;
-                            case "resources.arsc":
-                                resStream = copyEntryStream(zis);
-                                break;
-                            default:
-                                if (entry.getName().startsWith("META-INF/") && entry.getName().endsWith(".RSA")) {
-                                    certStream = copyEntryStream(zis);
-                                }
-                                break;
+                        ZipEntry entry;
+                        while ((entry = zis.getNextEntry()) != null) {
+                            switch (entry.getName()) {
+                                case "AndroidManifest.xml":
+                                    manifestStream = copyEntryStream(zis);
+                                    break;
+                                case "resources.arsc":
+                                    resStream = copyEntryStream(zis);
+                                    break;
+                                default:
+                                    if (entry.getName().startsWith("META-INF/") && entry.getName().endsWith(".RSA")) {
+                                        certStream = copyEntryStream(zis);
+                                    }
+                                    break;
+                            }
                         }
-                    }
 
-                    // Process collected streams
-                    if (certStream != null) mCertificate = getCertificateDetails(certStream);
-                    if (resStream != null) mResDecoded = new ResourceTableParser(resStream).parse();
-                    if (manifestStream != null) {
-                        mManifest = new aXMLDecoder(manifestStream, mResDecoded).decode();
-                        mManifestAsString = Utils.decodeAsString(mManifest);
-                    }
+                        // Process collected streams
+                        if (certStream != null) mCertificate = getCertificateDetails(certStream);
+                        if (resStream != null) mResDecoded = new ResourceTableParser(resStream).parse();
+                        if (manifestStream != null) {
+                            mManifest = new aXMLDecoder(manifestStream, mResDecoded).decode();
+                            mManifestAsString = Utils.decodeAsString(mManifest);
+                        }
 
-                    if (mManifest != null) {
-                        extractManifestInfo(apkUri, mManifest, context);
+                        if (mManifest != null) {
+                            extractManifestInfo(apkUri, mManifest, context);
+                        }
                     }
                 } catch (Exception ignored) {
                 }
