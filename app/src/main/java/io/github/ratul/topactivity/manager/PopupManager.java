@@ -34,7 +34,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import io.github.ratul.topactivity.App;
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
+import io.github.ap_manager.privilege.api.PrivilegeManager;
 import io.github.ratul.topactivity.extensions.GenericExtensions;
 import io.github.ratul.topactivity.repository.DataRepository;
 import io.github.ratul.topactivity.repository.ServiceState;
@@ -42,7 +42,7 @@ import io.github.ratul.topactivity.services.AccessibilityMonitoringService;
 import io.github.ratul.topactivity.utils.DatabaseUtil;
 import io.github.ratul.topactivity.utils.PermissionUtil;
 import io.github.ratul.topactivity.utils.WindowManagerUtil;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.ap_manager.util.misc.AppExecutors;
 
 public class PopupManager {
 

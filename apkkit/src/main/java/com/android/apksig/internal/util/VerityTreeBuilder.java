@@ -37,7 +37,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Phaser;
 import java.util.concurrent.ThreadPoolExecutor;
 
-import io.github.abdurazaaqmohammed.utils.LegacyUtils;
+import io.github.ap_manager.utils.LegacyUtils;
 
 /**
  * VerityTreeBuilder is used to generate the root hash of verity tree built from the input file.

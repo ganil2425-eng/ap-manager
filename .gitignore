@@ -55,3 +55,4 @@ src.zip
 
 # Local emulator screenshots and UI dumps produced by theme verification.
 /outputs/
+rust-core/target/

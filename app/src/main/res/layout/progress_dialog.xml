@@ -199,7 +199,7 @@
             android:textStyle="bold"
             android:visibility="gone" />
 
-        <io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar
+        <io.github.ap_manager.ui.common.views.ResponsiveButtonBar
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="end">
@@ -234,6 +234,6 @@
                 android:text="@string/cancel"
                 android:textColor="?attr/colorError"
                 app:strokeColor="?attr/colorError" />
-        </io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar>
+        </io.github.ap_manager.ui.common.views.ResponsiveButtonBar>
     </LinearLayout>
 </LinearLayout>

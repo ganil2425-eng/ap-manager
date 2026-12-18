@@ -10,7 +10,7 @@
              launched from the app process the instrumentation runs in.
              exported=false; launched only by the in-process test. -->
         <activity
-            android:name="io.github.abdurazaaqmohammed.ui.common.theme.ThemePackPaletteTestActivity"
+            android:name="io.github.ap_manager.ui.common.theme.ThemePackPaletteTestActivity"
             android:exported="false" />
 
     </application>

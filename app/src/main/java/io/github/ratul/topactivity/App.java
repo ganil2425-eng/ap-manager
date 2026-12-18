@@ -27,22 +27,22 @@ import android.content.Intent;
 import android.os.Build;
 import android.widget.Toast;
 
-import io.github.abdurazaaqmohammed.plugins.packs.PackManager;
-import io.github.abdurazaaqmohammed.privilege.backend.DhizukuBackend;
-import io.github.abdurazaaqmohammed.privilege.backend.RootBackend;
-import io.github.abdurazaaqmohammed.privilege.backend.ShizukuBackend;
-import io.github.abdurazaaqmohammed.privilege.internal.Registry;
+import io.github.ap_manager.plugins.packs.PackManager;
+import io.github.ap_manager.privilege.backend.DhizukuBackend;
+import io.github.ap_manager.privilege.backend.RootBackend;
+import io.github.ap_manager.privilege.backend.ShizukuBackend;
+import io.github.ap_manager.privilege.internal.Registry;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 
 import androidx.core.app.NotificationManagerCompat;
 
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.app.ServiceLocator;
-import io.github.abdurazaaqmohammed.data.DexWorkspaceStore;
-import io.github.abdurazaaqmohammed.util.misc.AppLogs;
+import io.github.ap_manager.app.ServiceLocator;
+import io.github.ap_manager.data.DexWorkspaceStore;
+import io.github.ap_manager.util.misc.AppLogs;
 import io.github.ratul.topactivity.manager.NotificationUiManager;
 import io.github.ratul.topactivity.ui.ClipboardActivity;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.ap_manager.util.misc.AppExecutors;
 
 public class App extends Application {
 
@@ -74,8 +74,8 @@ public class App extends Application {
         instance = this;
         ServiceLocator.init(this);
         // APK tools can be opened directly without starting MainActivity first.
-        io.github.abdurazaaqmohammed.data.prefs.UiPrefs.frameworkDir(this);
-        io.github.abdurazaaqmohammed.feature.webpreview.detector.WebProjectDetector.init(this);
+        io.github.ap_manager.data.prefs.UiPrefs.frameworkDir(this);
+        io.github.ap_manager.feature.webpreview.detector.WebProjectDetector.init(this);
         try {
             DexWorkspaceStore.initialize(getFilesDir());
         } catch (java.io.IOException ignored) {

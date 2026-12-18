@@ -69,9 +69,9 @@ import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
-import io.github.abdurazaaqmohammed.ui.UiFields;
-import io.github.abdurazaaqmohammed.ui.editor.EditorSettingsActivity;
+import io.github.ap_manager.ui.common.base.BaseActivity;
+import io.github.ap_manager.ui.UiFields;
+import io.github.ap_manager.ui.editor.EditorSettingsActivity;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 import io.noties.markwon.Markwon;
 import modder.hub.dexeditor.fragment.SettingsFragment;
@@ -83,7 +83,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.ap_manager.util.misc.AppExecutors;
 
 /*
 Author @developer-krushna
@@ -105,10 +105,15 @@ public class AIOverViewActivity extends BaseActivity {
     private MaterialButton aiAskBtn;
     private Markwon markwon;
     private String smaliCode = "";
+    private String fileTitle = "";
+    private final StringBuilder offlineChatHistory = new StringBuilder();
     private String GEMINI_API_KEY = "";
     private String GEMINI_MODEL = "gemini-2.5-flash";
     private AlertCircularProgress progressDialog;
-    private final String DefaultMsg = "Explain what this Android Smali/Java code does, which flags/controllers it manages, compatibility risks, and register usage:\n\nCode:\n";
+    private final String DefaultMsg = "Explain this Android code cleanly:\n"
+            + "1) Control flow & which classes/flags/components drive behavior\n"
+            + "2) Safe Edit Zones vs Caution Zones vs High Crash-Risk Zones\n"
+            + "3) Any compatibility/threading/security issues.\n\nCode:\n";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -151,11 +156,9 @@ public class AIOverViewActivity extends BaseActivity {
                         GEMINI_API_KEY = SettingsFragment.getChatGptApiKey(AIOverViewActivity.this);
                         GEMINI_MODEL = SettingsFragment.getGeminiModel(AIOverViewActivity.this);
                         if (TextUtils.isEmpty(GEMINI_API_KEY)) {
-                            renderMarkdown("## Online AI Not Configured\n\nNo Gemini API key found in Editor Settings.\n\n- Switch back to **Offline AI (Built-in)** tab for instant analysis with 0 internet.\n- Or set a Gemini API key in **Settings -> Editor Settings**.");
-                        } else if (getSharedPreferences("editor_prefs", MODE_PRIVATE).getBoolean("ai_disclaimer_accepted", false)) {
-                            runAiRequest();
+                            renderMarkdown("## Online AI Not Configured\n\nNo API key found in Editor Settings.\n\n- Supported keys: **Gemini** (`AIza...`), **OpenAI** (`sk-...`), **Anthropic** (`sk-ant-...`), **Groq** (`gsk_...`), **OpenRouter** (`sk-or-...`).\n- Switch back to **Offline AI (Built-in)** tab for instant zero-network analysis.\n- Or set an API key in **Settings -> Editor Settings**.");
                         } else {
-                            showAiDisclaimerDialog();
+                            runAiRequest();
                         }
                     }
                 }
@@ -168,8 +171,16 @@ public class AIOverViewActivity extends BaseActivity {
     private void initializeLogic() {
         setTitle(R.string.ai_explanation);
         markdownText.setTextIsSelectable(true);
-        smaliCode = getIntent().getStringExtra("smali");
+        smaliCode = getIntent().getStringExtra("code");
+        if (smaliCode == null) {
+            smaliCode = getIntent().getStringExtra("smali");
+        }
         if (smaliCode == null) smaliCode = "";
+        fileTitle = getIntent().getStringExtra("title");
+        if (fileTitle == null) fileTitle = "";
+        if (!fileTitle.isEmpty() && getSupportActionBar() != null) {
+            getSupportActionBar().setSubtitle(fileTitle);
+        }
         GEMINI_API_KEY = SettingsFragment.getChatGptApiKey(this);
         GEMINI_MODEL = SettingsFragment.getGeminiModel(this);
         markdownText.setTextColor(MaterialColors.getColor(markdownText, android.R.attr.textColorPrimary));
@@ -185,11 +196,7 @@ public class AIOverViewActivity extends BaseActivity {
             aiModeTabs.selectTab(aiModeTabs.getTabAt(1));
             return;
         }
-        if (getSharedPreferences("editor_prefs", MODE_PRIVATE).getBoolean("ai_disclaimer_accepted", false)) {
-            runAiRequest();
-        } else {
-            showAiDisclaimerDialog();
-        }
+        runAiRequest();
     }
 
     private void handleFollowUpQuestion() {
@@ -201,9 +208,21 @@ public class AIOverViewActivity extends BaseActivity {
         }
         int tabPos = aiModeTabs != null ? aiModeTabs.getSelectedTabPosition() : 0;
         if (tabPos == 0) {
-            String ans = io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine
-                    .answerOfflineQuestion(q, smaliCode);
-            renderMarkdown(ans);
+            if (aiQuestionInput != null) aiQuestionInput.setText("");
+            AppExecutors.cpu().execute(() -> {
+                String ans = io.github.ap_manager.feature.dex.OfflineReAiEngine
+                        .answerOfflineQuestion(q, smaliCode);
+                AppExecutors.runOnUiIfAlive(AIOverViewActivity.this, () -> {
+                    if (offlineChatHistory.length() > 0) {
+                        offlineChatHistory.append("\n\n---\n\n");
+                    }
+                    offlineChatHistory.append(ans);
+                    renderMarkdown(offlineChatHistory.toString());
+                    if (scrollView != null) {
+                        scrollView.post(() -> scrollView.fullScroll(android.view.View.FOCUS_DOWN));
+                    }
+                });
+            });
         } else {
             GEMINI_API_KEY = SettingsFragment.getChatGptApiKey(this);
             GEMINI_MODEL = SettingsFragment.getGeminiModel(this);
@@ -211,32 +230,57 @@ public class AIOverViewActivity extends BaseActivity {
                 renderMarkdown("## Online AI Not Configured\n\nSet an API key in Editor Settings, or switch to **Offline AI (Built-in)**.");
                 return;
             }
-            String fullPrompt = "Question: " + q + "\n\nContext:\n"
-                    + io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine.sliceFocusedContext(smaliCode);
+            String fullPrompt = "Question: " + q + "\n\nFile: " + (fileTitle.isEmpty() ? "(snippet)" : fileTitle)
+                    + "\nContext:\n"
+                    + io.github.ap_manager.feature.dex.OfflineReAiEngine.sliceFocusedContext(smaliCode, 14000);
             startAnalysis(fullPrompt);
         }
     }
 
     private void runOfflineAnalysis() {
-        io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine.AnalysisReport report =
-                io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine.analyzeClass("", smaliCode, "");
-        String safetyGuide = modder.hub.dexeditor.smali.DexPatchSuggester.buildWhereToPatchGuide(smaliCode);
-        String regInfo = io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine.analyzeAvailableRegisters(smaliCode, 0);
-        String flagsInfo = io.github.abdurazaaqmohammed.feature.dex.OfflineReAiEngine.extractFlagsAndControlPoints(smaliCode);
+        final String src = smaliCode != null ? smaliCode : "";
+        final String hintTitle = fileTitle != null ? fileTitle : "";
+        renderMarkdown("_Analyzing code flow & safe-edit zones offline..._");
+        AppExecutors.cpu().execute(() -> {
+            String flowAndSafety = io.github.ap_manager.feature.dex.OfflineReAiEngine
+                    .explainCodeAndEditSafety(src, hintTitle);
+            io.github.ap_manager.feature.dex.OfflineReAiEngine.AnalysisReport report =
+                    io.github.ap_manager.feature.dex.OfflineReAiEngine.analyzeClass(hintTitle, src, "");
+            String flagsInfo = io.github.ap_manager.feature.dex.OfflineReAiEngine
+                    .extractFlagsAndControlPoints(src);
+            boolean isSmali = hintTitle.toLowerCase(java.util.Locale.ROOT).endsWith(".smali")
+                    || src.contains("\n.method ") || src.trim().startsWith(".class ");
 
-        StringBuilder md = new StringBuilder();
-        md.append("## AP Manager Offline AI Explainer\n\n");
-        md.append("**Tags:** `").append(report.protectionTags).append("`\n\n");
-        md.append("### Code & Mechanism Summary\n```\n").append(report.summary).append("\n```\n\n");
-        if (!flagsInfo.isEmpty()) {
-            md.append("### Flags, Preferences & Control Branches\n```\n").append(flagsInfo).append("\n```\n\n");
-        }
-        md.append("### Where to Patch & Safety Guide\n```\n").append(safetyGuide).append("\n```\n\n");
-        md.append("### Step-by-Step Reverse Engineering Guide\n").append(report.stepByStepGuide).append("\n\n");
-        md.append("### Registers & Locals\n```\n").append(regInfo).append("\n```\n\n");
-        md.append("### Frida Hook Template\n```javascript\n").append(report.fridaSnippet).append("```\n\n");
-        md.append("> *Running 100% Offline (0 MB extra RAM). Tip: Configure a local `127.0.0.1` GGUF server or Gemini key in Editor Settings for natural-language Q&A.*\n");
-        renderMarkdown(md.toString());
+            StringBuilder md = new StringBuilder();
+            md.append(flowAndSafety).append("\n\n");
+            md.append("**Detected SDK / Mechanism Tags:** `").append(report.protectionTags).append("`\n\n");
+            if (!flagsInfo.isEmpty()) {
+                md.append("### Flags, Preferences & Control Branches\n```\n").append(flagsInfo).append("\n```\n\n");
+            }
+            if (isSmali) {
+                String safetyGuide = modder.hub.dexeditor.smali.DexPatchSuggester.buildWhereToPatchGuide(src);
+                String regInfo = io.github.ap_manager.feature.dex.OfflineReAiEngine
+                        .analyzeAvailableRegisters(src, 0);
+                md.append("### Smali Where-to-Patch Safety Guide\n```\n").append(safetyGuide).append("\n```\n\n");
+                md.append("### Registers & Locals\n```\n").append(regInfo).append("\n```\n\n");
+                md.append("### Frida Hook Template\n```javascript\n").append(report.fridaSnippet).append("```\n\n");
+            }
+            if (!report.stepByStepGuide.isEmpty()) {
+                md.append("### Reverse Engineering & Audit Guide\n").append(report.stepByStepGuide).append("\n\n");
+            }
+            md.append("> *Running 100% Offline (0 MB extra RAM). Switch to Online AI tab above or ask a follow-up question below.*");
+            String rendered = md.toString();
+            AppExecutors.runOnUiIfAlive(AIOverViewActivity.this, () -> {
+                offlineChatHistory.setLength(0);
+                offlineChatHistory.append(rendered);
+                renderMarkdown(rendered);
+            });
+        });
+    }
+
+    private String buildBoundedPrompt(String prefix) {
+        String header = prefix + (fileTitle.isEmpty() ? "" : "\nFile: " + fileTitle + "\n");
+        return header + io.github.ap_manager.feature.dex.OfflineReAiEngine.sliceFocusedContext(smaliCode, 14000);
     }
 
     private void runAiRequest() {
@@ -244,21 +288,16 @@ public class AIOverViewActivity extends BaseActivity {
         if (allowEditPrompt) {
             showPromptEditorDialog();
         } else {
-            startAnalysis(DefaultMsg + smaliCode);
+            startAnalysis(buildBoundedPrompt(DefaultMsg));
         }
     }
 
-    private void showAiDisclaimerDialog() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.ai_usage_disclaimer)
-                .setMessage(R.string.ai_warning)
-                .setCancelable(false)
-                .setNegativeButton(android.R.string.cancel, (dialog, which) -> finish())
-                .setPositiveButton(R.string.agree, (dialog, which) -> {
-                    getSharedPreferences("editor_prefs", MODE_PRIVATE).edit().putBoolean("ai_disclaimer_accepted", true).apply();
-                    runAiRequest();
-                })
-                .show();
+    private void switchToOfflineTab() {
+        if (aiModeTabs != null && aiModeTabs.getTabCount() > 0) {
+            aiModeTabs.selectTab(aiModeTabs.getTabAt(0));
+        } else {
+            runOfflineAnalysis();
+        }
     }
 
     private void showPromptEditorDialog() {
@@ -284,13 +323,13 @@ public class AIOverViewActivity extends BaseActivity {
                 .setPositiveButton(android.R.string.ok, (dialogInterface, i) -> {
                     String customPrompt = input.getText().toString().trim();
                     if (customPrompt.isEmpty()) {
-                        customPrompt = DefaultMsg + smaliCode;
+                        customPrompt = buildBoundedPrompt(DefaultMsg);
                     } else {
-                        customPrompt = customPrompt + "\n" + smaliCode;
+                        customPrompt = buildBoundedPrompt(customPrompt + "\n\nCode:\n");
                     }
                     startAnalysis(customPrompt);
                 })
-                .setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> finish())
+                .setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> switchToOfflineTab())
                 .create();
 
         dialog.show();
@@ -312,20 +351,41 @@ public class AIOverViewActivity extends BaseActivity {
 
         try {
             String key = GEMINI_API_KEY == null ? "" : GEMINI_API_KEY.trim();
-            boolean isOpenAiKey = key.startsWith("sk-") || key.startsWith("gsk_") || key.startsWith("sk-or-");
+            final boolean isAnthropicKey = key.startsWith("sk-ant-");
+            final boolean isOpenAiCompatKey = !isAnthropicKey
+                    && (key.startsWith("sk-") || key.startsWith("gsk_") || key.startsWith("sk-or-"));
+            final boolean isGeminiKey = !isAnthropicKey && !isOpenAiCompatKey;
             Request request;
-            if (isOpenAiKey) {
+            if (isAnthropicKey) {
+                JSONObject body = new JSONObject();
+                body.put("model", "claude-sonnet-4-20250514");
+                body.put("max_tokens", 2048);
+                body.put("system", "You are an Android reverse-engineering & debugging assistant helping analyze code flow, flags, safe-edit zones, crashes, and compatibility cleanly.");
+                JSONArray msgs = new JSONArray();
+                msgs.put(new JSONObject().put("role", "user").put("content", prompt));
+                body.put("messages", msgs);
+                request = new Request.Builder()
+                        .url("https://api.anthropic.com/v1/messages")
+                        .post(RequestBody.create(MediaType.parse("application/json"), body.toString()))
+                        .addHeader("x-api-key", key)
+                        .addHeader("anthropic-version", "2023-06-01")
+                        .addHeader("Content-Type", "application/json")
+                        .build();
+            } else if (isOpenAiCompatKey) {
                 String endpoint = key.startsWith("gsk_")
                         ? "https://api.groq.com/openai/v1/chat/completions"
                         : (key.startsWith("sk-or-")
                         ? "https://openrouter.ai/api/v1/chat/completions"
                         : "https://api.openai.com/v1/chat/completions");
-                String oaModel = key.startsWith("gsk_") ? "llama-3.3-70b-versatile" : "gpt-4o-mini";
+                String oaModel = key.startsWith("gsk_")
+                        ? "llama-3.3-70b-versatile"
+                        : (key.startsWith("sk-or-") ? "openai/gpt-4o-mini" : "gpt-4o-mini");
                 JSONObject body = new JSONObject();
                 body.put("model", oaModel);
+                body.put("temperature", 0.25);
                 JSONArray msgs = new JSONArray();
                 msgs.put(new JSONObject().put("role", "system").put("content",
-                        "You are an Android reverse-engineering & debugging assistant helping analyze app flow, flags, crashes, and compatibility cleanly."));
+                        "You are an Android reverse-engineering & debugging assistant helping analyze code flow, flags, safe-edit zones, crashes, and compatibility cleanly."));
                 msgs.put(new JSONObject().put("role", "user").put("content", prompt));
                 body.put("messages", msgs);
                 request = new Request.Builder()
@@ -345,10 +405,12 @@ public class AIOverViewActivity extends BaseActivity {
                 content.put("parts", parts);
                 contents.put(content);
                 requestBody.put("contents", contents);
+                requestBody.put("generationConfig", new JSONObject().put("temperature", 0.25));
 
                 request = new Request.Builder()
-                        .url("https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + key)
+                        .url("https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent")
                         .post(RequestBody.create(MediaType.parse("application/json"), requestBody.toString()))
+                        .addHeader("x-goog-api-key", key)
                         .addHeader("Content-Type", "application/json")
                         .build();
             }
@@ -360,7 +422,7 @@ public class AIOverViewActivity extends BaseActivity {
                     if (call.isCanceled()) return;
                     AppExecutors.runOnUiIfAlive(AIOverViewActivity.this, () -> {
                         progressDialogShow(false);
-                        runOfflineAnalysis();
+                        switchToOfflineTab();
                         Extensions.showMessage(AIOverViewActivity.this, "Network error — switched to Offline AI");
                     });
                 }
@@ -373,9 +435,9 @@ public class AIOverViewActivity extends BaseActivity {
                         code = res.code();
                         responseBody = res.body() != null ? res.body().string() : "";
                     }
-                    if (!isOpenAiKey && (code == 404 || code == 400) && allowFallback && !"gemini-2.0-flash".equals(modelName)) {
+                    if (isGeminiKey && (code == 404 || code == 400) && allowFallback && !"gemini-2.5-flash-lite".equals(modelName)) {
                         AppExecutors.runOnUiIfAlive(AIOverViewActivity.this, () ->
-                                executeAiRequest(prompt, "gemini-2.0-flash", false));
+                                executeAiRequest(prompt, "gemini-2.5-flash-lite", false));
                         return;
                     }
                     AppExecutors.runOnUiIfAlive(AIOverViewActivity.this, () -> {
@@ -395,11 +457,18 @@ public class AIOverViewActivity extends BaseActivity {
                                         .getJSONObject("message")
                                         .getString("content");
                                 renderMarkdown(generatedText);
+                            } else if (jsonResponse.has("content") && jsonResponse.get("content") instanceof JSONArray) {
+                                JSONArray arr = jsonResponse.getJSONArray("content");
+                                String generatedText = arr.length() > 0 ? arr.getJSONObject(0).optString("text", "") : "";
+                                renderMarkdown(generatedText);
                             } else {
-                                renderMarkdown("### Online AI Error (HTTP " + code + ")\n```\n" + responseBody + "\n```\n\n> Switch to **Offline AI (Built-in)** tab above for immediate local analysis.");
+                                String errMsg = jsonResponse.has("error") && jsonResponse.optJSONObject("error") != null
+                                        ? jsonResponse.getJSONObject("error").optString("message", responseBody)
+                                        : responseBody;
+                                renderMarkdown("### Online AI Error (HTTP " + code + ")\n```\n" + errMsg + "\n```\n\n> Switch to **Offline AI (Built-in)** tab above for immediate local analysis.");
                             }
                         } catch (Exception e) {
-                            markdownText.setText("Error parsing response: " + e.getMessage());
+                            renderMarkdown("### Online AI Response Error (HTTP " + code + ")\n```\n" + e.getMessage() + "\n```\n\n> Switch to **Offline AI (Built-in)** tab for instant local analysis.");
                         }
                         progressDialogShow(false);
                     });

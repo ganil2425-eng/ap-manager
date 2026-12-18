@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'io.github.abdurazaaqmohammed.apkkit'
+    namespace 'io.github.ap_manager.apkkit'
     compileSdk 37
 
     defaultConfig {

@@ -25,7 +25,7 @@ Areas demonstrated:
 2. Rename `namespace` / `applicationId` in `build.gradle` and the
    `package` of the Java sources (Android Studio refactor works fine).
 3. Point the SDK dependency at the slim plugin SDK
-   (`io.github.abdurazaaqmohammed:mpmanager-plugin-sdk:1.0.0`):
+   (`io.github.ap_manager:mpmanager-plugin-sdk:1.0.0`):
 
    Option A — published artifact:
 
@@ -37,7 +37,7 @@ Areas demonstrated:
    ```
 
    `settings.gradle` scopes `mavenLocal` to the
-   `io.github.abdurazaaqmohammed` group only, so no other stale local
+   `io.github.ap_manager` group only, so no other stale local
    artifacts can leak in.
 
    Option B — local SDK sources via composite substitution:

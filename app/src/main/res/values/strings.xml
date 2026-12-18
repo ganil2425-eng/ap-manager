@@ -3094,4 +3094,5 @@ The stub application is replaced with the real one found in the dump and all inj
     <string name="live_debugger_subtitle">x64dbg-style process memory map, hex dump, breakpoints &amp; live hooks</string>
     <string name="tool_updates_title">Tool &amp; Engine Updates</string>
     <string name="tool_updates_subtitle">Inspect, verify SHA-256, and upgrade AAPT2, Frida, Codecs &amp; Packs</string>
+    <string name="offline_ai_assistant">Offline AI</string>
 </resources>

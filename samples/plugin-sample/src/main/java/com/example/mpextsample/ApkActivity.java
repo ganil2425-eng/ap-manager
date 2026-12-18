@@ -7,7 +7,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
+import io.github.ap_manager.plugins.ipc.PluginContracts;
 
 /** Sample ACTION_APK target: fire-and-forget work on a shared APK. */
 public class ApkActivity extends Activity {

@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'io.github.abdurazaaqmohammed.packs.ocr'
+    namespace 'io.github.ap_manager.packs.ocr'
     compileSdk 37
 
     defaultConfig {
-        applicationId 'io.github.abdurazaaqmohammed.packs.ocr'
+        applicationId 'io.github.ap_manager.packs.ocr'
         minSdk 24
         targetSdk 37
         versionCode 1

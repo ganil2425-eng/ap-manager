@@ -30,5 +30,5 @@ dependencies {
     // PluginRequests), bundled into this plugin APK by default. Override the
     // resolution with -PmpPluginSdk=/abs/path/to/plugin-sdk (composite
     // substitution of the SDK sources).
-    implementation 'io.github.abdurazaaqmohammed:mpmanager-plugin-sdk:1.0.0'
+    implementation 'io.github.ap_manager:mpmanager-plugin-sdk:1.0.0'
 }

@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'io.github.abdurazaaqmohammed.packs.device'
+    namespace 'io.github.ap_manager.packs.device'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'io.github.abdurazaaqmohammed.packs.device'
+        applicationId 'io.github.ap_manager.packs.device'
         minSdk 19
         versionCode 2
         versionName '1.1'

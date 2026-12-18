@@ -52,7 +52,7 @@ import androidx.fragment.app.Fragment;
 import java.nio.charset.StandardCharsets;
 
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.util.io.CopyUtil;
+import io.github.ap_manager.util.io.CopyUtil;
 import modder.hub.dexeditor.activity.DexEditorActivity;
 
 /*

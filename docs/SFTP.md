@@ -69,7 +69,7 @@ explicitly supply a new fingerprint.
 Run the focused network tests from PowerShell:
 
 ```powershell
-.\gradlew.bat :app:testLiteDebugUnitTest --tests 'io.github.abdurazaaqmohammed.feature.files.network.*' --console=plain
+.\gradlew.bat :app:testLiteDebugUnitTest --tests 'io.github.ap_manager.feature.files.network.*' --console=plain
 ```
 
 The live SFTP test is optional and requires a disposable test account with a
@@ -89,7 +89,7 @@ filesystem providers, and foreground-service lifecycle. With an emulator connect
 run the focused server checks in an isolated test package:
 
 ```powershell
-.\gradlew.bat :app:connectedLiteDebugAndroidTest -PeditorRegressionBuild '-Pandroid.testInstrumentationRunnerArguments.package=io.github.abdurazaaqmohammed.feature.files.network' --console=plain
+.\gradlew.bat :app:connectedLiteDebugAndroidTest -PeditorRegressionBuild '-Pandroid.testInstrumentationRunnerArguments.package=io.github.ap_manager.feature.files.network' --console=plain
 ```
 
 For a host-to-emulator transfer check, start the server from **Tools → SFTP server**,

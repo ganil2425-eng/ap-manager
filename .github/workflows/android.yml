@@ -22,6 +22,47 @@ jobs:
           java-version: '21'
           cache: gradle
 
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - name: Cache Rust dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            rust-core/target/
+          key: ${{ runner.os }}-rust-ndk-${{ hashFiles('rust-core/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-rust-ndk-
+
+      - name: Build Rust Native Core (libap_fastcore.so)
+        run: |
+          if ! command -v cargo-ndk >/dev/null 2>&1; then
+            cargo install cargo-ndk --locked
+          fi
+          : "${ANDROID_HOME:?ANDROID_HOME not set}"
+          NDK_DIR=""
+          if [ -n "${ANDROID_NDK_HOME:-}" ] && [ -d "${ANDROID_NDK_HOME}" ]; then
+            NDK_DIR="$ANDROID_NDK_HOME"
+          elif [ -d "${ANDROID_HOME}/ndk" ]; then
+            NDK_DIR=$(find "${ANDROID_HOME}/ndk" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -n 1 || true)
+          fi
+          if [ -z "$NDK_DIR" ] || [ ! -d "$NDK_DIR" ]; then
+            echo "Android NDK not found; installing via sdkmanager..."
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" || true
+            NDK_DIR="${ANDROID_HOME}/ndk/29.0.14206865"
+          fi
+          echo "Using NDK: $NDK_DIR"
+          cd rust-core
+          ANDROID_NDK_HOME="$NDK_DIR" \
+          RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384" \
+          cargo ndk -t armeabi-v7a -t arm64-v8a -t x86 -t x86_64 --platform 23 -o ../app/src/main/jniLibs -- build --release
+
       - name: Grant execute permission
         run: chmod +x gradlew
 

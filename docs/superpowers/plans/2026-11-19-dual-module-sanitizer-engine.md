@@ -33,10 +33,10 @@
 ### Task 1: Extended Configuration, Metrics & Audit Enums
 
 **Files:**
-- Modify: `app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/privacy/PrivacyOptions.java`
-- Modify: `app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/privacy/PrivacyStats.java`
-- Create: `app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/privacy/ModuleAuditResult.java`
-- Test: `app/src/test/java/io/github/abdurazaaqmohammed/feature/apk/privacy/PrivacyOptionsStatsTest.java`
+- Modify: `app/src/main/java/io/github/ap_manager/feature/apk/privacy/PrivacyOptions.java`
+- Modify: `app/src/main/java/io/github/ap_manager/feature/apk/privacy/PrivacyStats.java`
+- Create: `app/src/main/java/io/github/ap_manager/feature/apk/privacy/ModuleAuditResult.java`
+- Test: `app/src/test/java/io/github/ap_manager/feature/apk/privacy/PrivacyOptionsStatsTest.java`
 
 **Interfaces:**
 - Consumes: Existing `PrivacyOptions` and `PrivacyStats`
@@ -48,7 +48,7 @@
 - [ ] **Step 1: Write failing test `PrivacyOptionsStatsTest.java`**
   Verify default options, all-toggles builder, stats merging, and total mutation calculations including AI counters.
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.abdurazaaqmohammed.feature.apk.privacy.PrivacyOptionsStatsTest"`
+  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.ap_manager.feature.apk.privacy.PrivacyOptionsStatsTest"`
   Expected: FAIL with compilation error on missing fields/class.
 - [ ] **Step 3: Implement `ModuleAuditResult.java` and update `PrivacyOptions.java` & `PrivacyStats.java`**
   Add all new fields, serializable constructors, and merge logic.
@@ -62,8 +62,8 @@
 ### Task 2: Expanded Domain Sinkholer for AI Streaming & Obfuscated Telemetry
 
 **Files:**
-- Modify: `app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/privacy/DomainSinkholer.java`
-- Modify: `app/src/test/java/io/github/abdurazaaqmohammed/feature/apk/privacy/DomainSinkholeTest.java`
+- Modify: `app/src/main/java/io/github/ap_manager/feature/apk/privacy/DomainSinkholer.java`
+- Modify: `app/src/test/java/io/github/ap_manager/feature/apk/privacy/DomainSinkholeTest.java`
 
 **Interfaces:**
 - Consumes: `DomainSinkholer.isTelemetryEndpoint(String)`
@@ -75,7 +75,7 @@
 - [ ] **Step 1: Write failing test in `DomainSinkholeTest.java`**
   Add test assertions for AI streaming endpoints (`andistreaminghub.amazon.com`, `aiq.xa.comcast.net`) and analytics services.
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.abdurazaaqmohammed.feature.apk.privacy.DomainSinkholeTest"`
+  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.ap_manager.feature.apk.privacy.DomainSinkholeTest"`
   Expected: FAIL (endpoints not recognized as sinkhole targets).
 - [ ] **Step 3: Update `DomainSinkholer.java`**
   Extend domain list and URL regex; update stats tracking for `aiEndpointsSinkholed` vs `telemetryDomainsSinkholed`.
@@ -89,8 +89,8 @@
 ### Task 3: Streaming Multi-DEX Reachability Discovery Engine
 
 **Files:**
-- Create: `app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/privacy/DexReachabilityIndex.java`
-- Test: `app/src/test/java/io/github/abdurazaaqmohammed/feature/apk/privacy/DexReachabilityIndexTest.java`
+- Create: `app/src/main/java/io/github/ap_manager/feature/apk/privacy/DexReachabilityIndex.java`
+- Test: `app/src/test/java/io/github/ap_manager/feature/apk/privacy/DexReachabilityIndexTest.java`
 
 **Interfaces:**
 - Consumes: `List<DexBackedDexFile>`
@@ -103,7 +103,7 @@
 - [ ] **Step 1: Write failing test `DexReachabilityIndexTest.java`**
   Construct two sample DEX files via Smali: `classes.dex` calling `Ltest/Service;->activeCall()V`, and `classes2.dex` defining `activeCall()V` and `deadCall()V`. Verify index reports `activeCall()` as invoked and `deadCall()` as uninvoked.
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.abdurazaaqmohammed.feature.apk.privacy.DexReachabilityIndexTest"`
+  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.ap_manager.feature.apk.privacy.DexReachabilityIndexTest"`
   Expected: FAIL with missing class `DexReachabilityIndex`.
 - [ ] **Step 3: Implement `DexReachabilityIndex.java`**
   Iterate through all instructions in methods; inspect `ReferenceInstruction` with `MethodReference` and `FieldReference`; store compact method keys in a `HashSet<String>`.
@@ -117,8 +117,8 @@
 ### Task 4: Telemetry & Background Worker Bytecode Nullification (Module A)
 
 **Files:**
-- Modify: `app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/privacy/PrivacyBytecodeEngine.java`
-- Test: `app/src/test/java/io/github/abdurazaaqmohammed/feature/apk/privacy/WorkerNeutralizationTest.java`
+- Modify: `app/src/main/java/io/github/ap_manager/feature/apk/privacy/PrivacyBytecodeEngine.java`
+- Test: `app/src/test/java/io/github/ap_manager/feature/apk/privacy/WorkerNeutralizationTest.java`
 
 **Interfaces:**
 - Consumes: `DexReachabilityIndex`, `PrivacyOptions.neutralizeBackgroundWorkers`
@@ -129,7 +129,7 @@
 - [ ] **Step 1: Write failing test `WorkerNeutralizationTest.java`**
   Assemble a mock `Lcom/example/AnalyticsWorker;` extending `Landroidx/work/Worker;` with a mock `doWork()Landroidx/work/ListenableWorker$Result;`. Verify engine mutates `doWork()` to invoke `Result.success()`.
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.abdurazaaqmohammed.feature.apk.privacy.WorkerNeutralizationTest"`
+  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.ap_manager.feature.apk.privacy.WorkerNeutralizationTest"`
   Expected: FAIL
 - [ ] **Step 3: Implement worker neutralization in `PrivacyBytecodeEngine.java`**
   Detect worker classes matching telemetry patterns (`analytics`, `telemetry`, `tracker`, `metric`, `cujo`, `otm`); replace `doWork()` body with `invoke-static {} Landroidx/work/ListenableWorker$Result;->success()` -> `move-result-object v0` -> `return-object v0`.
@@ -143,9 +143,9 @@
 ### Task 5: Generative AI & Assistant Bytecode Nullification (Module B)
 
 **Files:**
-- Create: `app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/privacy/AiBytecodeRules.java`
-- Modify: `app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/privacy/PrivacyBytecodeEngine.java`
-- Test: `app/src/test/java/io/github/abdurazaaqmohammed/feature/apk/privacy/AiBytecodeNullificationTest.java`
+- Create: `app/src/main/java/io/github/ap_manager/feature/apk/privacy/AiBytecodeRules.java`
+- Modify: `app/src/main/java/io/github/ap_manager/feature/apk/privacy/PrivacyBytecodeEngine.java`
+- Test: `app/src/test/java/io/github/ap_manager/feature/apk/privacy/AiBytecodeNullificationTest.java`
 
 **Interfaces:**
 - Consumes: `DexReachabilityIndex`, `PrivacyOptions.nullifyAiAssistants`
@@ -161,7 +161,7 @@
   3. `IMobileWeblab` callsite passing `"RUFUS_SEARCH_INGRESS"`
   Verify all are stubbed/rewritten to `false`, `NOT_ELIGIBLE`, or `"C"` treatment without crashing.
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.abdurazaaqmohammed.feature.apk.privacy.AiBytecodeNullificationTest"`
+  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.ap_manager.feature.apk.privacy.AiBytecodeNullificationTest"`
   Expected: FAIL
 - [ ] **Step 3: Implement `AiBytecodeRules.java` and wire into `PrivacyBytecodeEngine.java`**
   Add eligibility method stubs, experiment treatment callsite interception, and dead-code verification.
@@ -175,9 +175,9 @@
 ### Task 6: Multi-DEX APK Integration & Granular Audit Reporting
 
 **Files:**
-- Modify: `app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/privacy/PrivacyBytecodeEngine.java`
-- Modify: `app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/privacy/PrivacyAuditReport.java`
-- Test: `app/src/test/java/io/github/abdurazaaqmohammed/feature/apk/privacy/DualModuleSanitizerIntegrationTest.java`
+- Modify: `app/src/main/java/io/github/ap_manager/feature/apk/privacy/PrivacyBytecodeEngine.java`
+- Modify: `app/src/main/java/io/github/ap_manager/feature/apk/privacy/PrivacyAuditReport.java`
+- Test: `app/src/test/java/io/github/ap_manager/feature/apk/privacy/DualModuleSanitizerIntegrationTest.java`
 
 **Interfaces:**
 - Consumes: Tasks 1–5
@@ -192,7 +192,7 @@
   - Dead code method is marked as `DEAD_CODE_SKIPPED`.
   - Overall status is `SUCCESS`.
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.abdurazaaqmohammed.feature.apk.privacy.DualModuleSanitizerIntegrationTest"`
+  Run: `JAVA_HOME=/usr/lib/jvm/java-24-openjdk PATH=/usr/lib/jvm/java-24-openjdk/bin:$PATH /home/deck/MP-Manager/gradlew -p /home/deck/MP-Manager :app:testFullDebugUnitTest --tests "io.github.ap_manager.feature.apk.privacy.DualModuleSanitizerIntegrationTest"`
   Expected: FAIL
 - [ ] **Step 3: Implement full multi-DEX orchestration and audit report generation**
   Connect `DexReachabilityIndex` pass followed by class transformations, outputting valid multi-DEX APK.
@@ -206,7 +206,7 @@
 ### Task 7: Real-Binary Verification & In-App Validation on Stock Apps
 
 **Files:**
-- Verification Script: `/home/deck/MP-Manager/app/src/test/java/io/github/abdurazaaqmohammed/feature/apk/privacy/RealBinarySanitizerVerification.java`
+- Verification Script: `/home/deck/MP-Manager/app/src/test/java/io/github/ap_manager/feature/apk/privacy/RealBinarySanitizerVerification.java`
 - Target Binaries:
   - Amazon Shopping (`/home/deck/.gemini/antigravity/scratch/amazon_audit/apk/base.apk`)
   - Xfinity (`/home/deck/.gemini/antigravity/scratch/xfinity_audit/base.apk`)

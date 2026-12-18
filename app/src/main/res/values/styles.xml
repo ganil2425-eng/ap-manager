@@ -37,29 +37,29 @@
         <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
     </style>
 
-    <!-- MT-inspired crisp Slate/Blue Dark & Classic Blue Light styles -->
+    <!-- AP Manager Pro: distinct MT-inspired Obsidian Cyan Dark & Crisp Daylight Blue styles -->
     <style name="Theme.MyApp.MTSlate" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">#FF42A5F5</item>
-        <item name="colorOnPrimary">#FF041C32</item>
-        <item name="colorPrimaryContainer">#FF1565C0</item>
-        <item name="colorOnPrimaryContainer">#FFFFFFFF</item>
-        <item name="colorSecondary">#FF00BF9F</item>
-        <item name="colorOnSecondary">#FF00201A</item>
-        <item name="colorSecondaryContainer">#FF1B3A57</item>
-        <item name="colorOnSecondaryContainer">#FFD7E8FA</item>
-        <item name="colorSurface">#FF131920</item>
-        <item name="colorSurfaceContainerLowest">#FF0E1319</item>
-        <item name="colorSurfaceContainerLow">#FF182029</item>
-        <item name="colorSurfaceContainer">#FF1D2631</item>
-        <item name="colorSurfaceContainerHigh">#FF242F3D</item>
-        <item name="colorSurfaceContainerHighest">#FF2C394A</item>
-        <item name="colorSurfaceVariant">#FF212B38</item>
-        <item name="colorOutlineVariant">#FF324154</item>
-        <item name="colorOnSurface">#FFEAF0F6</item>
-        <item name="colorOnSurfaceVariant">#FF9EB1C7</item>
-        <item name="android:windowBackground">#FF131920</item>
-        <item name="android:statusBarColor">#FF182029</item>
-        <item name="android:navigationBarColor">#FF1D2631</item>
+        <item name="colorPrimary">#FF38BDF8</item>
+        <item name="colorOnPrimary">#FF062030</item>
+        <item name="colorPrimaryContainer">#FF0C4A6E</item>
+        <item name="colorOnPrimaryContainer">#FFE0F2FE</item>
+        <item name="colorSecondary">#FF10B981</item>
+        <item name="colorOnSecondary">#FF022C22</item>
+        <item name="colorSecondaryContainer">#FF143547</item>
+        <item name="colorOnSecondaryContainer">#FFD1FAE5</item>
+        <item name="colorSurface">#FF0D1117</item>
+        <item name="colorSurfaceContainerLowest">#FF090D12</item>
+        <item name="colorSurfaceContainerLow">#FF131A24</item>
+        <item name="colorSurfaceContainer">#FF17202C</item>
+        <item name="colorSurfaceContainerHigh">#FF1E2A3A</item>
+        <item name="colorSurfaceContainerHighest">#FF263447</item>
+        <item name="colorSurfaceVariant">#FF1A2432</item>
+        <item name="colorOutlineVariant">#FF2D3D52</item>
+        <item name="colorOnSurface">#FFF1F5F9</item>
+        <item name="colorOnSurfaceVariant">#FF94A3B8</item>
+        <item name="android:windowBackground">#FF0D1117</item>
+        <item name="android:statusBarColor">#FF131A24</item>
+        <item name="android:navigationBarColor">#FF17202C</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowActivityTransitions">true</item>
@@ -74,24 +74,24 @@
     </style>
 
     <style name="Theme.MyApp.MTLight" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">#FF1976D2</item>
+        <item name="colorPrimary">#FF2563EB</item>
         <item name="colorOnPrimary">#FFFFFFFF</item>
-        <item name="colorPrimaryContainer">#FFBBDEFB</item>
-        <item name="colorOnPrimaryContainer">#FF0D47A1</item>
-        <item name="colorSecondary">#FF00BF9F</item>
+        <item name="colorPrimaryContainer">#FFDBEAFE</item>
+        <item name="colorOnPrimaryContainer">#FF1E3A8A</item>
+        <item name="colorSecondary">#FF0D9488</item>
         <item name="colorOnSecondary">#FFFFFFFF</item>
-        <item name="colorSecondaryContainer">#FFD7E8FA</item>
-        <item name="colorOnSecondaryContainer">#FF0D3B66</item>
-        <item name="colorSurface">#FFF6F8FC</item>
+        <item name="colorSecondaryContainer">#FFCCFBF1</item>
+        <item name="colorOnSecondaryContainer">#FF115E59</item>
+        <item name="colorSurface">#FFF4F6FA</item>
         <item name="colorSurfaceContainerLowest">#FFFFFFFF</item>
-        <item name="colorSurfaceContainerLow">#FFF0F4FA</item>
-        <item name="colorSurfaceContainer">#FFE9EEF5</item>
-        <item name="colorSurfaceContainerHigh">#FFE1E8F2</item>
-        <item name="colorSurfaceContainerHighest">#FFD6E0EE</item>
-        <item name="colorSurfaceVariant">#FFE3EAF3</item>
-        <item name="colorOutlineVariant">#FFC7D4E5</item>
-        <item name="android:windowBackground">#FFF6F8FC</item>
-        <item name="android:statusBarColor">#FFF0F4FA</item>
+        <item name="colorSurfaceContainerLow">#FFEDF2F8</item>
+        <item name="colorSurfaceContainer">#FFE6ECF5</item>
+        <item name="colorSurfaceContainerHigh">#FFDCE4F0</item>
+        <item name="colorSurfaceContainerHighest">#FFD0DBEB</item>
+        <item name="colorSurfaceVariant">#FFE2E8F0</item>
+        <item name="colorOutlineVariant">#FFCBD5E1</item>
+        <item name="android:windowBackground">#FFF4F6FA</item>
+        <item name="android:statusBarColor">#FFEDF2F8</item>
         <item name="android:navigationBarColor">@color/mp_nav_bar_legacy</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
@@ -327,64 +327,64 @@
     </style>
     <style name="ShapeAppearance.MPManager.Small" parent="ShapeAppearance.Material3.SmallComponent">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">12dp</item>
+        <item name="cornerSize">6dp</item>
     </style>
     <style name="ShapeAppearance.MPManager.Medium" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">16dp</item>
+        <item name="cornerSize">8dp</item>
     </style>
     <style name="ShapeAppearance.MPManager.Large" parent="ShapeAppearance.Material3.LargeComponent">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">24dp</item>
+        <item name="cornerSize">12dp</item>
     </style>
     <style name="Widget.MPManager.Card" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardCornerRadius">16dp</item>
-        <item name="cardElevation">2dp</item>
+        <item name="cardCornerRadius">10dp</item>
+        <item name="cardElevation">1dp</item>
         <item name="cardUseCompatPadding">true</item>
     </style>
     <style name="Widget.MPManager.Button" parent="Widget.Material3.Button">
-        <item name="cornerRadius">18dp</item>
-        <item name="android:minHeight">44dp</item>
-        <item name="android:insetTop">4dp</item>
-        <item name="android:insetBottom">4dp</item>
-        <item name="android:paddingStart">18dp</item>
-        <item name="android:paddingEnd">18dp</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="android:minHeight">42dp</item>
+        <item name="android:insetTop">3dp</item>
+        <item name="android:insetBottom">3dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Widget.MPManager.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
-        <item name="cornerRadius">18dp</item>
-        <item name="android:minHeight">42dp</item>
-        <item name="android:insetTop">4dp</item>
-        <item name="android:insetBottom">4dp</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:insetTop">3dp</item>
+        <item name="android:insetBottom">3dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Widget.MPManager.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="cornerRadius">18dp</item>
-        <item name="android:minHeight">42dp</item>
-        <item name="android:insetTop">4dp</item>
-        <item name="android:insetBottom">4dp</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:insetTop">3dp</item>
+        <item name="android:insetBottom">3dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Widget.MPManager.Button.Text" parent="Widget.Material3.Button.TextButton">
-        <item name="cornerRadius">18dp</item>
-        <item name="android:minHeight">40dp</item>
-        <item name="android:insetTop">4dp</item>
-        <item name="android:insetBottom">4dp</item>
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">14dp</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="android:minHeight">38dp</item>
+        <item name="android:insetTop">3dp</item>
+        <item name="android:insetBottom">3dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>
@@ -392,33 +392,33 @@
 
     <style name="Widget.MPManager.IconButton" parent="">
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
-        <item name="android:minWidth">40dp</item>
-        <item name="android:minHeight">40dp</item>
-        <item name="android:padding">8dp</item>
+        <item name="android:minWidth">38dp</item>
+        <item name="android:minHeight">38dp</item>
+        <item name="android:padding">7dp</item>
         <item name="android:scaleType">centerInside</item>
     </style>
 
     <style name="Widget.MPManager.Dialog.PositiveButton" parent="Widget.Material3.Button.TonalButton">
-        <item name="cornerRadius">20dp</item>
-        <item name="android:minHeight">42dp</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="android:minHeight">40dp</item>
         <item name="android:minWidth">64dp</item>
-        <item name="android:insetTop">4dp</item>
-        <item name="android:insetBottom">4dp</item>
-        <item name="android:paddingStart">18dp</item>
-        <item name="android:paddingEnd">18dp</item>
+        <item name="android:insetTop">3dp</item>
+        <item name="android:insetBottom">3dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Widget.MPManager.Dialog.SecondaryButton" parent="Widget.Material3.Button.TextButton.Dialog">
-        <item name="cornerRadius">20dp</item>
-        <item name="android:minHeight">42dp</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="android:minHeight">40dp</item>
         <item name="android:minWidth">56dp</item>
-        <item name="android:insetTop">4dp</item>
-        <item name="android:insetBottom">4dp</item>
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">14dp</item>
+        <item name="android:insetTop">3dp</item>
+        <item name="android:insetBottom">3dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>

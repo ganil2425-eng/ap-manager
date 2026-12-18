@@ -4,7 +4,7 @@
 
 The **Privacy Sanitizer & Invasiveness Audit Engine** in MP-Manager is a next-generation Android privacy hardening system. Unlike conventional patchers (such as Morphe/Proteus) that rely on static, greedy pattern matching, MP-Manager leverages its integrated reverse-engineering toolchain:
 
-1. **Pre-Scan De-obfuscation:** Resolves encrypted string literals and reflection targets before scanning using [DexStringDecryptor.java](file:///home/deck/MP-Manager/app/src/main/java/io/github/abdurazaaqmohammed/feature/apk/DexStringDecryptor.java).
+1. **Pre-Scan De-obfuscation:** Resolves encrypted string literals and reflection targets before scanning using [DexStringDecryptor.java](file:///home/deck/MP-Manager/app/src/main/java/io/github/ap_manager/feature/apk/DexStringDecryptor.java).
 2. **Call-Graph & Taint Tracing:** Uses the "Trace to Method" engine in [SmaliSearchText.java](file:///home/deck/MP-Manager/app/src/main/java/modder/hub/dexeditor/utils/SmaliSearchText.java) to track callers and distinguish 1st-party code from 3rd-party tracking SDKs.
 3. **Invasiveness Risk Scoring:** Dynamically computes a 0–100 privacy risk score across four threat vectors.
 4. **Surgical Bytecode Mutation:** Mutates Dalvik bytecode in-memory via `dexlib2` without breaking register allocation or triggering ART `VerifyError`.
@@ -74,7 +74,7 @@ Each stage produces a verified, downloadable APK release so functionality can be
 ## Stage 1 Technical Specifications
 
 ### 1. `PrivacyBytecodeEngine`
-Located in `io.github.abdurazaaqmohammed.feature.apk.privacy`:
+Located in `io.github.ap_manager.feature.apk.privacy`:
 * **Log Stripping:**
   - Opcode target: `INVOKE_STATIC` / `INVOKE_STATIC_RANGE` to `Landroid/util/Log;->[vidwe|wtf|println](...)I`.
   - Action: Replace invoke with `NOP`. If followed by `MOVE_RESULT`, replace `move-result` with `const 0` using appropriate register width.

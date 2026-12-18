@@ -13,7 +13,7 @@ Implement the two-tier sanitization architecture (Standard Mode vs. Aggressive M
 ## Tasks
 
 - [ ] **Task 8: Dual-Mode Configuration & UI Metadata (`SanitizationMode`)**
-  - Step 1: Write failing unit test `SanitizationModeTest.java` in `app/src/test/java/io/github/abdurazaaqmohammed/feature/apk/privacy/`.
+  - Step 1: Write failing unit test `SanitizationModeTest.java` in `app/src/test/java/io/github/ap_manager/feature/apk/privacy/`.
   - Step 2: Verify test fails.
   - Step 3: Implement `SanitizationMode` enum and add mode presets (`standard()`, `aggressive()`) and flags to `PrivacyOptions.java`.
   - Step 4: Verify test passes.

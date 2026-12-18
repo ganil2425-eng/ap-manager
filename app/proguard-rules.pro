@@ -13,7 +13,7 @@
 # library or method is involved. Keep every class name and all first-party
 # method/field names; rename only third-party library members to break the run.
 -keepnames class *
--keepnames class io.github.abdurazaaqmohammed.** { *; }
+-keepnames class io.github.ap_manager.** { *; }
 -keepnames interface * { *; }
 -keepnames enum * { *; }
 -keep class android.content.** { *; }
@@ -40,19 +40,19 @@
 # the packs then die with NoClassDefFoundError / AbstractMethodError while
 # their entry class is being constructed. Keep the whole SDK surface that the
 # packs consume (debug builds never showed this because they skip R8).
--keep class io.github.abdurazaaqmohammed.plugins.api.** { *; }
--keep class io.github.abdurazaaqmohammed.plugins.ipc.** { *; }
--keep class io.github.abdurazaaqmohammed.plugins.ext.** { *; }
--keep class io.github.abdurazaaqmohammed.plugins.res.** { *; }
--keep class io.github.abdurazaaqmohammed.plugins.tools.common.** { *; }
--keep class io.github.abdurazaaqmohammed.domain.** { *; }
--keep class io.github.abdurazaaqmohammed.ui.UiFields { *; }
--keep class io.github.abdurazaaqmohammed.ui.views.ColorWheelView { *; }
--keep class io.github.abdurazaaqmohammed.utils.QrUtil { *; }
+-keep class io.github.ap_manager.plugins.api.** { *; }
+-keep class io.github.ap_manager.plugins.ipc.** { *; }
+-keep class io.github.ap_manager.plugins.ext.** { *; }
+-keep class io.github.ap_manager.plugins.res.** { *; }
+-keep class io.github.ap_manager.plugins.tools.common.** { *; }
+-keep class io.github.ap_manager.domain.** { *; }
+-keep class io.github.ap_manager.ui.UiFields { *; }
+-keep class io.github.ap_manager.ui.views.ColorWheelView { *; }
+-keep class io.github.ap_manager.utils.QrUtil { *; }
 # ToolPack.extensions() is a default interface method. D8 desugars it into
 # this companion class for minSdk 23; without it all packs fail when the host
 # calls pack.extensions() because the interface method is left abstract.
--keep class io.github.abdurazaaqmohammed.plugins.api.ToolPack$-CC { *; }
+-keep class io.github.ap_manager.plugins.api.ToolPack$-CC { *; }
 
 # First-party packs are compiled against material:1.12.0 (the version pinned
 # by the SDK / pack modules) and reference com.google.android.material.R$attr
@@ -70,8 +70,8 @@
 # Gson models: fields are read/written reflectively; shrinking would drop
 # them and silently lose stored user data.
 -keep class com.google.gson.reflect.TypeToken { *; }
--keep class io.github.abdurazaaqmohammed.feature.ftp.FtpProfile { *; }
--keep class io.github.abdurazaaqmohammed.feature.files.network.NetworkProfile { *; }
+-keep class io.github.ap_manager.feature.ftp.FtpProfile { *; }
+-keep class io.github.ap_manager.feature.files.network.NetworkProfile { *; }
 
 # JSch resolves SFTP algorithms and channel implementations by name.
 -keep class com.jcraft.jsch.** { *; }
@@ -96,11 +96,11 @@
     public <init>(net.engio.mbassy.subscription.SubscriptionContext);
 }
 -dontwarn javax.el.**
--keep class io.github.abdurazaaqmohammed.util.net.DnsManager$DnsProfile { *; }
--keep class io.github.abdurazaaqmohammed.util.io.RecycleBin$Meta { *; }
--keep class io.github.abdurazaaqmohammed.feature.apk.OverlayInjectorUtil$ToastOptions { *; }
--keep class io.github.abdurazaaqmohammed.feature.apk.OverlayInjectorUtil$DialogOptions { *; }
--keep class io.github.abdurazaaqmohammed.data.prefs.** { *; }
+-keep class io.github.ap_manager.util.net.DnsManager$DnsProfile { *; }
+-keep class io.github.ap_manager.util.io.RecycleBin$Meta { *; }
+-keep class io.github.ap_manager.feature.apk.OverlayInjectorUtil$ToastOptions { *; }
+-keep class io.github.ap_manager.feature.apk.OverlayInjectorUtil$DialogOptions { *; }
+-keep class io.github.ap_manager.data.prefs.** { *; }
 -keep class modder.hub.dexeditor.utils.EditorPositionManager$Position { *; }
 
 # Compile-time-only references from vendored jars (bin.zip inner-class
@@ -227,13 +227,13 @@
 # Renaming these classes (or their native methods) makes the VM look up
 # Java_<mangled> symbols that do not exist -> UnsatisfiedLinkError.
 -keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }
--keep class io.github.abdurazaaqmohammed.utils.JpegtranJni { *; }
+-keep class io.github.ap_manager.utils.JpegtranJni { *; }
 -keep class io.github.abdurazaaqmohammed.utils.ZstdBridge { *; }
 -keep class io.github.abdurazaaqmohammed.util.archive.Aapt2Jni { *; }
 # AAPT2 profiles are stored as JSON by Gson.
--keep class io.github.abdurazaaqmohammed.feature.apk.Aapt2Profile { *; }
--keep class io.github.abdurazaaqmohammed.ui.editor.IndentGuideCodeEditor { *; }
--keep class io.github.abdurazaaqmohammed.ui.editor.IndentGuideCodeEditor$IndentGuideRenderer { *; }
+-keep class io.github.ap_manager.feature.apk.Aapt2Profile { *; }
+-keep class io.github.ap_manager.ui.editor.IndentGuideCodeEditor { *; }
+-keep class io.github.ap_manager.ui.editor.IndentGuideCodeEditor$IndentGuideRenderer { *; }
 -keep class com.caverock.androidsvg.** { *; }
 -keep class org.videolan.libvlc.** { *; }
 # CodecPackManager sets the pinned binding's native-load latch after absolute-path

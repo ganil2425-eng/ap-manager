@@ -3,12 +3,12 @@ plugins {
     id 'maven-publish'
 }
 
-// Published coordinate: io.github.abdurazaaqmohammed:mpmanager-plugin-sdk:1.0.0
-group = 'io.github.abdurazaaqmohammed'
+// Published coordinate: io.github.ap_manager:mpmanager-plugin-sdk:1.0.0
+group = 'io.github.ap_manager'
 version = '1.0.0'
 
 android {
-    namespace 'io.github.abdurazaaqmohammed.plugin_sdk'
+    namespace 'io.github.ap_manager.plugin_sdk'
     compileSdk 36
 
     defaultConfig {
@@ -44,7 +44,7 @@ afterEvaluate {
     publishing {
         publications {
             release(MavenPublication) {
-                groupId = 'io.github.abdurazaaqmohammed'
+                groupId = 'io.github.ap_manager'
                 artifactId = 'mpmanager-plugin-sdk'
                 version = '1.0.0'
                 from components.release

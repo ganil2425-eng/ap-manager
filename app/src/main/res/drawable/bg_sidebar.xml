@@ -6,6 +6,6 @@
         android:width="1dp"
         android:color="?attr/colorOutlineVariant" />
     <corners
-        android:topRightRadius="18dp"
-        android:bottomRightRadius="18dp" />
+        android:topRightRadius="12dp"
+        android:bottomRightRadius="12dp" />
 </shape>

@@ -1405,46 +1405,9 @@ public class ClassTree {
     }
 
     public List<TreeNode> buildFullTree() {
-        Map<String, TreeNode> allNodes = new HashMap<>();
-        List<TreeNode> roots = new ArrayList<>();
-
         List<String> sortedKeys = new ArrayList<>(classMap.keySet());
         Collections.sort(sortedKeys);
-
-        for (String type : sortedKeys) {
-            String[] parts = type.split("/");
-            TreeNode parent = null;
-            String pathStr = "";
-
-            for (int i = 0; i < parts.length; i++) {
-                String part = parts[i];
-                if (pathStr.isEmpty()) {
-                    pathStr = part;
-                } else {
-                    pathStr = pathStr + "/" + part;
-                }
-                boolean isLast = (i == parts.length - 1);
-
-                TreeNode node = allNodes.get(pathStr);
-                if (node == null) {
-                    node = new TreeNode(part, pathStr, i, !isLast);
-                    allNodes.put(pathStr, node);
-                    if (parent == null) {
-                        roots.add(node);
-                    } else {
-                        parent.addChild(node);
-                    }
-                } else {
-                    if (!isLast) {
-                        node.setDirectory(true);
-                    }
-                }
-                parent = node;
-            }
-        }
-        sortNodes(roots);
-        compactTree(roots);
-        return roots;
+        return buildTreeFromSortedKeys(sortedKeys);
     }
 
     public Map<String, String> getPendingSmaliMap() {
@@ -1452,40 +1415,42 @@ public class ClassTree {
     }
 
     public List<TreeNode> buildEditedFullTree() {
-        Map<String, TreeNode> allNodes = new HashMap<>();
-        List<TreeNode> roots = new ArrayList<>();
-
         List<String> editedClasses = new ArrayList<>();
         for (HashSet<String> classes : editedClassMap.values()) {
             editedClasses.addAll(classes);
         }
         Collections.sort(editedClasses);
+        return buildTreeFromSortedKeys(editedClasses);
+    }
 
-        for (String type : editedClasses) {
-            String[] parts = type.split("/");
+    private List<TreeNode> buildTreeFromSortedKeys(List<String> sortedKeys) {
+        Map<String, TreeNode> allNodes = new HashMap<>(Math.max(16, (int) (sortedKeys.size() / 0.75f)));
+        List<TreeNode> roots = new ArrayList<>();
+        for (String type : sortedKeys) {
+            int len = type.length();
             TreeNode parent = null;
-            String pathStr = "";
-
-            for (int i = 0; i < parts.length; i++) {
-                String part = parts[i];
-                pathStr = pathStr.isEmpty() ? part : pathStr + "/" + part;
-                boolean isLast = (i == parts.length - 1);
+            int start = 0;
+            int depth = 0;
+            while (start <= len) {
+                int slash = type.indexOf('/', start);
+                boolean isLast = (slash == -1);
+                int end = isLast ? len : slash;
+                String part = type.substring(start, end);
+                String pathStr = isLast ? type : type.substring(0, end);
 
                 TreeNode node = allNodes.get(pathStr);
                 if (node == null) {
-                    node = new TreeNode(part, pathStr, i, !isLast);
+                    node = new TreeNode(part, pathStr, depth, !isLast);
                     allNodes.put(pathStr, node);
-                    if (parent == null) {
-                        roots.add(node);
-                    } else {
-                        parent.addChild(node);
-                    }
-                } else {
-                    if (!isLast) {
-                        node.setDirectory(true);
-                    }
+                    if (parent == null) roots.add(node);
+                    else parent.addChild(node);
+                } else if (!isLast) {
+                    node.setDirectory(true);
                 }
                 parent = node;
+                if (isLast) break;
+                start = slash + 1;
+                depth++;
             }
         }
         sortNodes(roots);

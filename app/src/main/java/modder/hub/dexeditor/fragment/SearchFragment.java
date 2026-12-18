@@ -97,11 +97,11 @@ import com.android.tools.smali.dexlib2.iface.value.*;
 import com.android.tools.smali.dexlib2.dexbacked.*;
 
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.ui.UiFields;
-import io.github.abdurazaaqmohammed.util.io.CopyUtil;
-import io.github.abdurazaaqmohammed.ui.common.util.KeyboardUtil;
-import io.github.abdurazaaqmohammed.data.prefs.SearchHistoryDropdown;
-import io.github.abdurazaaqmohammed.data.prefs.SearchHistoryHelper;
+import io.github.ap_manager.ui.UiFields;
+import io.github.ap_manager.util.io.CopyUtil;
+import io.github.ap_manager.ui.common.util.KeyboardUtil;
+import io.github.ap_manager.data.prefs.SearchHistoryDropdown;
+import io.github.ap_manager.data.prefs.SearchHistoryHelper;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 import modder.hub.dexeditor.activity.DexEditorActivity;
 import modder.hub.dexeditor.adapter.TreeAdapter;
@@ -115,8 +115,8 @@ import modder.hub.dexeditor.utils.TreeHelper;
 import modder.hub.dexeditor.utils.SmaliSearchText;
 import modder.hub.dexeditor.views.AlertProgress;
 import modder.hub.dexeditor.views.FastScrollerRecyclerView;
-import io.github.abdurazaaqmohammed.ui.editor.UnifiedEditorFragment;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.ap_manager.ui.editor.UnifiedEditorFragment;
+import io.github.ap_manager.util.misc.AppExecutors;
 
 // Author : @developer-krushna
 // Got some LOGICS from AI but thought , idea other resources copied from mt manager interface

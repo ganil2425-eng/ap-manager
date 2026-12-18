@@ -69,16 +69,16 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemePackEditorColors;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.plugins.ext.CodeEditorHandle;
-import io.github.abdurazaaqmohammed.plugins.ext.EditorAction;
-import io.github.abdurazaaqmohammed.plugins.ext.ExtensionIcons;
-import io.github.abdurazaaqmohammed.plugins.ext.ExtensionRegistry;
-import io.github.abdurazaaqmohammed.plugins.ipc.ExternalActions;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginThemeRequests;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginTrust;
+import io.github.ap_manager.ui.common.theme.ThemePackEditorColors;
+import io.github.ap_manager.ui.common.theme.ThemeRegistry;
+import io.github.ap_manager.plugins.ext.CodeEditorHandle;
+import io.github.ap_manager.plugins.ext.EditorAction;
+import io.github.ap_manager.plugins.ext.ExtensionIcons;
+import io.github.ap_manager.plugins.ext.ExtensionRegistry;
+import io.github.ap_manager.plugins.ipc.ExternalActions;
+import io.github.ap_manager.plugins.ipc.PluginContracts;
+import io.github.ap_manager.plugins.ipc.PluginThemeRequests;
+import io.github.ap_manager.plugins.ipc.PluginTrust;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 import modder.hub.dexeditor.activity.*;
 

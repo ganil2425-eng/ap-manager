@@ -40,7 +40,8 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 
-import io.github.abdurazaaqmohammed.util.io.CopyUtil;
+import io.github.ap_manager.util.io.CopyUtil;
+import io.github.ap_manager.util.nativecore.RustFastCore;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 import modder.hub.dexeditor.views.AlertCircularProgress;
 
@@ -58,7 +59,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.ap_manager.util.misc.AppExecutors;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -106,7 +107,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import modder.hub.dexeditor.GraphDot.DrawFlowDiagram;
 import modder.hub.dexeditor.GraphDot.Method;
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
+import io.github.ap_manager.ui.common.util.DialogUtil;
 import modder.hub.dexeditor.activity.AIOverViewActivity;
 import modder.hub.dexeditor.activity.DexEditorActivity;
 import modder.hub.dexeditor.smali.SharedSmaliUtils;
@@ -119,7 +120,7 @@ import modder.hub.dexeditor.smali.SmaliHelper;
 import modder.hub.dexeditor.utils.DexUsageHelper;
 import modder.hub.dexeditor.utils.ViewAnimationHelper;
 import modder.hub.dexeditor.views.FastScrollerRecyclerView;
-import io.github.abdurazaaqmohammed.ui.editor.UnifiedEditorFragment;
+import io.github.ap_manager.ui.editor.UnifiedEditorFragment;
 
 /*
 Author @developer-krushna
@@ -1518,24 +1519,38 @@ public class SmaliMethodFieldListFragment extends DialogFragment {
             });
 
             try {
-                ArrayList<String> methodList = new ArrayList<>();
-                methodList.add(methodName);
-                DrawFlowDiagram drawFlowDiagram = new DrawFlowDiagram(smaliFilePath, methodList.toArray(new String[0]));
-                drawFlowDiagram.run();
-
+                String fallbackSmali = null;
+                if (activity instanceof DexEditorActivity dexAct) {
+                    String cleaned = SmaliHelper.smali2OnlySlash(fullClassName);
+                    DexEditorActivity.EditorTab curTab = dexAct.getTabForClassName(cleaned);
+                    if (curTab != null && curTab.content != null && !curTab.content.isEmpty()) {
+                        fallbackSmali = curTab.content;
+                    }
+                }
+                String fastDot = RustFastCore.buildSmaliFlowDot(smaliFilePath, fallbackSmali, methodName);
+                if (fastDot == null) {
+                    ArrayList<String> methodList = new ArrayList<>();
+                    methodList.add(methodName);
+                    DrawFlowDiagram drawFlowDiagram = new DrawFlowDiagram(smaliFilePath, methodList.toArray(new String[0]));
+                    drawFlowDiagram.run();
+                    for (Method method : drawFlowDiagram.getClassInSmali().getMethodDict().values()) {
+                        fastDot = drawFlowDiagram.drawMethodFlowDiagram(method);
+                        if (fastDot != null && !fastDot.isEmpty()) break;
+                    }
+                }
+                final String finalDot = fastDot;
                 AppExecutors.runOnUiIfAlive(activity, () -> {
                     finished.set(true);
                     dismissProgressSafe(pd);
-
-                    for (Method method : drawFlowDiagram.getClassInSmali().getMethodDict().values()) {
-                        final String dotDiagram = drawFlowDiagram.drawMethodFlowDiagram(method);
-
-                        if (activity instanceof DexEditorActivity) {
-                            String cleanedClassName = SmaliHelper.smali2OnlySlash(fullClassName);
-                            String title = SmaliHelper.extractSimpleName(fullClassName) + "." + _getTextBefore(methodName, "(");
-                            String subtitle = "(" + _getTextAfter(methodName, "(");
-                            ((DexEditorActivity) activity).addTab(cleanedClassName, title, subtitle, dotDiagram, 2);
-                        }
+                    if (finalDot == null || finalDot.isEmpty()) {
+                        Extensions.showMessage(activity, "No instructions found for flowchart");
+                        return;
+                    }
+                    if (activity instanceof DexEditorActivity) {
+                        String cleanedClassName = SmaliHelper.smali2OnlySlash(fullClassName);
+                        String title = SmaliHelper.extractSimpleName(fullClassName) + "." + _getTextBefore(methodName, "(");
+                        String subtitle = "(" + _getTextAfter(methodName, "(");
+                        ((DexEditorActivity) activity).addTab(cleanedClassName, title, subtitle, finalDot, 2);
                     }
                 });
             } catch (final Throwable t) {

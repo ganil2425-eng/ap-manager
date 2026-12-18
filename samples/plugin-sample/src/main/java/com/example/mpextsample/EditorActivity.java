@@ -7,7 +7,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
+import io.github.ap_manager.plugins.ipc.PluginContracts;
 
 /** Sample ACTION_EDITOR target: edits text, returns a replacement. */
 public class EditorActivity extends Activity {

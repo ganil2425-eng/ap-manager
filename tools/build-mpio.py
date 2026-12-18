@@ -3,6 +3,7 @@
 
 import argparse
 import os
+import sys
 from pathlib import Path
 import shutil
 import subprocess
@@ -69,7 +70,7 @@ def main():
         parser.error("--ndk or ANDROID_NDK_HOME/ANDROID_HOME is required")
 
     prebuilts = ndk / "toolchains/llvm/prebuilt"
-    host = "windows-x86_64" if os.name == "nt" else "darwin-x86_64" if os.sys.platform == "darwin" else "linux-x86_64"
+    host = "windows-x86_64" if os.name == "nt" else "darwin-x86_64" if sys.platform == "darwin" else "linux-x86_64"
     clang = prebuilts / host / "bin" / ("clang.exe" if os.name == "nt" else "clang")
     if not clang.is_file():
         parser.error(f"clang compiler not found at {clang}")

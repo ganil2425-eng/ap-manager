@@ -24,7 +24,7 @@ dependencyResolutionManagement {
         // resolved from mavenLocal (./gradlew -p plugin-sdk publishToMavenLocal).
         mavenLocal {
             content {
-                includeGroup 'io.github.abdurazaaqmohammed'
+                includeGroup 'io.github.ap_manager'
             }
         }
     }
@@ -33,7 +33,7 @@ dependencyResolutionManagement {
 rootProject.name = 'mp-plugin-template'
 
 // Optional: build against local SDK sources instead of the published
-// artifact. Substitutes io.github.abdurazaaqmohammed:mpmanager-plugin-sdk
+// artifact. Substitutes io.github.ap_manager:mpmanager-plugin-sdk
 // with the plugin-sdk build:
 //   ./gradlew assembleDebug -PmpPluginSdk=/abs/path/to/MP-Manager/plugin-sdk
 def sdkProp = providers.gradleProperty('mpPluginSdk').orElse('').get()
@@ -53,7 +53,7 @@ if (!sdkProp.trim().isEmpty()) {
                 "mpPluginSdk: expected a directory with settings.gradle(.kts): ${sdkProp}")
     }
     // The SDK build's root project is named mpmanager-plugin-sdk and declares
-    // group io.github.abdurazaaqmohammed, so the default composite
+    // group io.github.ap_manager, so the default composite
     // substitution maps the dependency below onto the local SDK sources.
     includeBuild(canonical)
 }

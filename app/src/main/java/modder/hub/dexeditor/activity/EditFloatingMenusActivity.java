@@ -53,10 +53,10 @@ import java.util.HashMap;
 import java.util.Objects;
 
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.plugins.ext.EditorAction;
-import io.github.abdurazaaqmohammed.plugins.ext.ExtensionRegistry;
-import io.github.abdurazaaqmohammed.plugins.ipc.ExternalActions;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
+import io.github.ap_manager.plugins.ext.EditorAction;
+import io.github.ap_manager.plugins.ext.ExtensionRegistry;
+import io.github.ap_manager.plugins.ipc.ExternalActions;
+import io.github.ap_manager.ui.common.base.BaseActivity;
 import modder.hub.dexeditor.updateSoraMenu.ItemMoveCallback;
 import modder.hub.dexeditor.updateSoraMenu.RecyclerViewAdapter;
 import modder.hub.dexeditor.updateSoraMenu.StartDragListener;

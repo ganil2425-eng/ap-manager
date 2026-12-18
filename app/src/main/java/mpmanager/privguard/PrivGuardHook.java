@@ -5,6 +5,8 @@ import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.net.wifi.ScanResult;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,7 +16,9 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -170,6 +174,100 @@ public final class PrivGuardHook {
             }
         }
         return null;
+    }
+
+    public static void safeEnforcePermission(Context ctx, String perm, int pid, int uid, String message) {
+        if (fakeGrant && isPermissionBlocked(perm)) {
+            return;
+        }
+        if (ctx != null && perm != null) {
+            ctx.enforcePermission(perm, pid, uid, message);
+        }
+    }
+
+    public static void safeEnforceCallingOrSelfPermission(Context ctx, String perm, String message) {
+        if (fakeGrant && isPermissionBlocked(perm)) {
+            return;
+        }
+        if (ctx != null && perm != null) {
+            ctx.enforceCallingOrSelfPermission(perm, message);
+        }
+    }
+
+    public static void safeRequestSingleUpdate(LocationManager lm, String provider,
+                                               LocationListener listener, Looper looper) {
+        if (blockLocation) {
+            dispatchMockUpdate(listener, provider);
+            return;
+        }
+        if (lm == null || listener == null) return;
+        try {
+            lm.requestSingleUpdate(provider, listener, looper);
+        } catch (SecurityException se) {
+            dispatchMockUpdate(listener, provider);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static Object safeFusedCurrentLocation(Object fusedClient, Object arg1, Object token) {
+        if (blockLocation) {
+            return completedTaskWith(buildMockLocation("fused"));
+        }
+        return null;
+    }
+
+    public static Object safeFusedRequestLocationUpdates(Object fusedClient, Object req,
+                                                         Object callback, Looper looper) {
+        if (blockLocation) {
+            dispatchFusedCallbackMock(callback);
+            return completedTaskWith(null);
+        }
+        return completedTaskWith(null);
+    }
+
+    public static List<ScanResult> safeWifiScanResults(WifiManager wm) {
+        if (blockLocation || wm == null) {
+            return Collections.emptyList();
+        }
+        try {
+            List<ScanResult> real = wm.getScanResults();
+            return real != null ? real : Collections.<ScanResult>emptyList();
+        } catch (SecurityException se) {
+            return Collections.emptyList();
+        } catch (Throwable ignored) {
+            return Collections.emptyList();
+        }
+    }
+
+    private static Object completedTaskWith(Object result) {
+        try {
+            Class<?> tasksCls = Class.forName("com.google.android.gms.tasks.Tasks");
+            Method forResult = tasksCls.getMethod("forResult", Object.class);
+            return forResult.invoke(null, result);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static void dispatchFusedCallbackMock(final Object callback) {
+        if (callback == null) return;
+        try {
+            final Location mock = buildMockLocation("fused");
+            new Handler(Looper.getMainLooper()).post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Class<?> lrClass = Class.forName("com.google.android.gms.location.LocationResult");
+                        Method createMethod = lrClass.getMethod("create", List.class);
+                        Object lr = createMethod.invoke(null, Collections.singletonList(mock));
+                        Method onResult = callback.getClass().getMethod("onLocationResult", lrClass);
+                        onResult.invoke(callback, lr);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void dispatchMockUpdate(final LocationListener listener, final String provider) {

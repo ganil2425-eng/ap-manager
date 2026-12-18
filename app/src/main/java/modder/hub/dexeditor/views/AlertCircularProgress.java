@@ -62,6 +62,7 @@ public class AlertCircularProgress {
     private final Handler uiHandler;
     private OnCancelListener cancelListener;
     private long lastBackPressTime = 0;
+    private volatile boolean dismissed = false;
     private static final long DOUBLE_PRESS_INTERVAL = 2000;
 
     public interface OnCancelListener {
@@ -115,10 +116,14 @@ public class AlertCircularProgress {
     }
 
     public void show() {
+        dismissed = false;
         uiHandler.post(new ShowRunnable(this));
     }
 
     public void dismiss() {
+        dismissed = true;
+        // Cancel any pending ShowRunnable so fast background tasks never pop up an un-dismissed spinner.
+        uiHandler.removeCallbacksAndMessages(null);
         uiHandler.post(new DismissRunnable(this));
     }
 
@@ -175,7 +180,7 @@ public class AlertCircularProgress {
 
         @Override
         public void run() {
-            if (!dialog.activity.isFinishing() && !dialog.activity.isDestroyed()) {
+            if (!dialog.dismissed && !dialog.activity.isFinishing() && !dialog.activity.isDestroyed()) {
                 dialog.alertDialog.show();
             }
         }

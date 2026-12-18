@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'io.github.abdurazaaqmohammed.packs.math'
+    namespace 'io.github.ap_manager.packs.math'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'io.github.abdurazaaqmohammed.packs.math'
+        applicationId 'io.github.ap_manager.packs.math'
         minSdk 19
         versionCode 1
         versionName '1.0'

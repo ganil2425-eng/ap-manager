@@ -1,7 +1,7 @@
 package io.github.abdurazaaqmohammed.utils;
 
-import io.github.abdurazaaqmohammed.util.archive.MpZstdInputStream;
-import io.github.abdurazaaqmohammed.util.archive.MpZstdOutputStream;
+import io.github.ap_manager.util.archive.MpZstdInputStream;
+import io.github.ap_manager.util.archive.MpZstdOutputStream;
 
 /**
  * JNI entry points into the vendored zstd library (libmp_zstd.so). Streaming

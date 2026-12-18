@@ -98,12 +98,12 @@ import java.util.Date;
 import java.util.Random;
 
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
-import io.github.abdurazaaqmohammed.util.io.ProgressManager;
-import io.github.abdurazaaqmohammed.util.misc.ErrorUtil;
-import io.github.abdurazaaqmohammed.util.io.FileUtils;
-import io.github.abdurazaaqmohammed.util.hash.PasswordEncryptor;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.ap_manager.data.prefs.UiPrefs;
+import io.github.ap_manager.util.io.ProgressManager;
+import io.github.ap_manager.util.misc.ErrorUtil;
+import io.github.ap_manager.util.io.FileUtils;
+import io.github.ap_manager.util.hash.PasswordEncryptor;
+import io.github.ap_manager.util.misc.AppExecutors;
 
 public class KeyStoreMakerDialog extends DialogFragment {
 

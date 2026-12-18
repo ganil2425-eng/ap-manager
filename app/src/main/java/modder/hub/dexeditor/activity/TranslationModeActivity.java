@@ -61,21 +61,21 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.data.prefs.MinimizedEditors;
-import io.github.abdurazaaqmohammed.feature.apk.ArscData;
-import io.github.abdurazaaqmohammed.feature.translation.ArscTranslationActivity;
-import io.github.abdurazaaqmohammed.feature.translation.ArscTranslationEngine;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.feature.translation.DictionaryUiHelper;
-import io.github.abdurazaaqmohammed.feature.translation.JsonTranslationEngine;
-import io.github.abdurazaaqmohammed.ui.UiFields;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
-import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
-import io.github.abdurazaaqmohammed.ui.common.util.PopupMenus;
-import io.github.abdurazaaqmohammed.ui.editor.DexEditorSession;
-import io.github.abdurazaaqmohammed.ui.editor.EditorLongPressHints;
-import io.github.abdurazaaqmohammed.util.io.ProgressManager;
-import io.github.abdurazaaqmohammed.data.prefs.SearchHistoryHelper;
+import io.github.ap_manager.data.prefs.MinimizedEditors;
+import io.github.ap_manager.feature.apk.ArscData;
+import io.github.ap_manager.feature.translation.ArscTranslationActivity;
+import io.github.ap_manager.feature.translation.ArscTranslationEngine;
+import io.github.ap_manager.ui.common.theme.ThemeRegistry;
+import io.github.ap_manager.feature.translation.DictionaryUiHelper;
+import io.github.ap_manager.feature.translation.JsonTranslationEngine;
+import io.github.ap_manager.ui.UiFields;
+import io.github.ap_manager.ui.common.base.BaseActivity;
+import io.github.ap_manager.ui.common.util.DialogUtil;
+import io.github.ap_manager.ui.common.util.PopupMenus;
+import io.github.ap_manager.ui.editor.DexEditorSession;
+import io.github.ap_manager.ui.editor.EditorLongPressHints;
+import io.github.ap_manager.util.io.ProgressManager;
+import io.github.ap_manager.data.prefs.SearchHistoryHelper;
 import io.github.codehasan.colorpicker.extensions.Extensions;
 import modder.hub.dexeditor.adapter.StringAdapter;
 import modder.hub.dexeditor.smali.SharedSmaliUtils;
@@ -83,7 +83,7 @@ import modder.hub.dexeditor.utils.AutoTranslateClient;
 import modder.hub.dexeditor.utils.ClassTree;
 import modder.hub.dexeditor.utils.SavedDictionaryHelper;
 import modder.hub.dexeditor.views.FastScrollerRecyclerView;
-import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.ap_manager.util.misc.AppExecutors;
 
 /**
  * Standalone MT-Manager-style DEX and JSON translation mode: a two-column
@@ -1327,7 +1327,7 @@ public class TranslationModeActivity extends BaseActivity {
                     fos.write(applied.jsonText.getBytes(StandardCharsets.UTF_8));
                 }
                 dirty = false;
-                io.github.abdurazaaqmohammed.ui.editor.UnifiedEditorFragment
+                io.github.ap_manager.ui.editor.UnifiedEditorFragment
                         .deliverCompletedJsonTranslation(jsonTempPath, applied.jsonText);
                 AppExecutors.runOnUiIfAlive(TranslationModeActivity.this, () -> {
                     pm.dismiss();

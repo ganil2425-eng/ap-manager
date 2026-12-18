@@ -7,9 +7,9 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginRequests;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginTheme;
+import io.github.ap_manager.plugins.ipc.PluginContracts;
+import io.github.ap_manager.plugins.ipc.PluginRequests;
+import io.github.ap_manager.plugins.ipc.PluginTheme;
 
 /** ACTION_SIDEBAR_OPEN area: renders with the host theme, own process. */
 public class TemplateSidebarActivity extends Activity {

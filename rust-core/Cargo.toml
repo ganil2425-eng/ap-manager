@@ -1,0 +1,25 @@
+[package]
+name = "ap_fastcore"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "ap_fastcore"
+crate-type = ["cdylib"]
+
+[dependencies]
+crc32fast = "1.4"
+flate2 = { version = "1.0", default-features = false, features = ["rust_backend"] }
+jni = { version = "0.21", default-features = false }
+md-5 = "0.10"
+memchr = "2.7"
+memmap2 = "0.9"
+sha1 = "0.10"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

@@ -35,7 +35,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
+import io.github.ap_manager.ui.common.base.BaseActivity;
 import io.github.ratul.topactivity.App;
 import io.github.ratul.topactivity.extensions.ActivityExtensions;
 import io.github.ratul.topactivity.extensions.GenericExtensions;

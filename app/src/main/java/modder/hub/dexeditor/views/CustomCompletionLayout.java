@@ -52,8 +52,8 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
-import io.github.abdurazaaqmohammed.ui.common.util.Haptics;
+import io.github.ap_manager.ui.common.theme.ThemeRegistry;
+import io.github.ap_manager.ui.common.util.Haptics;
 import io.github.rosemoe.sora.widget.component.EditorAutoCompletion;
 import io.github.rosemoe.sora.widget.component.CompletionLayout;
 import io.github.rosemoe.sora.widget.schemes.EditorColorScheme;

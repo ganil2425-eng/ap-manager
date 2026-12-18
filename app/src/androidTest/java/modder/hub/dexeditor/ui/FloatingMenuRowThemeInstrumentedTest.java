@@ -33,9 +33,9 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
-import io.github.abdurazaaqmohammed.ui.common.theme.BuiltInThemes;
-import io.github.abdurazaaqmohammed.ui.common.theme.ThemeRegistry;
+import io.github.ap_manager.plugins.themes.ThemePacks;
+import io.github.ap_manager.ui.common.theme.BuiltInThemes;
+import io.github.ap_manager.ui.common.theme.ThemeRegistry;
 import modder.hub.dexeditor.activity.EditFloatingMenusActivity;
 
 /**

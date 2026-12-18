@@ -31,6 +31,6 @@ dependencyResolutionManagement {
 }
 
 // Matches the published artifact id so composite-build substitution by
-// group:name (io.github.abdurazaaqmohammed:mpmanager-plugin-sdk) also works
+// group:name (io.github.ap_manager:mpmanager-plugin-sdk) also works
 // when consumers include this build with -PmpPluginSdk=...
 rootProject.name = 'mpmanager-plugin-sdk'

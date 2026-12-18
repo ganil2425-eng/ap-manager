@@ -2,7 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
-apply from: rootProject.file('gradle/optional-codecs.gradle')
+def optionalCodecs = rootProject.file('gradle/optional-codecs.gradle')
+if (optionalCodecs.isFile()) {
+    apply from: optionalCodecs
+} else {
+    println "WARNING: gradle/optional-codecs.gradle not found - LibVLC codec bindings transform will be skipped."
+}
 
 android {
     compileSdk 37

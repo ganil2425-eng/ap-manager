@@ -1,7 +1,7 @@
 # Plugin smoke tests
 
 Use a debug host built with `-PeditorRegressionBuild` so it installs as
-`io.github.abdurazaaqmohammed.MPManager.editorregression`, not over a release or its
+`io.github.ap_manager.MPManager.editorregression`, not over a release or its
 user data. Use the normally installed plugin and theme samples with their own
 package IDs. This is a checklist, not a claim that every check has been executed.
 
@@ -113,7 +113,7 @@ With the sample installed and the isolated host:
 
 ```sh
 ./gradlew :app:connectedFullDebugAndroidTest -PeditorRegressionBuild \
-  -Pandroid.testInstrumentationRunnerArguments.class=io.github.abdurazaaqmohammed.plugins.ipc.PluginHooksInstrumentedTest
+  -Pandroid.testInstrumentationRunnerArguments.class=io.github.ap_manager.plugins.ipc.PluginHooksInstrumentedTest
 ```
 
 The automated plugin suites verified native discovery/consent, package-scoped

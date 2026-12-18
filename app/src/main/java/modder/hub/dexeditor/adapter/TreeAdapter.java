@@ -73,9 +73,9 @@ import java.util.Objects;
 import java.util.Set;
 
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.ui.common.util.Haptics;
-import io.github.abdurazaaqmohammed.ui.main.FileIconSpec;
-import io.github.abdurazaaqmohammed.util.io.CopyUtil;
+import io.github.ap_manager.ui.common.util.Haptics;
+import io.github.ap_manager.ui.main.FileIconSpec;
+import io.github.ap_manager.util.io.CopyUtil;
 import modder.hub.dexeditor.activity.DexEditorActivity;
 import modder.hub.dexeditor.model.TreeNode;
 import modder.hub.dexeditor.utils.TreeHelper;
@@ -208,6 +208,11 @@ public class TreeAdapter extends RecyclerView.Adapter<TreeAdapter.ViewHolder> {
         final List<TreeNode> oldList = new ArrayList<>(visibleNodes);
         visibleNodes.clear();
         addVisibleNodesRecursive(rootNodes, 0);
+
+        if (oldList.isEmpty() || oldList.size() > 3000 || visibleNodes.size() > 3000) {
+            notifyDataSetChanged();
+            return;
+        }
 
         DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
@@ -1131,14 +1136,15 @@ public class TreeAdapter extends RecyclerView.Adapter<TreeAdapter.ViewHolder> {
     private void collapseNode(TreeNode node, int position) {
         node.setExpanded(false);
         int nextPos = position + 1;
-        int count = 0;
-        while (nextPos < visibleNodes.size() && isDescendant(node, visibleNodes.get(nextPos))) {
-            visibleNodes.remove(nextPos);
-            count++;
+        int endPos = nextPos;
+        int size = visibleNodes.size();
+        while (endPos < size && isDescendant(node, visibleNodes.get(endPos))) {
+            endPos++;
         }
-
+        int count = endPos - nextPos;
         if (count > 0) {
-            notifyItemRangeRemoved(position + 1, count);
+            visibleNodes.subList(nextPos, endPos).clear();
+            notifyItemRangeRemoved(nextPos, count);
         }
     }
 

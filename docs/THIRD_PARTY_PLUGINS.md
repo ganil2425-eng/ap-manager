@@ -30,7 +30,7 @@ it is not needed by an artifact-based plugin build.
    The SDK coordinate is:
 
    ```groovy
-   implementation 'io.github.abdurazaaqmohammed:mpmanager-plugin-sdk:1.0.0'
+   implementation 'io.github.ap_manager:mpmanager-plugin-sdk:1.0.0'
    ```
 
    This repository configures local publication. That coordinate is **not a
@@ -105,19 +105,19 @@ file action looks like this:
 <activity android:name=".HashAction" android:exported="true"
           android:label="Hash file">
     <intent-filter>
-        <action android:name="io.github.abdurazaaqmohammed.MPManager.action.FILE_MENU" />
+        <action android:name="io.github.ap_manager.MPManager.action.FILE_MENU" />
         <category android:name="android.intent.category.DEFAULT" />
     </intent-filter>
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.PLUGIN_ID"
+    <meta-data android:name="io.github.ap_manager.MPManager.PLUGIN_ID"
                android:value="mypack.hash" />
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.TITLE"
+    <meta-data android:name="io.github.ap_manager.MPManager.TITLE"
                android:value="Hash file" />
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.FILE_MIME"
+    <meta-data android:name="io.github.ap_manager.MPManager.FILE_MIME"
                android:value="*/*" />
 </activity>
 ```
 
-The [wire contracts](../plugin-sdk/src/main/java/io/github/abdurazaaqmohammed/plugins/ipc/PluginContracts.java)
+The [wire contracts](../plugin-sdk/src/main/java/io/github/ap_manager/plugins/ipc/PluginContracts.java)
 retain all five original action strings and extras. The
 [working sample](../samples/plugin-sample/) demonstrates them.
 
@@ -158,14 +158,14 @@ The same action covers supported current and future points:
 <activity android:name=".HookActivity" android:exported="true"
           android:label="My plugin action">
     <intent-filter>
-        <action android:name="io.github.abdurazaaqmohammed.MPManager.action.HOOK" />
+        <action android:name="io.github.ap_manager.MPManager.action.HOOK" />
         <category android:name="android.intent.category.DEFAULT" />
     </intent-filter>
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.PLUGIN_ID"
+    <meta-data android:name="io.github.ap_manager.MPManager.PLUGIN_ID"
                android:value="mypack.action" />
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.CONTRACT_VERSION"
+    <meta-data android:name="io.github.ap_manager.MPManager.CONTRACT_VERSION"
                android:value="1" />
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.HOOKS"
+    <meta-data android:name="io.github.ap_manager.MPManager.HOOKS"
                android:value="toolbar.actions,filemenu.extra,dialog.elf.extra" />
 </activity>
 ```
@@ -202,11 +202,11 @@ fresh consent for it.
 ```xml
 <receiver android:name=".PluginEventReceiver" android:exported="true">
     <intent-filter>
-        <action android:name="io.github.abdurazaaqmohammed.MPManager.action.EVENT" />
+        <action android:name="io.github.ap_manager.MPManager.action.EVENT" />
     </intent-filter>
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.CONTRACT_VERSION"
+    <meta-data android:name="io.github.ap_manager.MPManager.CONTRACT_VERSION"
                android:value="1" />
-    <meta-data android:name="io.github.abdurazaaqmohammed.MPManager.HOOKS"
+    <meta-data android:name="io.github.ap_manager.MPManager.HOOKS"
                android:value="app.launch,file.opened,theme.changed" />
 </receiver>
 ```
@@ -283,11 +283,11 @@ provider authority metadata directly under `<application>`:
 <activity android:name=".ThemeInfoActivity" android:exported="true"
           android:excludeFromRecents="true">
     <intent-filter>
-        <action android:name="io.github.abdurazaaqmohammed.MPManager.action.THEME" />
+        <action android:name="io.github.ap_manager.MPManager.action.THEME" />
         <category android:name="android.intent.category.DEFAULT" />
     </intent-filter>
 </activity>
-<meta-data android:name="io.github.abdurazaaqmohammed.MPManager.THEME_PROVIDER"
+<meta-data android:name="io.github.ap_manager.MPManager.THEME_PROVIDER"
            android:value="com.example.mytheme.provider" />
 <provider android:name=".ThemeProvider" android:exported="true"
           android:authorities="com.example.mytheme.provider" />
@@ -372,7 +372,7 @@ detection, so updating it is a visible theme change.
 ### Colors, editor syntax, and coverage
 
 The canonical allowlist lives in
-[`ThemePackContracts`](../plugin-sdk/src/main/java/io/github/abdurazaaqmohammed/plugins/themes/ThemePackContracts.java).
+[`ThemePackContracts`](../plugin-sdk/src/main/java/io/github/ap_manager/plugins/themes/ThemePackContracts.java).
 Names are case/separator-insensitive. Material tokens map to **host-owned** color
 resources/styles. Android 11+ applies exact Material colors where the resource
 loader is available. Older devices retain their base Material palette and use the

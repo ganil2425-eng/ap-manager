@@ -49,7 +49,7 @@
     import java.util.regex.Pattern;
 
     import com.apmanager.app.R;
-    import io.github.abdurazaaqmohammed.ui.common.util.Haptics;
+    import io.github.ap_manager.ui.common.util.Haptics;
 
     /*
      * Author - @developer-krushna

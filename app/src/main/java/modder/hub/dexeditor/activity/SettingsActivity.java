@@ -44,7 +44,7 @@ import androidx.appcompat.widget.Toolbar;
 import java.util.Objects;
 
 import com.apmanager.app.R;
-import io.github.abdurazaaqmohammed.ui.common.base.BaseActivity;
+import io.github.ap_manager.ui.common.base.BaseActivity;
 import modder.hub.dexeditor.fragment.SettingsFragment;
 
 /*

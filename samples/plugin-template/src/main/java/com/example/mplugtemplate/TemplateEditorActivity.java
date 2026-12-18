@@ -8,8 +8,8 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginContracts;
-import io.github.abdurazaaqmohammed.plugins.ipc.PluginTheme;
+import io.github.ap_manager.plugins.ipc.PluginContracts;
+import io.github.ap_manager.plugins.ipc.PluginTheme;
 
 /** ACTION_EDITOR area: transforms the selection and returns the replacement. */
 public class TemplateEditorActivity extends Activity {
