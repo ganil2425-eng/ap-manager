@@ -1181,14 +1181,14 @@ public class TextActionWindow extends EditorTextActionWindow implements View.OnL
 		}
 		
 		if (domainPattern.matcher(text).matches()) {
-			String tld = text.substring(text.lastIndexOf('.') + 1).toLowerCase();
+			String tld = text.substring(text.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT);
 			return VALID_TLDS.contains(tld);
 		}
 		
-		if (text.toLowerCase().startsWith("www.")) {
+		if (text.toLowerCase(java.util.Locale.ROOT).startsWith("www.")) {
 			String rest = text.substring(4);
 			if (domainPattern.matcher(rest).matches()) {
-				String tld = rest.substring(rest.lastIndexOf('.') + 1).toLowerCase();
+				String tld = rest.substring(rest.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT);
 				return VALID_TLDS.contains(tld);
 			}
 		}
@@ -1202,13 +1202,13 @@ public class TextActionWindow extends EditorTextActionWindow implements View.OnL
 		}
 		
 		// If already starts with http:// or https://
-		if (text.toLowerCase().startsWith("http://") || 
-		text.toLowerCase().startsWith("https://")) {
+		if (text.toLowerCase(java.util.Locale.ROOT).startsWith("http://") || 
+		text.toLowerCase(java.util.Locale.ROOT).startsWith("https://")) {
 			return text;
 		}
 		
 		// If starts with www.
-		if (text.toLowerCase().startsWith("www.")) {
+		if (text.toLowerCase(java.util.Locale.ROOT).startsWith("www.")) {
 			return "http://" + text;
 		}
 		

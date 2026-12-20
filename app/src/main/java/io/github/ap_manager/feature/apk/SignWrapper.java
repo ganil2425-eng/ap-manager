@@ -469,7 +469,7 @@ public class SignWrapper {
     }
 
     private static boolean isPk8OrPemPath(String path) {
-        String lower = path.toLowerCase();
+        String lower = path.toLowerCase(java.util.Locale.ROOT);
         return lower.endsWith(PK8_EXT) || lower.endsWith(PEM_EXT);
     }
 

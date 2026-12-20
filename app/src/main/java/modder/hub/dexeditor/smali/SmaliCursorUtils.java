@@ -72,8 +72,57 @@ public class SmaliCursorUtils {
     private static int cachedLength = -1;
     private static MethodInfo cachedResult;
 
+    // Cache for the "cursor is not inside any method" result (header/field
+    // regions, gaps between methods, or a malformed file). The original cache
+    // above never reused a null result even for a dead-on repeat call, so a
+    // cursor sitting in e.g. a large .field block re-scanned from the cursor
+    // all the way to the start of the file (and often to EOF) on every single
+    // keystroke. These bounds are exclusive: the gap is known to be free of
+    // any ".method"/".end method" line strictly between them, so as long as
+    // the cursor stays inside it and its two boundary lines (when real, not
+    // start/end of file) still read as expected, the null result can be
+    // reused without rescanning. Integer.MIN_VALUE/MAX_VALUE sentinels make
+    // the range empty (never matches) when no such gap is safely cacheable.
+    private static int cachedGapLowerLine = Integer.MAX_VALUE;
+    private static int cachedGapUpperLine = Integer.MIN_VALUE;
+    private static int cachedGapLineCount = -1;
+
     private static boolean isCacheHit(CharSequence text, int cursorLine) {
         return cachedTextRef == text && cachedLine == cursorLine && cachedLength == text.length() && cachedResult != null;
+    }
+
+    /** Caches a "no enclosing method" result together with the gap it's valid across. */
+    private static MethodInfo cacheGapNull(CharSequence text, int cursorLine, int lineCount, int gapLower, int gapUpper) {
+        cachedTextRef = text;
+        cachedLine = cursorLine;
+        cachedLength = text.length();
+        cachedResult = null;
+        cachedGapLowerLine = gapLower;
+        cachedGapUpperLine = gapUpper;
+        cachedGapLineCount = lineCount;
+        return null;
+    }
+
+    /** Caches a "no enclosing method" result that isn't safe to reuse across other cursor lines. */
+    private static MethodInfo cacheUncacheableNull(CharSequence text, int cursorLine) {
+        cachedTextRef = text;
+        cachedLine = cursorLine;
+        cachedLength = text.length();
+        cachedResult = null;
+        cachedGapLowerLine = Integer.MAX_VALUE;
+        cachedGapUpperLine = Integer.MIN_VALUE;
+        cachedGapLineCount = -1;
+        return null;
+    }
+
+    /** Scans forward for the next ".method " line, or returns lineCount if there isn't one. */
+    private static int findNextMethodLine(CharSequence text, int fromLineInclusive, int lineCount) {
+        for (int k = Math.max(0, fromLineInclusive); k < lineCount; k++) {
+            String l = getLine(text, k);
+            if (l == null) break;
+            if (l.trim().startsWith(".method ")) return k;
+        }
+        return lineCount;
     }
 
     public static String getCurrentMethodOrFieldName(CharSequence text, int cursorLine) {
@@ -90,7 +139,6 @@ public class SmaliCursorUtils {
         if (isCacheHit(text, cursorLine)) {
             return cachedResult;
         }
-        MethodInfo info = new MethodInfo();
         int lineCount = getLineCount(text);
         if (cursorLine < 0 || cursorLine >= lineCount) {
             cachedTextRef = text;
@@ -100,6 +148,51 @@ public class SmaliCursorUtils {
             return null;
         }
 
+        // Fast path: the cache above only hits when nothing at all changed, so
+        // every keystroke (which changes text.length()) used to fall through to
+        // the full upward+downward scan below, which is O(file size) whenever
+        // the cursor sits outside a small method (header/fields region, or a
+        // malformed file missing ".end method") - that's what made typing in
+        // large smali files lag. Typing inside a method body never changes
+        // which method the cursor is in, so reuse the previous result as long
+        // as the cursor is still inside its line range and its two boundary
+        // lines still read as ".method"/".end method" (cheap: two line reads,
+        // vs. a scan of the whole file). Falls through to the full, always-
+        // correct scan whenever that quick check doesn't hold.
+        if (cachedTextRef == text && cachedResult != null
+                && cachedResult.startLine >= 0 && cachedResult.endLine < lineCount
+                && cursorLine >= cachedResult.startLine && cursorLine <= cachedResult.endLine) {
+            String startLine = getLine(text, cachedResult.startLine);
+            String endLine = getLine(text, cachedResult.endLine);
+            if (startLine != null && startLine.trim().startsWith(".method ")
+                    && endLine != null && endLine.trim().startsWith(".end method")) {
+                cachedLine = cursorLine;
+                cachedLength = text.length();
+                return cachedResult;
+            }
+        }
+
+        // Fast path: reuse a cached "not inside any method" result the same
+        // way, for the header/field-region/between-methods case. See
+        // cacheGapNull()'s field comment for why this matters.
+        if (cachedTextRef == text && cachedResult == null
+                && lineCount == cachedGapLineCount
+                && cursorLine > cachedGapLowerLine && cursorLine < cachedGapUpperLine) {
+            String curLine = getLine(text, cursorLine);
+            String curTrimmed = curLine != null ? curLine.trim() : "";
+            boolean selfOk = !curTrimmed.startsWith(".method ") && !curTrimmed.startsWith(".end method");
+            boolean lowerOk = cachedGapLowerLine < 0
+                    || (getLine(text, cachedGapLowerLine) != null && getLine(text, cachedGapLowerLine).trim().startsWith(".end method"));
+            boolean upperOk = cachedGapUpperLine >= lineCount
+                    || (getLine(text, cachedGapUpperLine) != null && getLine(text, cachedGapUpperLine).trim().startsWith(".method "));
+            if (selfOk && lowerOk && upperOk) {
+                cachedLine = cursorLine;
+                cachedLength = text.length();
+                return null;
+            }
+        }
+
+        MethodInfo info = new MethodInfo();
         // Search upwards for .method
         for (int i = cursorLine; i >= 0; i--) {
             String line = getLine(text, i);
@@ -108,7 +201,7 @@ public class SmaliCursorUtils {
             if (trimmed.startsWith(".method ")) {
                 info.startLine = i;
                 info.signature = trimmed;
-                
+
                 String[] tokens = trimmed.split("\\s+");
                 if (tokens.length > 0) {
                     String methodNamePart = tokens[tokens.length - 1];
@@ -123,22 +216,16 @@ public class SmaliCursorUtils {
             }
             // If we hit another .end method while going up, we are not inside a method
             if (i < cursorLine && trimmed.startsWith(".end method")) {
-                cachedTextRef = text;
-                cachedLine = cursorLine;
-                cachedLength = text.length();
-                cachedResult = null;
-                return null;
+                int gapUpper = findNextMethodLine(text, cursorLine + 1, lineCount);
+                return cacheGapNull(text, cursorLine, lineCount, i, gapUpper);
             }
         }
-        
+
         if (info.startLine == -1) {
-            cachedTextRef = text;
-            cachedLine = cursorLine;
-            cachedLength = text.length();
-            cachedResult = null;
-            return null;
+            int gapUpper = findNextMethodLine(text, cursorLine + 1, lineCount);
+            return cacheGapNull(text, cursorLine, lineCount, -1, gapUpper);
         }
-        
+
         // Search downwards for .end method
         for (int j = info.startLine + 1; j < lineCount; j++) {
             String line = getLine(text, j);
@@ -154,17 +241,17 @@ public class SmaliCursorUtils {
                     cachedResult = info;
                     return info;
                 }
-                break;
+                // Cursor is past this method's end: a cacheable gap bounded
+                // below by this .end method line.
+                int gapUpper = findNextMethodLine(text, j + 1, lineCount);
+                return cacheGapNull(text, cursorLine, lineCount, j, gapUpper);
             }
-            // Safety: if we hit another .method while going down, the method was never closed
+            // Safety: if we hit another .method while going down, the method was never closed.
+            // We don't reliably know where this malformed method "ends", so don't cache a gap.
             if (trimmed.startsWith(".method ")) break;
         }
-        
-        cachedTextRef = text;
-        cachedLine = cursorLine;
-        cachedLength = text.length();
-        cachedResult = null;
-        return null;
+
+        return cacheUncacheableNull(text, cursorLine);
     }
     
     @SuppressLint("DefaultLocale")

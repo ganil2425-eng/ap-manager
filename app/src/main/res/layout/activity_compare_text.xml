@@ -10,7 +10,8 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:title="@string/compare_text"
-        app:titleTextColor="?attr/colorOnSurface" />
+        app:titleTextColor="?attr/colorOnSurface" 
+        android:background="@drawable/bg_topbar_docked" />
 
     <FrameLayout
         android:id="@+id/compare_text_content"

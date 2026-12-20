@@ -10,7 +10,8 @@
         android:id="@+id/ri_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:title="@string/tool_web_responsive_title" />
+        app:title="@string/tool_web_responsive_title" 
+        android:background="@drawable/bg_topbar_docked" />
 
     <ProgressBar
         android:id="@+id/ri_progress"
@@ -123,7 +124,7 @@
                     android:layout_height="wrap_content"
                     android:paddingStart="6dp"
                     android:paddingEnd="6dp"
-                    android:text="×"
+                    android:text="Ã—"
                     android:textAppearance="?attr/textAppearanceTitleSmall" />
 
                 <com.google.android.material.textfield.TextInputLayout

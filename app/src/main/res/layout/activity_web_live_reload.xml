@@ -21,7 +21,8 @@
             android:minHeight="48dp"
             app:subtitleTextAppearance="?attr/textAppearanceBodySmall"
             app:title="@string/tool_web_live_reload_title"
-            app:titleTextAppearance="?attr/textAppearanceTitleMedium">
+            app:titleTextAppearance="?attr/textAppearanceTitleMedium"
+        android:background="@drawable/bg_topbar_docked">
 
             <ImageButton
                 android:id="@+id/lr_btn_eruda"
@@ -394,7 +395,7 @@
                 android:layout_height="20dp"
                 android:layout_gravity="center"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                app:cardCornerRadius="10dp"
+                app:cardCornerRadius="12dp"
                 app:cardElevation="2dp"
                 app:strokeColor="?attr/colorPrimary"
                 app:strokeWidth="1dp">

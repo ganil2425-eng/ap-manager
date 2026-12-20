@@ -20,6 +20,10 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
 const MAX_MMAP_BYTES: u64 = 128 * 1024 * 1024; // Avoid exhausting 32-bit address space on armeabi-v7a
+#[cfg(target_pointer_width = "64")]
+const MAX_ENGINE_MMAP_BYTES: u64 = 768 * 1024 * 1024;
+#[cfg(not(target_pointer_width = "64"))]
+const MAX_ENGINE_MMAP_BYTES: u64 = 128 * 1024 * 1024;
 
 fn to_hex(bytes: &[u8]) -> String {
     let mut s = String::with_capacity(bytes.len() * 2);
@@ -109,10 +113,14 @@ fn search_file_impl(path: &str, query: &str, match_case: bool, max_hits: usize) 
 
     if match_case {
         let finder = memmem::Finder::new(query.as_bytes());
+        // Single-pass SIMD fast reject: skip 99% of non-matching files without splitting lines.
+        if finder.find(data).is_none() {
+            return Ok(String::new());
+        }
         let mut line_no = 1usize;
         for line in data.split(|&b| b == b'\n') {
             if line_no > 20_000 { break; }
-            if finder.find(line).is_some() {
+            if line.len() >= query.len() && finder.find(line).is_some() {
                 let s = String::from_utf8_lossy(line).trim().to_string();
                 let snippet = if s.chars().count() > 140 {
                     let truncated: String = s.chars().take(140).collect();
@@ -128,11 +136,17 @@ fn search_file_impl(path: &str, query: &str, match_case: bool, max_hits: usize) 
         }
     } else {
         let q_lower = query.to_ascii_lowercase();
-        let finder = memmem::Finder::new(q_lower.as_bytes());
+        let q_bytes = q_lower.as_bytes();
+        let q_len = q_bytes.len();
+        let finder = memmem::Finder::new(q_bytes);
         let mut lower_buf = Vec::with_capacity(512);
         let mut line_no = 1usize;
         for line in data.split(|&b| b == b'\n') {
             if line_no > 20_000 { break; }
+            if line.len() < q_len {
+                line_no += 1;
+                continue;
+            }
             lower_buf.clear();
             lower_buf.extend(line.iter().map(|b| b.to_ascii_lowercase()));
             if finder.find(&lower_buf).is_some() {
@@ -420,7 +434,7 @@ pub extern "system" fn Java_io_github_ap_1manager_util_nativecore_RustFastCore_n
     let Ok(p) = env.get_string(&apk_path) else { return std::ptr::null_mut(); };
     let Ok(file) = File::open(p.to_string_lossy().as_ref()) else { return std::ptr::null_mut(); };
     let Ok(meta) = file.metadata() else { return std::ptr::null_mut(); };
-    if meta.len() < 22 || meta.len() > MAX_MMAP_BYTES { return std::ptr::null_mut(); }
+    if meta.len() < 22 || meta.len() > MAX_ENGINE_MMAP_BYTES { return std::ptr::null_mut(); }
     let Ok(mmap) = (unsafe { Mmap::map(&file) }) else { return std::ptr::null_mut(); };
     match engines::scan_apk_engines(&mmap[..]) {
         Ok(res) => env.new_string(&res).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut()),
@@ -441,7 +455,7 @@ pub extern "system" fn Java_io_github_ap_1manager_util_nativecore_RustFastCore_n
     let Ok(od) = env.get_string(&out_dir) else { return std::ptr::null_mut(); };
     let Ok(file) = File::open(ap.to_string_lossy().as_ref()) else { return std::ptr::null_mut(); };
     let Ok(meta) = file.metadata() else { return std::ptr::null_mut(); };
-    if meta.len() < 22 || meta.len() > MAX_MMAP_BYTES { return std::ptr::null_mut(); }
+    if meta.len() < 22 || meta.len() > MAX_ENGINE_MMAP_BYTES { return std::ptr::null_mut(); }
     let Ok(mmap) = (unsafe { Mmap::map(&file) }) else { return std::ptr::null_mut(); };
     match engines::dump_engine_to_dir(&mmap[..], eid.to_string_lossy().as_ref(), od.to_string_lossy().as_ref()) {
         Ok(res) => env.new_string(&res).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut()),

@@ -1752,7 +1752,7 @@ public class FileOpener {
 
     /** Ordinary dispatch after explicit defaults and backup routing have been resolved. */
     private void dispatchFileClick(File file, String fileName) {
-        String ext = '.' + FilenameUtils.getExtension(fileName).toLowerCase();
+        String ext = '.' + FilenameUtils.getExtension(fileName).toLowerCase(java.util.Locale.ROOT);
         if (FileUtils.matchExt(ext, FileUtils.TEXT_EXTS)
             || fileName.endsWith(".txt") || fileName.endsWith(".json")
             || fileName.endsWith(".java") || fileName.endsWith(".smali") || fileName.endsWith(".pro")

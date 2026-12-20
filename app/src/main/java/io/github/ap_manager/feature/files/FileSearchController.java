@@ -1460,8 +1460,8 @@ public class FileSearchController {
                 intent.putExtra("searchRegex", isRegex);
                 intent.putExtra("searchMatchCase", matchCase);
 
-                boolean isArchive = target.isFile() && (target.getName().toLowerCase().endsWith(".apk")
-                        || target.getName().toLowerCase().endsWith(".zip"))
+                boolean isArchive = target.isFile() && (target.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".apk")
+                        || target.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".zip"))
                         && entryPath != null && !entryPath.isEmpty() && !entryPath.equals(target.getName());
 
                 if (isArchive) {

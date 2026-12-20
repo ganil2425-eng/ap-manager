@@ -215,7 +215,18 @@ fn parse_il2cpp_metadata_summary(bytes: &[u8]) -> String {
     )
 }
 
-fn parse_godot_pck_header(bytes: &[u8]) -> Option<(u32, u32, u32, u32, usize, Vec<(String, u64, u64)>)> {
+struct GodotPckInfo {
+    pack_ver: u32,
+    major: u32,
+    minor: u32,
+    patch: u32,
+    file_base: u64,
+    encrypted_dir: bool,
+    file_count: usize,
+    entries: Vec<(String, u64, u64, bool)>,
+}
+
+fn parse_godot_pck_header(bytes: &[u8]) -> Option<GodotPckInfo> {
     if bytes.len() < 24 || &bytes[0..4] != b"GDPC" {
         return None;
     }
@@ -224,12 +235,29 @@ fn parse_godot_pck_header(bytes: &[u8]) -> Option<(u32, u32, u32, u32, usize, Ve
     let minor = u32_le(bytes, 12)?;
     let patch = u32_le(bytes, 16)?;
     let mut off = 20usize;
+    let mut file_base: u64 = 0;
+    let mut encrypted_dir = false;
     if pack_ver >= 2 {
-        // Godot 4 format adds flags (u32) + file_base (u64) + 16 reserved u32 (64 bytes)
+        // Godot 4 format: flags (u32) + file_base (u64) + 16 reserved u32 (64 bytes)
+        let flags = u32_le(bytes, off).unwrap_or(0);
+        encrypted_dir = (flags & 1) != 0;
+        file_base = u64_le(bytes, off + 4).unwrap_or(0);
         off += 4 + 8 + 64;
     } else {
-        // Godot 3 format has 16 reserved u32 (64 bytes)
+        // Godot 3 format: 16 reserved u32 (64 bytes)
         off += 64;
+    }
+    if encrypted_dir {
+        return Some(GodotPckInfo {
+            pack_ver,
+            major,
+            minor,
+            patch,
+            file_base,
+            encrypted_dir: true,
+            file_count: 0,
+            entries: Vec::new(),
+        });
     }
     let file_count = u32_le(bytes, off)? as usize;
     off += 4;
@@ -249,16 +277,27 @@ fn parse_godot_pck_header(bytes: &[u8]) -> Option<(u32, u32, u32, u32, usize, Ve
         let file_off = u64_le(bytes, off).unwrap_or(0);
         let file_size = u64_le(bytes, off + 8).unwrap_or(0);
         off += 16 + 16; // offset(8) + size(8) + md5(16)
+        let mut entry_encrypted = false;
         if pack_ver >= 2 {
-            // Godot 4 adds per-file flags u32
             if off + 4 > bytes.len() {
                 break;
             }
+            let eflags = u32_le(bytes, off).unwrap_or(0);
+            entry_encrypted = (eflags & 1) != 0;
             off += 4;
         }
-        entries.push((raw_path, file_off, file_size));
+        entries.push((raw_path, file_off, file_size, entry_encrypted));
     }
-    Some((pack_ver, major, minor, patch, file_count, entries))
+    Some(GodotPckInfo {
+        pack_ver,
+        major,
+        minor,
+        patch,
+        file_base,
+        encrypted_dir: false,
+        file_count,
+        entries,
+    })
 }
 
 fn parse_hermes_header(bytes: &[u8]) -> Option<String> {
@@ -276,6 +315,225 @@ fn parse_hermes_header(bytes: &[u8]) -> Option<String> {
     Some(format!(
         "Hermes HBC v{version}, declared_len={file_len}, funcs={func_count}, strings={str_count}"
     ))
+}
+
+fn read_cstr_at(data: &[u8], off: usize, max_len: usize) -> Option<&str> {
+    if off >= data.len() {
+        return None;
+    }
+    let slice = &data[off..data.len().min(off.saturating_add(max_len))];
+    let end = slice.iter().position(|&b| b == 0).unwrap_or(slice.len());
+    std::str::from_utf8(&slice[..end]).ok()
+}
+
+/// Generates a readable offline C#-style dump (`il2cpp_offline_dump.cs`) directly from
+/// `global-metadata.dat` (+ detected `libil2cpp.so` list) without needing to reinstall the game.
+fn build_il2cpp_offline_dump_cs(bytes: &[u8], il2cpp_libs: &[String]) -> String {
+    let mut out = String::with_capacity(64 * 1024);
+    let _ = writeln!(out, "// AP Manager — Offline IL2CPP Metadata Dump");
+    let _ = writeln!(out, "// Native libraries detected:");
+    if il2cpp_libs.is_empty() {
+        let _ = writeln!(out, "//   (none found inside this APK split)");
+    } else {
+        for lib in il2cpp_libs {
+            let _ = writeln!(out, "//   {lib}");
+        }
+    }
+    let _ = writeln!(out, "// Note: For exact runtime RVAs & script.json, use 'Inject Self-Dumper'.\n");
+
+    let Some(magic) = u32_le(bytes, 0) else {
+        let _ = writeln!(out, "// ERROR: global-metadata.dat truncated");
+        return out;
+    };
+    if magic != 0xFAB1_1BAF {
+        let _ = writeln!(out, "// WARNING: Header magic=0x{magic:08X} (encrypted or custom metadata).");
+        let _ = writeln!(out, "// Fallback printable strings:\n");
+        out.push_str(&extract_ascii_strings(bytes, 5, 2000));
+        return out;
+    }
+
+    let version = u32_le(bytes, 4).unwrap_or(0);
+    let lit_off = u32_le(bytes, 8).unwrap_or(0) as usize;
+    let lit_size = u32_le(bytes, 12).unwrap_or(0) as usize;
+    let lit_data_off = u32_le(bytes, 16).unwrap_or(0) as usize;
+    let lit_data_size = u32_le(bytes, 20).unwrap_or(0) as usize;
+    let str_off = u32_le(bytes, 24).unwrap_or(0) as usize;
+    let str_size = u32_le(bytes, 28).unwrap_or(0) as usize;
+    let type_def_size = u32_le(bytes, 164).unwrap_or(0) as usize;
+    let img_off = u32_le(bytes, 168).unwrap_or(0) as usize;
+    let img_size = u32_le(bytes, 172).unwrap_or(0) as usize;
+
+    let _ = writeln!(out, "// Metadata Version: {version}");
+    let _ = writeln!(
+        out,
+        "// StringLiterals: ~{} | StringPool: {} bytes | TypeDefBytes: {} | ImagesBytes: {}\n",
+        lit_size / 8,
+        str_size,
+        type_def_size,
+        img_size
+    );
+
+    // 1. Parse Image / Assembly names (standard Il2CppImageDefinition starts with nameIndex: u32)
+    let img_stride = if version >= 29 { 40 } else if version >= 27 { 40 } else { 36 };
+    if img_off > 0 && img_size >= img_stride && img_off.saturating_add(img_size) <= bytes.len() {
+        let count = (img_size / img_stride).min(512);
+        let _ = writeln!(out, "// === Assemblies / Images ({count}) ===");
+        for i in 0..count {
+            let entry_off = img_off + i * img_stride;
+            if let Some(name_idx) = u32_le(bytes, entry_off) {
+                if let Some(name) = read_cstr_at(bytes, str_off.saturating_add(name_idx as usize), 160) {
+                    if !name.is_empty() && name.bytes().all(|b| (0x20..=0x7e).contains(&b)) {
+                        let _ = writeln!(out, "// Image {i}: {name}");
+                    }
+                }
+            }
+        }
+        let _ = writeln!(out);
+    }
+
+    // 2. Identifiers (namespaces, classes, methods, fields) from string pool
+    if str_off > 0 && str_size > 0 && str_off.saturating_add(str_size) <= bytes.len() {
+        let pool = &bytes[str_off..str_off + str_size];
+        let _ = writeln!(out, "// === Symbols / Namespaces / Classes / Methods (sample up to 4000) ===");
+        let mut emitted = 0usize;
+        for seg in pool.split(|&b| b == 0) {
+            if seg.len() < 3 || seg.len() > 140 {
+                continue;
+            }
+            if !seg.iter().all(|&b| (0x20..=0x7e).contains(&b)) {
+                continue;
+            }
+            if let Ok(s) = std::str::from_utf8(seg) {
+                // Skip compiler noise, prioritize readable C# identifiers/namespaces
+                if s.starts_with('<') || s.starts_with("__") {
+                    continue;
+                }
+                let _ = writeln!(out, "{s}");
+                emitted += 1;
+                if emitted >= 4000 {
+                    break;
+                }
+            }
+        }
+        let _ = writeln!(out);
+    }
+
+    // 3. String Literals (URLs, keys, messages)
+    if lit_off > 0 && lit_size >= 8 && lit_data_off > 0
+        && lit_off.saturating_add(lit_size) <= bytes.len()
+        && lit_data_off.saturating_add(lit_data_size) <= bytes.len()
+    {
+        let lit_count = (lit_size / 8).min(2000);
+        let _ = writeln!(out, "// === String Literals (sample up to {lit_count}) ===");
+        for i in 0..lit_count {
+            let e_off = lit_off + i * 8;
+            let len = u32_le(bytes, e_off).unwrap_or(0) as usize;
+            let d_idx = u32_le(bytes, e_off + 4).unwrap_or(0) as usize;
+            if len == 0 || len > 180 {
+                continue;
+            }
+            let start = lit_data_off.saturating_add(d_idx);
+            let end = start.saturating_add(len);
+            if let Some(slice) = bytes.get(start..end) {
+                if slice.iter().all(|&b| (0x20..=0x7e).contains(&b)) {
+                    if let Ok(s) = std::str::from_utf8(slice) {
+                        let _ = writeln!(out, "\"{}\"", s.replace('"', "\\\""));
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Parses GameMaker Studio `game.droid` IFF `FORM` container chunks & readable `STRG` strings.
+fn build_gamemaker_readable_dump(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(16 * 1024);
+    let _ = writeln!(out, "=== GameMaker Studio (game.droid) Readable Dump ===");
+    if bytes.len() < 16 || &bytes[0..4] != b"FORM" {
+        let _ = writeln!(out, "Non-standard header (expected IFF 'FORM'). Extracting strings:");
+        out.push_str(&extract_ascii_strings(bytes, 5, 2000));
+        return out;
+    }
+    let form_size = u32_le(bytes, 4).unwrap_or(0);
+    let _ = writeln!(out, "Container: FORM ({form_size} bytes)\n\n[IFF Chunks]");
+    let mut off = 8usize;
+    let mut strg_slice: Option<&[u8]> = None;
+    while off + 8 <= bytes.len() {
+        let tag = String::from_utf8_lossy(&bytes[off..off + 4]);
+        let size = u32_le(bytes, off + 4).unwrap_or(0) as usize;
+        let _ = writeln!(out, "  {tag} @ 0x{off:X} ({size} bytes)");
+        let data_start = off + 8;
+        let data_end = data_start.saturating_add(size).min(bytes.len());
+        if tag == "STRG" {
+            strg_slice = Some(&bytes[data_start..data_end]);
+        }
+        if size == 0 && data_start >= bytes.len() {
+            break;
+        }
+        off = data_end;
+    }
+    if let Some(strg) = strg_slice {
+        let count = u32_le(strg, 0).unwrap_or(0);
+        let _ = writeln!(out, "\n[STRG String Table — {count} entries (sample up to 2000)]");
+        out.push_str(&extract_ascii_strings(strg, 4, 2000));
+    }
+    out
+}
+
+/// Categorized string extractor for Flutter (`libapp.so`), Hermes (`.hbc`), Unreal (`.pak`), & .NET DLLs.
+fn build_categorized_readable_dump(title: &str, bytes: &[u8], tag_prefix: &str) -> String {
+    let mut out = String::with_capacity(32 * 1024);
+    let _ = writeln!(out, "=== {title} ===\n");
+    let mut urls: BTreeSet<String> = BTreeSet::new();
+    let mut paths: BTreeSet<String> = BTreeSet::new();
+    let mut syms: Vec<String> = Vec::new();
+    let mut cur = Vec::with_capacity(128);
+
+    for &b in bytes {
+        if (0x20..=0x7e).contains(&b) {
+            if cur.len() < 180 {
+                cur.push(b);
+            }
+        } else {
+            if cur.len() >= 5 {
+                if let Ok(raw) = std::str::from_utf8(&cur) {
+                    let s = raw.trim();
+                    if (s.starts_with("http://") || s.starts_with("https://") || s.starts_with("wss://"))
+                        && urls.len() < 400
+                    {
+                        urls.insert(s.to_string());
+                    } else if !tag_prefix.is_empty() && s.contains(tag_prefix) && paths.len() < 600 {
+                        paths.insert(s.to_string());
+                    } else if syms.len() < 2000 && s.len() >= 6 && s.len() <= 100 {
+                        syms.push(s.to_string());
+                    }
+                }
+            }
+            cur.clear();
+        }
+    }
+    if !urls.is_empty() {
+        let _ = writeln!(out, "[URLs / Endpoints ({})]", urls.len());
+        for u in &urls {
+            let _ = writeln!(out, "  {u}");
+        }
+        let _ = writeln!(out);
+    }
+    if !paths.is_empty() {
+        let _ = writeln!(out, "[Source / Asset Paths ({})]", paths.len());
+        for p in &paths {
+            let _ = writeln!(out, "  {p}");
+        }
+        let _ = writeln!(out);
+    }
+    if !syms.is_empty() {
+        let _ = writeln!(out, "[Identifiers / Symbols Sample ({})]", syms.len());
+        for s in &syms {
+            let _ = writeln!(out, "  {s}");
+        }
+    }
+    out
 }
 
 fn parse_unreal_pak_footer(bytes: &[u8]) -> Option<String> {
@@ -427,8 +685,12 @@ pub fn scan_apk_engines(data: &[u8]) -> Result<String, String> {
     if has_godot_so || !godot_pcks.is_empty() {
         let detail = if let Some(pck) = godot_pcks.first() {
             if let Some(b) = read_zip_entry(data, pck, 64 * 1024) {
-                if let Some((pv, maj, min, pat, cnt, _)) = parse_godot_pck_header(&b) {
-                    format!("pck={}, fmt=v{pv}, godot={maj}.{min}.{pat}, files={cnt}", pck.name)
+                if let Some(info) = parse_godot_pck_header(&b) {
+                    if info.encrypted_dir {
+                        format!("pck={}, fmt=v{}, godot={}.{}.{} (encrypted dir)", pck.name, info.pack_ver, info.major, info.minor, info.patch)
+                    } else {
+                        format!("pck={}, fmt=v{}, godot={}.{}.{}, files={}", pck.name, info.pack_ver, info.major, info.minor, info.patch, info.file_count)
+                    }
                 } else {
                     format!("pck={} ({} bytes, encrypted/custom)", pck.name, pck.uncomp_size)
                 }
@@ -507,6 +769,14 @@ pub fn dump_engine_to_dir(data: &[u8], engine_id: &str, out_dir: &str) -> Result
 
     match engine_id {
         "unity_il2cpp" => {
+            let mut il2cpp_libs: Vec<String> = Vec::new();
+            for e in &entries {
+                let nl = e.name.to_ascii_lowercase();
+                if nl.ends_with("/libil2cpp.so") {
+                    il2cpp_libs.push(format!("{} ({} bytes)", e.name, e.uncomp_size));
+                    let _ = writeln!(report, "Native Library: {} ({} bytes)", e.name, e.uncomp_size);
+                }
+            }
             for e in &entries {
                 let nl = e.name.to_ascii_lowercase();
                 if nl.ends_with("global-metadata.dat") {
@@ -518,17 +788,21 @@ pub fn dump_engine_to_dir(data: &[u8], engine_id: &str, out_dir: &str) -> Result
                             dumped_files += 1;
                             dumped_bytes += bytes.len() as u64;
                         }
+                        let offline_cs = build_il2cpp_offline_dump_cs(&bytes, &il2cpp_libs);
+                        if write_safe_file(root, "il2cpp_offline_dump.cs", offline_cs.as_bytes()).is_some() {
+                            dumped_files += 1;
+                            dumped_bytes += offline_cs.len() as u64;
+                            let _ = writeln!(report, "Generated readable dump: il2cpp_offline_dump.cs");
+                        }
                         let strings = extract_ascii_strings(&bytes, 5, MAX_STRINGS);
                         if write_safe_file(root, "il2cpp_metadata_strings.txt", strings.as_bytes()).is_some() {
                             dumped_files += 1;
                             dumped_bytes += strings.len() as u64;
                         }
                     }
-                } else if nl.ends_with("/libil2cpp.so") {
-                    let _ = writeln!(report, "Native Library: {} ({} bytes)", e.name, e.uncomp_size);
                 }
             }
-            let _ = writeln!(report, "\nTip: For full dump.cs + script.json, use the 'Unity IL2CPP Self-Dumper' button in this dialog.");
+            let _ = writeln!(report, "\nTip: Tap 'Read Dump' to open il2cpp_offline_dump.cs, or 'Inject Self-Dumper' for full runtime dump.cs + RVAs.");
         }
         "godot" => {
             let mut pck_found = false;
@@ -538,15 +812,37 @@ pub fn dump_engine_to_dir(data: &[u8], engine_id: &str, out_dir: &str) -> Result
                     pck_found = true;
                     if let Some(bytes) = read_zip_entry(data, e, MAX_ENTRY_BYTES) {
                         let _ = writeln!(report, "PCK Entry: {} ({} bytes)", e.name, bytes.len());
-                        if let Some((pv, maj, min, pat, cnt, list)) = parse_godot_pck_header(&bytes) {
-                            let _ = writeln!(report, "Godot PCK Format v{pv} | Engine {maj}.{min}.{pat} | Files: {cnt}");
-                            let mut manifest = String::with_capacity(list.len() * 48);
-                            for (fp, fo, fs) in &list {
-                                let _ = writeln!(manifest, "{fp}\t@{fo}\t{fs}B");
-                            }
-                            if write_safe_file(root, "godot_pck_manifest.txt", manifest.as_bytes()).is_some() {
-                                dumped_files += 1;
-                                dumped_bytes += manifest.len() as u64;
+                        if let Some(info) = parse_godot_pck_header(&bytes) {
+                            if info.encrypted_dir {
+                                let _ = writeln!(report, "Godot PCK Format v{} | Engine {}.{}.{} | Encrypted Directory", info.pack_ver, info.major, info.minor, info.patch);
+                            } else {
+                                let _ = writeln!(report, "Godot PCK Format v{} | Engine {}.{}.{} | Files: {} | file_base=0x{:X}", info.pack_ver, info.major, info.minor, info.patch, info.file_count, info.file_base);
+                                let mut manifest = String::with_capacity(info.entries.len() * 48);
+                                let mut unpacked_pck = 0usize;
+                                for (fp, fo, fs, enc) in &info.entries {
+                                    let flag_tag = if *enc { "\t[ENC]" } else { "" };
+                                    let _ = writeln!(manifest, "{fp}\t@{fo}\t{fs}B{flag_tag}");
+                                    if !*enc && unpacked_pck < 80 && *fs <= 2 * 1024 * 1024 && dumped_bytes < MAX_TOTAL_DUMP_BYTES {
+                                        let abs_off = info.file_base.saturating_add(*fo) as usize;
+                                        let abs_end = abs_off.saturating_add(*fs as usize);
+                                        if let Some(slice) = bytes.get(abs_off..abs_end) {
+                                            let stripped = fp.strip_prefix("res://").unwrap_or(fp.as_str());
+                                            let rel_dst = format!("pck_unpacked/{stripped}");
+                                            if write_safe_file(root, &rel_dst, slice).is_some() {
+                                                unpacked_pck += 1;
+                                                dumped_files += 1;
+                                                dumped_bytes += slice.len() as u64;
+                                            }
+                                        }
+                                    }
+                                }
+                                if unpacked_pck > 0 {
+                                    let _ = writeln!(report, "Unpacked {unpacked_pck} unencrypted file(s) from .pck into pck_unpacked/");
+                                }
+                                if write_safe_file(root, "godot_pck_manifest.txt", manifest.as_bytes()).is_some() {
+                                    dumped_files += 1;
+                                    dumped_bytes += manifest.len() as u64;
+                                }
                             }
                             let _ = write_safe_file(root, &format!("raw/{}", Path::new(&e.name).file_name().unwrap_or_default().to_string_lossy()), &bytes);
                             dumped_files += 1;
@@ -594,11 +890,15 @@ pub fn dump_engine_to_dir(data: &[u8], engine_id: &str, out_dir: &str) -> Result
                 } else if nl.ends_with("/libapp.so") && dumped_bytes < MAX_TOTAL_DUMP_BYTES {
                     let _ = writeln!(report, "Dart AOT Snapshot: {} ({} bytes)", e.name, e.uncomp_size);
                     if let Some(bytes) = read_zip_entry(data, e, 24 * 1024 * 1024) {
-                        let strs = extract_ascii_strings(&bytes, 6, MAX_STRINGS);
-                        let fname = format!("libapp_strings_{}.txt", dumped_files);
-                        if write_safe_file(root, &fname, strs.as_bytes()).is_some() {
+                        let dart_dump = build_categorized_readable_dump(
+                            &format!("Flutter Dart AOT Dump ({})", e.name),
+                            &bytes,
+                            "package:",
+                        );
+                        if write_safe_file(root, "flutter_dart_dump.txt", dart_dump.as_bytes()).is_some() {
                             dumped_files += 1;
-                            dumped_bytes += strs.len() as u64;
+                            dumped_bytes += dart_dump.len() as u64;
+                            let _ = writeln!(report, "Generated readable dump: flutter_dart_dump.txt");
                         }
                     }
                 } else if nl.ends_with("/libflutter.so") {
@@ -625,25 +925,54 @@ pub fn dump_engine_to_dir(data: &[u8], engine_id: &str, out_dir: &str) -> Result
                             dumped_files += 1;
                             dumped_bytes += bytes.len() as u64;
                         }
-                        let strs = extract_ascii_strings(&bytes, 5, MAX_STRINGS);
-                        if write_safe_file(root, "hermes_strings.txt", strs.as_bytes()).is_some() {
+                        let readable = build_categorized_readable_dump(
+                            &format!("React Native / Hermes Dump ({})", e.name),
+                            &bytes,
+                            "/",
+                        );
+                        if write_safe_file(root, "hermes_readable_dump.txt", readable.as_bytes()).is_some() {
                             dumped_files += 1;
-                            dumped_bytes += strs.len() as u64;
+                            dumped_bytes += readable.len() as u64;
+                            let _ = writeln!(report, "Generated readable dump: hermes_readable_dump.txt");
                         }
                     }
                 }
             }
         }
         "unreal" => {
+            let mut ue_dump = String::from("=== Unreal Engine Readable Dump ===\n\n");
             for e in &entries {
                 let nl = e.name.to_ascii_lowercase();
                 if nl.ends_with(".pak") || nl.ends_with(".utoc") || nl.ends_with(".ucas") || nl.ends_with(".obb") || nl.ends_with("/libue4.so") || nl.ends_with("/libunreal.so") {
                     let _ = writeln!(report, "UE File: {} ({} bytes)", e.name, e.uncomp_size);
+                    let _ = writeln!(ue_dump, "UE File: {} ({} bytes)", e.name, e.uncomp_size);
                     if nl.ends_with(".pak") && e.uncomp_size as u64 <= MAX_ENTRY_BYTES {
                         if let Some(bytes) = read_zip_entry(data, e, MAX_ENTRY_BYTES) {
                             if let Some(info) = parse_unreal_pak_footer(&bytes) {
                                 let _ = writeln!(report, "  -> {info}");
+                                let _ = writeln!(ue_dump, "  -> {info}");
                             }
+                            ue_dump.push_str(&build_categorized_readable_dump(&e.name, &bytes, "/Game/"));
+                            ue_dump.push('\n');
+                        }
+                    }
+                }
+            }
+            if write_safe_file(root, "unreal_readable_dump.txt", ue_dump.as_bytes()).is_some() {
+                dumped_files += 1;
+                dumped_bytes += ue_dump.len() as u64;
+            }
+        }
+        "gamemaker" => {
+            for e in &entries {
+                let nl = e.name.to_ascii_lowercase();
+                if nl == "assets/game.droid" || nl.ends_with(".droid") {
+                    if let Some(bytes) = read_zip_entry(data, e, MAX_ENTRY_BYTES) {
+                        let gm_dump = build_gamemaker_readable_dump(&bytes);
+                        if write_safe_file(root, "gamemaker_readable_dump.txt", gm_dump.as_bytes()).is_some() {
+                            dumped_files += 1;
+                            dumped_bytes += gm_dump.len() as u64;
+                            let _ = writeln!(report, "Generated readable dump: gamemaker_readable_dump.txt");
                         }
                     }
                 }

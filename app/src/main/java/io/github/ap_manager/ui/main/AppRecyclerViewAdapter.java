@@ -290,9 +290,9 @@ public class AppRecyclerViewAdapter extends RecyclerView.Adapter<AppRecyclerView
                 results.values = new ArrayList<>(appInfoList);
             } else {
                 List<AppInfo> filtered = new ArrayList<>();
-                String pattern = constraint.toString().toLowerCase().trim();
+                String pattern = constraint.toString().toLowerCase(java.util.Locale.ROOT).trim();
                 for (AppInfo info : appInfoList) {
-                    if (info.name.toLowerCase().contains(pattern) || info.packageName.toLowerCase().contains(pattern)) {
+                    if (info.name.toLowerCase(java.util.Locale.ROOT).contains(pattern) || info.packageName.toLowerCase(java.util.Locale.ROOT).contains(pattern)) {
                         filtered.add(info);
                     }
                 }

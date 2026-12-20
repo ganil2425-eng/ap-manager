@@ -1176,7 +1176,7 @@ public class SearchFragment extends Fragment {
             if (fieldMode == 0) return true;
             String op;
             try {
-                op = inst.getOpcode().name.toLowerCase();
+                op = inst.getOpcode().name.toLowerCase(java.util.Locale.ROOT);
             } catch (Exception e) {
                 return false;
             }
@@ -1414,6 +1414,7 @@ public class SearchFragment extends Fragment {
     private static class ReplaceTask {
         private DexEditorActivity editorActivity;
         private static final Pattern STRING_LITERAL = Pattern.compile("\"((?:\\\\.|[^\"\\\\])*)\"");
+        private static final Pattern ERROR_POS_PATTERN = Pattern.compile("\\[(\\d+),(\\d+)]");
         private final WeakReference<SearchFragment> fragmentRef;
         private final String findQuery;
         private final String replaceWith;
@@ -1620,7 +1621,7 @@ public class SearchFragment extends Fragment {
                                                 try {
                                                     Matcher matcher = null;
                                                     if (errorMsg != null) {
-                                                        matcher = Pattern.compile("\\[(\\d+),(\\d+)]").matcher(errorMsg);
+                                                        matcher = ERROR_POS_PATTERN.matcher(errorMsg);
                                                     }
                                                     if (matcher != null && matcher.find()) {
                                                         firstErrorLine = Integer.parseInt(Objects.requireNonNull(matcher.group(1))) - 1;
@@ -1779,6 +1780,7 @@ public class SearchFragment extends Fragment {
         /** excludeList in array form: tight per-class prefix scan without ListIterator overhead. */
         private final String[] excludeArray;
         private final Pattern compiledPattern;
+        private final Pattern literalMultilinePattern;
         private final long finalTargetValue;
         private final AtomicInteger foundCount = new AtomicInteger(0), processedCount = new AtomicInteger(0);
         private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -1815,10 +1817,10 @@ public class SearchFragment extends Fragment {
                     if (isHex) {
                         if (q.startsWith("0x")) q = q.substring(2);
                         targetValue = Long.parseLong(q, 16);
-                        hq = "0x" + q.toLowerCase();
+                        hq = "0x" + q.toLowerCase(java.util.Locale.ROOT);
                     } else {
                         targetValue = Long.parseLong(q);
-                        hq = "0x" + (targetValue >= Integer.MIN_VALUE && targetValue <= Integer.MAX_VALUE ? Integer.toHexString((int) targetValue) : Long.toHexString(targetValue)).toLowerCase();
+                        hq = "0x" + (targetValue >= Integer.MIN_VALUE && targetValue <= Integer.MAX_VALUE ? Integer.toHexString((int) targetValue) : Long.toHexString(targetValue)).toLowerCase(java.util.Locale.ROOT);
                     }
                     isNumberValid = true;
                 } catch (Exception ignored) {}
@@ -1838,6 +1840,9 @@ public class SearchFragment extends Fragment {
                 }
             }
             this.compiledPattern = isRegex ? RegexGuard.compile(query, matchCase) : null;
+            this.literalMultilinePattern = (!isRegex && query.indexOf('\n') >= 0)
+                    ? Pattern.compile(Pattern.quote(query), matchCase ? 0 : Pattern.CASE_INSENSITIVE)
+                    : null;
 
             // Hoist everything the worker loop would otherwise recompute per class.
             // The pool pre-filter is a *conservative* filter (it can only skip a class that provably
@@ -2066,7 +2071,7 @@ public class SearchFragment extends Fragment {
                                     }
 
                                     if (isRegex || queryHasNewline) {
-                                            Pattern pattern = isRegex ? compiledPattern : Pattern.compile(Pattern.quote(query), matchCase ? 0 : Pattern.CASE_INSENSITIVE);
+                                            Pattern pattern = isRegex ? compiledPattern : literalMultilinePattern;
                                             Matcher matcher = RegexGuard.boundedMatcher(pattern, smali);
                                             int lastLineStart = 0;
                                             int lineIdx = 0;
@@ -2231,8 +2236,8 @@ public class SearchFragment extends Fragment {
                                         String pattern = highlightQuery;
                                         for (int i = 0; i < lines.length; i++) {
                                             String line = lines[i];
-                                            if (line.toLowerCase().contains(pattern)) {
-                                                int idx = line.toLowerCase().indexOf(pattern);
+                                            if (line.toLowerCase(java.util.Locale.ROOT).contains(pattern)) {
+                                                int idx = line.toLowerCase(java.util.Locale.ROOT).indexOf(pattern);
                                                 char next = (idx + pattern.length() < line.length()) ? line.charAt(idx + pattern.length()) : ' ';
                                                 if (Character.isLetterOrDigit(next))
                                                     continue;
@@ -2425,7 +2430,7 @@ public class SearchFragment extends Fragment {
 
         private boolean isCommonSmaliWord(String query) {
             if (query.contains(" ") || query.contains(",") || query.contains("{")) return true;
-            String lower = query.toLowerCase();
+            String lower = query.toLowerCase(java.util.Locale.ROOT);
             if (smaliKeywords.contains(lower)) return true;
             // Literals or register ranges
             char first = query.charAt(0);
@@ -2660,8 +2665,8 @@ public class SearchFragment extends Fragment {
         private void preHighlightSnippet(TreeNode node, String query) {
             if (query == null || query.isEmpty()) return;
             String text = node.getName();
-            String lowerText = text.toLowerCase();
-            String lowerQuery = query.toLowerCase();
+            String lowerText = text.toLowerCase(java.util.Locale.ROOT);
+            String lowerQuery = query.toLowerCase(java.util.Locale.ROOT);
             int firstMatch = lowerText.indexOf(lowerQuery);
 
             if (firstMatch != -1) {
@@ -2676,7 +2681,7 @@ public class SearchFragment extends Fragment {
                 String displayText = prefix + text.substring(startLimit, endLimit).replace("\n", " ").replace("\r", " ") + suffix;
                 
                 SpannableString spannable = new SpannableString(displayText);
-                String lowerDisplay = displayText.toLowerCase();
+                String lowerDisplay = displayText.toLowerCase(java.util.Locale.ROOT);
                 int s = 0;
                 while ((s = lowerDisplay.indexOf(lowerQuery, s)) != -1) {
                     spannable.setSpan(new BackgroundColorSpan(0xFFB3E5FC), s, s + query.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);

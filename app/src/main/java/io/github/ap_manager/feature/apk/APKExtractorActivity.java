@@ -1076,10 +1076,10 @@ public class APKExtractorActivity extends BaseActivity {
                                     @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
 
                                     @Override public void afterTextChanged(Editable s) {
-                                        String q = s.toString().toLowerCase().trim();
+                                        String q = s.toString().toLowerCase(java.util.Locale.ROOT).trim();
                                         ArrayList<String> filtered = new ArrayList<>();
                                         if (q.isEmpty()) filtered.addAll(labelsList);
-                                        else for (String label : labelsList) if (label.toLowerCase().contains(q)) filtered.add(label);
+                                        else for (String label : labelsList) if (label.toLowerCase(java.util.Locale.ROOT).contains(q)) filtered.add(label);
                                         finalAdapter.submitList(filtered);
                                     }
                                 });

@@ -122,7 +122,7 @@ public class AppOpsDetailActivity extends BaseActivity {
 
                 @Override
                 public void onTextChanged(CharSequence s, int start, int before, int count) {
-                    filterDetailViews(s != null ? s.toString().trim().toLowerCase() : "");
+                    filterDetailViews(s != null ? s.toString().trim().toLowerCase(java.util.Locale.ROOT) : "");
                 }
 
                 @Override
@@ -176,7 +176,7 @@ public class AppOpsDetailActivity extends BaseActivity {
             }
             Object tag = child.getTag();
             String searchable = tag instanceof String ? (String) tag : "";
-            if (searchable.toLowerCase().contains(query)) {
+            if (searchable.toLowerCase(java.util.Locale.ROOT).contains(query)) {
                 child.setVisibility(View.VISIBLE);
             } else {
                 child.setVisibility(View.GONE);
@@ -429,7 +429,7 @@ public class AppOpsDetailActivity extends BaseActivity {
 
         // Re-apply active search filter so filtered results don't get reset when toggling switches
         if (searchEdit != null && searchEdit.getText() != null) {
-            String q = searchEdit.getText().toString().trim().toLowerCase();
+            String q = searchEdit.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
             if (!TextUtils.isEmpty(q)) {
                 filterDetailViews(q);
             }

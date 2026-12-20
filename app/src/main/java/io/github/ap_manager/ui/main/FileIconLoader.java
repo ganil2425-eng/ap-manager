@@ -1496,14 +1496,25 @@ public class FileIconLoader {
         }
     }
 
+    private static boolean isAllDigits(String s) {
+        if (s == null || s.isEmpty()) return false;
+        for (int i = 0, n = s.length(); i < n; i++) {
+            char c = s.charAt(i);
+            if (c < '0' || c > '9') return false;
+        }
+        return true;
+    }
+
     private static boolean isDataRoot(String path) {
         if (path == null || path.isEmpty()) return false;
         String p = path.endsWith("/") && path.length() > 1 ? path.substring(0, path.length() - 1) : path;
         if (p.endsWith("/Android/data") || p.endsWith("/Android/obb") || p.endsWith("/Android/media")) return true;
         if (p.equals("/data/data")) return true;
-        String leaf = p.substring(p.lastIndexOf('/') + 1);
-        String parent = p.substring(0, p.lastIndexOf('/'));
-        if (!leaf.matches("[0-9]+")) return false;
+        int slash = p.lastIndexOf('/');
+        if (slash <= 0) return false;
+        String leaf = p.substring(slash + 1);
+        if (!isAllDigits(leaf)) return false;
+        String parent = p.substring(0, slash);
         return parent.equals("/data/user") || parent.equals("/data/user_de");
     }
 

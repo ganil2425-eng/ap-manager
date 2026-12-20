@@ -180,6 +180,9 @@ public class DexEditorActivity extends BaseActivity {
 
     // --- Constants and Static State ---
     private static final long DOUBLE_PRESS_INTERVAL = 2000;
+    private static final Pattern ERROR_POS_PATTERN = Pattern.compile("\\[(\\d+),(\\d+)]");
+    private static final Pattern SMALI_CLASS_HEADER_PATTERN = Pattern.compile("(?m)^\\.class\\s+(.*?)(L[^;\\s]+;)");
+    private static final Pattern STRING_LITERAL_PATTERN = Pattern.compile("\"((?:\\\\.|[^\"\\\\])*)\"");
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private DexEditorSession session;
     private EditorViewState retainedView;
@@ -3845,6 +3848,7 @@ public class DexEditorActivity extends BaseActivity {
         private final Runnable onDone;
         private final Handler mainHandler = new Handler(Looper.getMainLooper());
         private AlertProgress progressDialog;
+        private final Pattern findSubstringPattern;
         private volatile boolean isStopped = false;
 
         StringBatchTask(DexEditorActivity activity, Map<String, String> exactReplacements,
@@ -3854,6 +3858,9 @@ public class DexEditorActivity extends BaseActivity {
             this.findSubstring = findSubstring;
             this.replaceSubstring = replaceSubstring;
             this.matchCase = matchCase;
+            this.findSubstringPattern = (!matchCase && findSubstring != null && !findSubstring.isEmpty())
+                    ? Pattern.compile(Pattern.quote(findSubstring), Pattern.CASE_INSENSITIVE)
+                    : null;
             this.onDone = onDone;
         }
 
@@ -3888,7 +3895,6 @@ public class DexEditorActivity extends BaseActivity {
                 int total = classes.size();
                 int processed = 0, replacedCount = 0, affectedClasses = 0;
                 final Map<String, String> updatedTabs = new HashMap<>();
-                Pattern literalPattern = Pattern.compile("\"((?:\\\\.|[^\"\\\\])*)\"");
 
                 for (ClassDef classDef : classes) {
                     if (isStopped) break;
@@ -3899,7 +3905,7 @@ public class DexEditorActivity extends BaseActivity {
                                 ? openTabsContent.get(className)
                                 : activity.classTree.getSmaliByType(classDef);
 
-                        Matcher m = literalPattern.matcher(original);
+                        Matcher m = STRING_LITERAL_PATTERN.matcher(original);
                         StringBuffer sb = new StringBuffer();
                         int countInClass = 0;
                         while (m.find()) {
@@ -3965,8 +3971,7 @@ public class DexEditorActivity extends BaseActivity {
                 if (matchCase) {
                     return literal.replace(findSubstring, replaceSubstring);
                 } else {
-                    Pattern p = Pattern.compile(Pattern.quote(findSubstring), Pattern.CASE_INSENSITIVE);
-                    return p.matcher(literal).replaceAll(Matcher.quoteReplacement(replaceSubstring));
+                    return findSubstringPattern.matcher(literal).replaceAll(Matcher.quoteReplacement(replaceSubstring));
                 }
             }
             return literal;
@@ -4151,7 +4156,7 @@ public class DexEditorActivity extends BaseActivity {
                         int line = -1;
                         int column = -1;
                         try {
-                            Matcher matcher = Pattern.compile("\\[(\\d+),(\\d+)]").matcher(error);
+                            Matcher matcher = ERROR_POS_PATTERN.matcher(error);
                             if (matcher.find()) {
                                 line = Integer.parseInt(Objects.requireNonNull(matcher.group(1))) - 1; // 0-based
                                 column = Integer.parseInt(Objects.requireNonNull(matcher.group(2))) - 1; // 0-based
@@ -4566,7 +4571,7 @@ public class DexEditorActivity extends BaseActivity {
                     }
 
                     // Check existing .class definition
-                    Matcher m = Pattern.compile("(?m)^\\.class\\s+(.*?)(L[^;\\s]+;)").matcher(code);
+                    Matcher m = SMALI_CLASS_HEADER_PATTERN.matcher(code);
                     if (m.find()) {
                         String originalType = m.group(2); // e.g. "La0;"
                         if (!cleanPkg.isEmpty()) {

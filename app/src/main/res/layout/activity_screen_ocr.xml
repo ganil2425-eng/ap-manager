@@ -8,7 +8,8 @@
         android:id="@+id/ocr_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:title="@string/screen_ocr_title" />
+        app:title="@string/screen_ocr_title" 
+        android:background="@drawable/bg_topbar_docked" />
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"

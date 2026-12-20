@@ -10,7 +10,7 @@
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?android:attr/colorBackground"
+        android:background="@drawable/bg_topbar_docked"
         app:elevation="0dp">
 
         <com.google.android.material.appbar.MaterialToolbar

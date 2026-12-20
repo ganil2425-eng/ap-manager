@@ -3,27 +3,28 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet_modern"
     android:orientation="vertical"
-    android:paddingTop="12dp"
-    android:paddingBottom="8dp">
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
 
     <View
         android:id="@+id/fileMenuHandle"
-        android:layout_width="36dp"
+        android:layout_width="40dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="10dp"
-        android:background="@drawable/bg_hex_search_input" />
+        android:background="@drawable/bg_sheet_handle" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="24dp"
+        android:paddingStart="20dp"
         android:paddingTop="4dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="8dp">
+        android:paddingEnd="14dp"
+        android:paddingBottom="10dp">
 
         <TextView
             android:id="@+id/fileMenuTitle"
@@ -40,16 +41,19 @@
             android:id="@+id/fileMenuEditButton"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_icon_badge"
             android:contentDescription="@string/edit"
-            android:padding="6dp"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:padding="8dp"
             android:src="@drawable/edit_24px"
-            app:tint="?attr/colorOnSurface" />
+            app:tint="?attr/colorPrimary" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
+        android:alpha="0.6"
         android:background="?attr/colorOutlineVariant" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -57,7 +61,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clipToPadding="false"
-        android:paddingTop="4dp"
+        android:paddingStart="4dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="4dp"
         android:paddingBottom="8dp" />
 
 </LinearLayout>

@@ -9,7 +9,7 @@
         android:id="@+id/translation_toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorSurface"
+        android:background="@drawable/bg_topbar_docked"
         app:title="@string/translation_mode"
         app:subtitle="@string/loading" />
 

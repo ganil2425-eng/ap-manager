@@ -407,7 +407,13 @@ public final class MultiEngineDumperDialog {
 
     private static void runOneClickDump(MainActivity activity, DialogUtil du, File apk, EngineSpec spec) {
         String base = apk.getName().replaceFirst("(?i)\\.apk$", "");
-        File outDir = FileUtils.getUnusedFile(new File(apk.getParentFile(), base + "_dump_" + spec.id));
+        File parentDir = apk.getParentFile();
+        if (parentDir == null || !parentDir.isDirectory() || !parentDir.canWrite()) {
+            parentDir = android.os.Environment.getExternalStoragePublicDirectory(
+                    android.os.Environment.DIRECTORY_DOWNLOADS);
+            if (!parentDir.exists()) parentDir.mkdirs();
+        }
+        File outDir = FileUtils.getUnusedFile(new File(parentDir, base + "_dump_" + spec.id));
         ProgressManager pm = new ProgressManager(activity, true).show();
         pm.setText("Dumping " + spec.title + "...");
 
@@ -432,11 +438,59 @@ public final class MultiEngineDumperDialog {
         });
     }
 
+    private static String safeRelativePath(String raw) {
+        if (raw == null || raw.isEmpty()) return null;
+        String norm = raw.replace('\\', '/');
+        String[] parts = norm.split("/");
+        StringBuilder clean = new StringBuilder();
+        for (String p : parts) {
+            if (p.isEmpty() || ".".equals(p)) continue;
+            if ("..".equals(p)) return null;
+            String s = p.replaceAll("[:*?\"<>|]", "_");
+            if (clean.length() > 0) clean.append('/');
+            clean.append(s);
+        }
+        return clean.length() == 0 ? null : clean.toString();
+    }
+
+    private static String extractPrintableStrings(File file, int minLen, int maxCount) {
+        StringBuilder out = new StringBuilder();
+        StringBuilder cur = new StringBuilder(128);
+        int count = 0;
+        long maxScan = Math.min(file.length(), 16L * 1024L * 1024L);
+        long readTotal = 0;
+        try (java.io.FileInputStream fis = new java.io.FileInputStream(file)) {
+            byte[] buf = new byte[32768];
+            int n;
+            while (readTotal < maxScan && count < maxCount && (n = fis.read(buf)) != -1) {
+                for (int i = 0; i < n && count < maxCount; i++) {
+                    int b = buf[i] & 0xFF;
+                    if (b >= 0x20 && b <= 0x7E) {
+                        if (cur.length() < 180) cur.append((char) b);
+                    } else {
+                        if (cur.length() >= minLen) {
+                            String trimmed = cur.toString().trim();
+                            if (trimmed.length() >= minLen) {
+                                out.append(trimmed).append('\n');
+                                count++;
+                            }
+                        }
+                        cur.setLength(0);
+                    }
+                }
+                readTotal += n;
+            }
+        } catch (Exception ignored) {
+        }
+        return out.toString();
+    }
+
     private static String dumpJavaFallback(File apk, String engineId, File outDir) throws Exception {
         if (!outDir.exists() && !outDir.mkdirs()) {
             throw new IllegalStateException("Cannot create output folder: " + outDir.getAbsolutePath());
         }
         StringBuilder sb = new StringBuilder();
+        StringBuilder inv = new StringBuilder();
         sb.append("=== AP Manager Multi-Engine Dump (Java Fallback) ===\n");
         sb.append("Engine: ").append(engineId).append("\n");
         sb.append("Output: ").append(outDir.getAbsolutePath()).append("\n\n");
@@ -447,23 +501,44 @@ public final class MultiEngineDumperDialog {
                 if (fh == null || fh.isDirectory() || fh.getFileName() == null) continue;
                 String name = fh.getFileName();
                 String nl = name.toLowerCase(Locale.ROOT);
+                boolean isFlutterAsset = nl.startsWith("assets/flutter_assets/");
+                if ("flutter".equals(engineId) && isFlutterAsset) {
+                    inv.append(name).append('\t').append(fh.getUncompressedSize()).append("B\n");
+                }
+                if (nl.endsWith(".dex") || nl.endsWith(".so") || nl.endsWith(".pak")
+                        || nl.endsWith(".utoc") || nl.endsWith(".ucas") || nl.endsWith(".pck")
+                        || nl.endsWith(".droid") || nl.endsWith(".dmanifest") || nl.endsWith(".arcd")
+                        || nl.endsWith(".rpa") || nl.endsWith(".rpy") || nl.endsWith(".rpyc")) {
+                    inv.append(name).append('\t').append(fh.getUncompressedSize()).append("B\n");
+                }
+
                 boolean match = switch (engineId) {
                     case "unity_il2cpp" -> nl.endsWith("global-metadata.dat");
                     case "unity_mono", "xamarin_mono" -> nl.endsWith(".dll") || nl.endsWith(".pdb");
-                    case "godot" -> nl.endsWith(".pck") || nl.endsWith(".gd") || nl.endsWith(".tscn") || nl.endsWith(".tres");
-                    case "flutter" -> nl.endsWith("assetmanifest.json") || nl.endsWith("fontmanifest.json") || nl.endsWith("/libapp.so");
+                    case "godot" -> nl.endsWith(".pck") || nl.endsWith(".gd") || nl.endsWith(".gdc")
+                            || nl.endsWith(".tscn") || nl.endsWith(".tres") || nl.endsWith("override.cfg")
+                            || nl.endsWith("project.binary");
+                    case "flutter" -> nl.endsWith("assetmanifest.json") || nl.endsWith("fontmanifest.json")
+                            || nl.endsWith("pubspec.yaml") || nl.endsWith("/libapp.so");
                     case "hermes" -> nl.equals("assets/index.android.bundle") || nl.endsWith(".hbc");
-                    case "cocos" -> nl.endsWith(".js") || nl.endsWith(".lua") || nl.contains("project.json");
+                    case "cocos" -> nl.endsWith(".js") || nl.endsWith(".jsc") || nl.endsWith(".lua")
+                            || nl.endsWith(".luac") || nl.contains("project.json");
+                    case "gamemaker" -> nl.equals("assets/game.droid");
+                    case "defold" -> nl.endsWith(".dmanifest");
+                    case "renpy" -> nl.endsWith(".rpy") || nl.endsWith(".rpyc");
                     case "web_hybrid" -> nl.startsWith("assets/www/") || nl.startsWith("assets/public/");
+                    case "unreal" -> nl.endsWith(".pak") && fh.getUncompressedSize() <= 24L * 1024L * 1024L;
                     default -> false;
                 };
-                if (match && count < 80 && bytes < 32L * 1024L * 1024L && fh.getUncompressedSize() <= 16L * 1024L * 1024L) {
-                    File dst = new File(outDir, new File(name).getName());
+                if (match && count < 120 && bytes < 64L * 1024L * 1024L && fh.getUncompressedSize() <= 32L * 1024L * 1024L) {
+                    String rel = safeRelativePath(name);
+                    if (rel == null) continue;
+                    File dst = new File(outDir, rel);
                     File parent = dst.getParentFile();
                     if (parent != null && !parent.exists()) parent.mkdirs();
                     try (InputStream is = zf.getInputStream(fh);
                          FileOutputStream fos = new FileOutputStream(dst)) {
-                        byte[] buf = new byte[16384];
+                        byte[] buf = new byte[32768];
                         int n;
                         while ((n = is.read(buf)) != -1) {
                             fos.write(buf, 0, n);
@@ -471,11 +546,42 @@ public final class MultiEngineDumperDialog {
                         }
                     }
                     count++;
-                    sb.append("Extracted: ").append(name).append(" -> ").append(dst.getName()).append('\n');
-                } else if (nl.endsWith(".dex") || nl.endsWith(".so") || nl.endsWith(".pak") || nl.endsWith(".utoc") || nl.endsWith(".pck")) {
+                    sb.append("Extracted: ").append(name).append('\n');
+
+                    if (("unity_il2cpp".equals(engineId) && nl.endsWith("global-metadata.dat"))
+                            || ("hermes".equals(engineId) && (nl.equals("assets/index.android.bundle") || nl.endsWith(".hbc")))
+                            || ("flutter".equals(engineId) && nl.endsWith("/libapp.so"))) {
+                        String strs = extractPrintableStrings(dst, 5, 2500);
+                        if (!strs.isEmpty()) {
+                            File sf = new File(outDir, engineId + "_strings.txt");
+                            try (FileOutputStream sfos = new FileOutputStream(sf)) {
+                                byte[] sbBytes = strs.getBytes(StandardCharsets.UTF_8);
+                                sfos.write(sbBytes);
+                                bytes += sbBytes.length;
+                                count++;
+                            }
+                            sb.append("Generated: ").append(sf.getName()).append('\n');
+                        }
+                    }
+                } else if (nl.endsWith(".dex") || nl.endsWith(".so") || nl.endsWith(".pak")
+                        || nl.endsWith(".utoc") || nl.endsWith(".pck") || nl.endsWith(".droid")) {
                     sb.append("Found: ").append(name).append(" (").append(fh.getUncompressedSize()).append(" bytes)\n");
                 }
             }
+        }
+        if (inv.length() > 0) {
+            String invName = "flutter".equals(engineId) ? "flutter_assets_index.txt" : "engine_inventory.txt";
+            File invFile = new File(outDir, invName);
+            try (FileOutputStream fos = new FileOutputStream(invFile)) {
+                byte[] ib = inv.toString().getBytes(StandardCharsets.UTF_8);
+                fos.write(ib);
+                bytes += ib.length;
+                count++;
+            }
+            sb.append("Generated: ").append(invName).append('\n');
+        }
+        if ("unity_il2cpp".equals(engineId)) {
+            sb.append("\nTip: For full dump.cs + script.json, tap 'Inject Self-Dumper' inside Unity IL2CPP Dumper and run the patched app once.\n");
         }
         sb.append("\nSummary: extracted ").append(count).append(" file(s), ").append(bytes / 1024).append(" KB.");
         File reportFile = new File(outDir, engineId + "_report.txt");
@@ -500,16 +606,51 @@ public final class MultiEngineDumperDialog {
         du.styleAlertDialog(du.getDialogBuilder()
                 .setTitle("Dump Complete — " + title)
                 .setView(sv)
-                .setPositiveButton("Open Folder", (dlg, w) -> {
+                .setPositiveButton("Read Dump", (dlg, w) -> {
+                    File readable = findBestReadableDump(outDir);
+                    if (readable != null && readable.isFile()) {
+                        android.content.Intent i = new android.content.Intent(
+                                activity, io.github.ap_manager.ui.editor.TextEditorActivity.class)
+                                .putExtra("path", readable.getAbsolutePath());
+                        activity.startActivity(i);
+                    } else {
+                        activity.loadFolderInPane(outDir, activity.lastPaneSelected == 1, true);
+                    }
+                })
+                .setNeutralButton("Open Folder", (dlg, w) -> {
                     activity.loadFolderInPane(outDir, activity.lastPaneSelected == 1, true);
                     Extensions.showMessage(activity, "Opened " + outDir.getName());
                 })
-                .setNeutralButton("Copy Path", (dlg, w) -> {
+                .setNegativeButton("Copy Path", (dlg, w) -> {
                     ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
                     if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Dump Folder", outDir.getAbsolutePath()));
                     Extensions.showMessage(activity, "Copied " + outDir.getAbsolutePath());
                 })
-                .setNegativeButton(R.string.close, null)
                 .create());
+    }
+
+    private static File findBestReadableDump(File outDir) {
+        if (outDir == null || !outDir.isDirectory()) return null;
+        String[] preferred = {
+                "il2cpp_offline_dump.cs",
+                "godot_pck_manifest.txt",
+                "flutter_dart_dump.txt",
+                "hermes_readable_dump.txt",
+                "unreal_readable_dump.txt",
+                "gamemaker_readable_dump.txt",
+                "engine_inventory.txt",
+                "flutter_assets_index.txt"
+        };
+        for (String name : preferred) {
+            File f = new File(outDir, name);
+            if (f.isFile() && f.length() > 0) return f;
+        }
+        File[] files = outDir.listFiles();
+        if (files != null) {
+            for (File f : files) {
+                if (f != null && f.isFile() && f.getName().endsWith("_report.txt")) return f;
+            }
+        }
+        return null;
     }
 }

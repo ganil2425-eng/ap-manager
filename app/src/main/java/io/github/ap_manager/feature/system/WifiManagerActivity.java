@@ -675,13 +675,13 @@ public class WifiManagerActivity extends BaseActivity {
     }
 
     private void filterPass(String q) {
-        String query = q == null ? "" : q.trim().toLowerCase();
+        String query = q == null ? "" : q.trim().toLowerCase(java.util.Locale.ROOT);
         passVisible.clear();
         if (query.isEmpty()) {
             passVisible.addAll(passAll);
         } else {
             for (WifiPasswordUtil.WifiEntry e : passAll) {
-                if (e.ssid.toLowerCase().contains(query) || e.security.toLowerCase().contains(query)) passVisible.add(e);
+                if (e.ssid.toLowerCase(java.util.Locale.ROOT).contains(query) || e.security.toLowerCase(java.util.Locale.ROOT).contains(query)) passVisible.add(e);
             }
         }
         passAdapter.notifyDataSetChanged();

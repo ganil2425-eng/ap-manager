@@ -128,8 +128,8 @@ public final class McpApkTools {
                 label = info.packageName;
             }
             if (filter != null && !filter.isEmpty()
-                    && !label.toLowerCase().contains(filter.toLowerCase())
-                    && !info.packageName.toLowerCase().contains(filter.toLowerCase())) {
+                    && !label.toLowerCase(java.util.Locale.ROOT).contains(filter.toLowerCase(java.util.Locale.ROOT))
+                    && !info.packageName.toLowerCase(java.util.Locale.ROOT).contains(filter.toLowerCase(java.util.Locale.ROOT))) {
                 continue;
             }
             JsonObject app = new JsonObject();
@@ -156,7 +156,7 @@ public final class McpApkTools {
             apk = resolvePath(pathArg, false);
         }
         if (!apk.isFile()) throw new McpJson.McpToolException("APK not found: " + apk);
-        if (!apk.getName().toLowerCase().endsWith(".apk") && !isApkFile(apk)) {
+        if (!apk.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".apk") && !isApkFile(apk)) {
             throw new McpJson.McpToolException("Not an APK file: " + apk.getName());
         }
         Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -311,7 +311,7 @@ public final class McpApkTools {
             List<FileHeader> headers = zf.getFileHeaders();
             for (FileHeader header : headers) {
                 String name = header.getFileName();
-                if (filter != null && !filter.isEmpty() && !name.toLowerCase().contains(filter.toLowerCase())) {
+                if (filter != null && !filter.isEmpty() && !name.toLowerCase(java.util.Locale.ROOT).contains(filter.toLowerCase(java.util.Locale.ROOT))) {
                     continue;
                 }
                 JsonObject entry = new JsonObject();
@@ -460,8 +460,8 @@ public final class McpApkTools {
                                 value = null;
                             }
                             if (filter != null && !filter.isEmpty()
-                                    && (value == null || !value.toLowerCase().contains(filter.toLowerCase()))
-                                    && !name.toLowerCase().contains(filter.toLowerCase())) {
+                                    && (value == null || !value.toLowerCase(java.util.Locale.ROOT).contains(filter.toLowerCase(java.util.Locale.ROOT)))
+                                    && !name.toLowerCase(java.util.Locale.ROOT).contains(filter.toLowerCase(java.util.Locale.ROOT))) {
                                 continue;
                             }
                             JsonObject item = new JsonObject();
@@ -1041,7 +1041,7 @@ public final class McpApkTools {
             if (out.size() >= max) return;
             if (child.isDirectory()) {
                 listApksRecursive(child, out, max, depth + 1);
-            } else if (child.getName().toLowerCase().endsWith(".apk")) {
+            } else if (child.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) {
                 JsonObject obj = new JsonObject();
                 obj.addProperty("path", child.getPath());
                 obj.addProperty("size", child.length());

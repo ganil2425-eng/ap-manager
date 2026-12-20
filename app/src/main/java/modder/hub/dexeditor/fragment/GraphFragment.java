@@ -122,7 +122,7 @@ public class GraphFragment extends Fragment {
             });
 
             menuBtn.setOnLongClickListener(new View.OnLongClickListener() {
-                private boolean onMenuItemClick(MenuItem menuItem) {
+                private boolean handlePopupAction(MenuItem menuItem) {
                     int id = menuItem.getItemId();
                     if (id == 5) { // Locate
                         if (GraphFragment.this.getActivity() instanceof DexEditorActivity) {
@@ -145,13 +145,7 @@ public class GraphFragment extends Fragment {
                     menu.add(4, 4, 4, "L" + safeClass + ";");
                     menu.add(5, 5, 5, "Locate");
 
-                    popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                        @Override
-                        public boolean onMenuItemClick(MenuItem menuItem) {
-                            return onMenuItemClick(menuItem);
-                        }
-                    });
-
+                    popupMenu.setOnMenuItemClickListener(this::handlePopupAction);
                     popupMenu.show();
                     return true;
                 }
@@ -161,14 +155,25 @@ public class GraphFragment extends Fragment {
         webView = view.findViewById(R.id.webView);
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
-        webSettings.setAllowFileAccess(true);
+        webSettings.setAllowFileAccess(false);
+        webSettings.setAllowContentAccess(false);
+        webSettings.setAllowFileAccessFromFileURLs(false);
+        webSettings.setAllowUniversalAccessFromFileURLs(false);
+        webSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        webSettings.setGeolocationEnabled(false);
         webSettings.setBuiltInZoomControls(true);
         webSettings.setDisplayZoomControls(false);
         webSettings.setUseWideViewPort(true);
         webSettings.setLoadWithOverviewMode(true);
         webSettings.setDomStorageEnabled(false);
+        webSettings.setSaveFormData(false);
 
         webView.setWebViewClient(new android.webkit.WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view1, android.webkit.WebResourceRequest request) {
+                return true; // Block external navigation inside inline flowchart canvas
+            }
+
             @Override
             public boolean onRenderProcessGone(WebView view1, android.webkit.RenderProcessGoneDetail detail) {
                 try {

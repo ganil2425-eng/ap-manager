@@ -19,7 +19,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="?attr/colorSurfaceContainerLow"
+                android:background="@drawable/bg_topbar_docked"
                 android:elevation="2dp">
 
                 <LinearLayout
@@ -107,9 +107,9 @@
                     <LinearLayout
                         android:id="@+id/pane1HeaderChip"
                         android:layout_width="0dp"
-                        android:layout_height="28dp"
+                        android:layout_height="30dp"
                         android:layout_weight="1"
-                        android:layout_marginEnd="2dp"
+                        android:layout_marginEnd="3dp"
                         android:background="@drawable/bg_pane_header_chip"
                         android:clickable="true"
                         android:focusable="true"
@@ -144,9 +144,9 @@
                     <LinearLayout
                         android:id="@+id/pane2HeaderChip"
                         android:layout_width="0dp"
-                        android:layout_height="28dp"
+                        android:layout_height="30dp"
                         android:layout_weight="1"
-                        android:layout_marginStart="2dp"
+                        android:layout_marginStart="3dp"
                         android:background="@drawable/bg_pane_header_chip"
                         android:clickable="true"
                         android:focusable="true"
@@ -177,12 +177,6 @@
                             android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:alpha="0.30"
-                    android:background="?attr/colorOutlineVariant" />
             </LinearLayout>
 
             <LinearLayout
@@ -243,9 +237,9 @@
 
                 <View
                     android:id="@+id/panesDivider"
-                    android:layout_width="1.5dp"
+                    android:layout_width="1dp"
                     android:layout_height="match_parent"
-                    android:alpha="0.65"
+                    android:alpha="0.8"
                     android:background="?attr/colorOutlineVariant" />
 
                 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -346,15 +340,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_alignParentBottom="true"
-                android:background="?attr/colorSurfaceContainer"
+                android:background="@drawable/bg_bottom_bar"
                 android:elevation="6dp"
                 android:orientation="vertical">
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:alpha="0.30"
-                    android:background="?attr/colorOutlineVariant" />
 
                 <LinearLayout
                     android:id="@+id/bottomBarExtraRow"
@@ -472,13 +460,12 @@
             app:behavior_peekHeight="0dp">
 
             <View
-                android:layout_width="36dp"
+                android:layout_width="40dp"
                 android:layout_height="4dp"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="4dp"
-                android:alpha="0.35"
-                android:background="?attr/colorOnSurfaceVariant" />
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="6dp"
+                android:background="@drawable/bg_sheet_handle" />
 
             <io.github.ap_manager.ui.common.views.ResponsiveButtonBar
                 android:id="@+id/bookmarksBatchBar"
@@ -692,11 +679,12 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="8dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="14dp"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:strokeColor="?attr/colorOutlineVariant"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:id="@+id/sidebarSettingsFooter"

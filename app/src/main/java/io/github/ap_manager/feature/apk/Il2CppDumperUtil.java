@@ -270,8 +270,20 @@ public final class Il2CppDumperUtil {
     }
 
     private static String packageName(Context context, File apk) {
-        PackageInfo pi = context.getPackageManager().getPackageArchiveInfo(apk.getPath(), 0);
-        if (pi != null && !TextUtils.isEmpty(pi.packageName)) return pi.packageName;
+        try {
+            PackageInfo pi = context.getPackageManager().getPackageArchiveInfo(apk.getPath(), 0);
+            if (pi != null && !TextUtils.isEmpty(pi.packageName)) return pi.packageName;
+        } catch (Throwable ignored) {
+        }
+        String quick = io.github.ap_manager.util.nativecore.RustFastCore.readManifestQuick(apk);
+        if (quick != null) {
+            for (String line : quick.split("\n")) {
+                if (line.startsWith("PKG=")) {
+                    String pkg = line.substring(4).trim();
+                    if (!pkg.isEmpty()) return pkg;
+                }
+            }
+        }
         return "";
     }
 
@@ -377,6 +389,12 @@ public final class Il2CppDumperUtil {
                                              Map<String, Integer> methods,
                                              APKLogger logger) throws IOException {
         String pkg = packageName(context, inputApk);
+        if (TextUtils.isEmpty(pkg)) {
+            if (logger != null) {
+                logger.logMessage("Skipping documents provider: package name unavailable");
+            }
+            return;
+        }
         String authority = DocumentsProviderInjector.authorityFor(pkg);
         File manifest = DocumentsProviderInjector.patchManifest(inputApk, authority,
                 new File(workDir, "AndroidManifest.xml.patched"));
@@ -452,10 +470,10 @@ public final class Il2CppDumperUtil {
      * 0: const-string v0               (2)  ┐ try [0,5)
      * 2: invoke-static {v0} load       (3)  ┘
      * 5: invoke-static {} original     (3)  | only when an original exists
-     * 8: return-void                   (2)  | 5: return-void without original
-     * 10/7: move-exception v0          (1)  ┐ catch-all handler
-     * 11/-: invoke-static {} original  (3)  |
-     * 14/8: return-void                (2)  ┘
+     * 8: return-void                   (1)  | 5: return-void without original
+     * 9/6: move-exception v0           (1)  ┐ catch-all handler
+     * 10/-: invoke-static {} original  (3)  |
+     * 13/7: return-void                (1)  ┘
      * </pre>
      */
     private static ImmutableMethod buildClinit(String classType, String originalName) {
@@ -471,16 +489,16 @@ public final class Il2CppDumperUtil {
         instructions.add(new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 1, 0, 0, 0, 0, 0, loadLibrary));
         if (originalRef != null) {
             instructions.add(new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 0, 0, 0, 0, 0, 0, originalRef));
-            instructions.add(new ImmutableInstruction10x(Opcode.RETURN_VOID));      // addr 8
-            instructions.add(new ImmutableInstruction11x(Opcode.MOVE_EXCEPTION, 0)); // addr 10
+            instructions.add(new ImmutableInstruction10x(Opcode.RETURN_VOID));      // addr 8 (1 unit)
+            instructions.add(new ImmutableInstruction11x(Opcode.MOVE_EXCEPTION, 0)); // addr 9 (1 unit)
             instructions.add(new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 0, 0, 0, 0, 0, 0, originalRef));
-            instructions.add(new ImmutableInstruction10x(Opcode.RETURN_VOID));      // addr 14
+            instructions.add(new ImmutableInstruction10x(Opcode.RETURN_VOID));      // addr 13 (1 unit)
         } else {
-            instructions.add(new ImmutableInstruction10x(Opcode.RETURN_VOID));      // addr 5
-            instructions.add(new ImmutableInstruction11x(Opcode.MOVE_EXCEPTION, 0)); // addr 7
-            instructions.add(new ImmutableInstruction10x(Opcode.RETURN_VOID));      // addr 8
+            instructions.add(new ImmutableInstruction10x(Opcode.RETURN_VOID));      // addr 5 (1 unit)
+            instructions.add(new ImmutableInstruction11x(Opcode.MOVE_EXCEPTION, 0)); // addr 6 (1 unit)
+            instructions.add(new ImmutableInstruction10x(Opcode.RETURN_VOID));      // addr 7 (1 unit)
         }
-        int handlerAddr = originalRef != null ? 10 : 7;
+        int handlerAddr = originalRef != null ? 9 : 6;
         List<ImmutableTryBlock> tries = Collections.singletonList(
                 // null exception type = catch-all handler
                 new ImmutableTryBlock(0, 5, Collections.singletonList(

@@ -251,7 +251,7 @@ public final class PluginHost {
             String pinned = p.getString(pkg + "_digest", null);
             if (pinned == null || pinned.isEmpty()) return false;
             List<String> history = certHistory(context, pkg);
-            return history.contains(pinned.toLowerCase());
+            return history.contains(pinned.toLowerCase(java.util.Locale.ROOT));
         } catch (Exception ignored) {
             return false;
         }
@@ -267,7 +267,7 @@ public final class PluginHost {
             if (pinned == null || pinned.isEmpty()) return true;
             List<String> history = certHistory(context, pkg);
             if (history.isEmpty()) return true;
-            if (history.contains(pinned.toLowerCase())) return false;
+            if (history.contains(pinned.toLowerCase(java.util.Locale.ROOT))) return false;
             return true;
         } catch (Exception ignored) {
             return true;

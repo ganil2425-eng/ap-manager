@@ -320,7 +320,7 @@ public final class ExternalActions {
             String name = file.getName();
             int dot = name.lastIndexOf('.');
             if (dot >= 0) {
-                String ext = name.substring(dot + 1).toLowerCase();
+                String ext = name.substring(dot + 1).toLowerCase(java.util.Locale.ROOT);
                 String guessed = MimeTypeMap.getSingleton()
                         .getMimeTypeFromExtension(ext);
                 if (guessed != null) return guessed;

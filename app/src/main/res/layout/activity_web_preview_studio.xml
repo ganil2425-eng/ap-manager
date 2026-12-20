@@ -10,7 +10,8 @@
         android:id="@+id/wp_studio_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:title="@string/web_preview_studio_title" />
+        app:title="@string/web_preview_studio_title" 
+        android:background="@drawable/bg_topbar_docked" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"

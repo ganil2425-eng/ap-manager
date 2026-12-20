@@ -91,7 +91,7 @@ public class AppOpsActivity extends BaseActivity {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                currentQuery = (s != null) ? s.toString().trim().toLowerCase() : "";
+                currentQuery = (s != null) ? s.toString().trim().toLowerCase(java.util.Locale.ROOT) : "";
                 filterList();
             }
             @Override
@@ -165,8 +165,8 @@ public class AppOpsActivity extends BaseActivity {
 
             // Apply search query
             if (!TextUtils.isEmpty(currentQuery)) {
-                boolean matchesName = item.label != null && item.label.toLowerCase().contains(currentQuery);
-                boolean matchesPkg = item.packageName != null && item.packageName.toLowerCase().contains(currentQuery);
+                boolean matchesName = item.label != null && item.label.toLowerCase(java.util.Locale.ROOT).contains(currentQuery);
+                boolean matchesPkg = item.packageName != null && item.packageName.toLowerCase(java.util.Locale.ROOT).contains(currentQuery);
                 if (!matchesName && !matchesPkg) continue;
             }
 

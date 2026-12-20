@@ -1,6 +1,7 @@
 package io.github.ap_manager.feature.system;
 
 import io.github.ap_manager.util.text.FileSize;
+import io.github.ap_manager.util.text.ShellQuote;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -242,7 +243,8 @@ public final class SystemImageEngine {
             // 2. If permission denied or block device, try root
             Process p = null;
             try {
-                p = Runtime.getRuntime().exec(new String[]{"su", "-c", "toybox head -c 36864 '" + imgFile.getAbsolutePath() + "' || head -c 36864 '" + imgFile.getAbsolutePath() + "'"});
+                String quotedPath = ShellQuote.quoteForSh(imgFile.getAbsolutePath());
+                p = Runtime.getRuntime().exec(new String[]{"su", "-c", "toybox head -c 36864 " + quotedPath + " || head -c 36864 " + quotedPath});
                 try (InputStream is = p.getInputStream()) {
                     int r;
                     while (bytesRead < buffer.length && (r = is.read(buffer, bytesRead, buffer.length - bytesRead)) != -1) {
@@ -251,7 +253,11 @@ public final class SystemImageEngine {
                 }
                 p.waitFor();
             } catch (Exception ignored) {
-                if (p != null) p.destroy();
+                // Handled below via bytesRead check
+            } finally {
+                if (p != null) {
+                    try { p.destroy(); } catch (Throwable ignored) {}
+                }
             }
         }
 
@@ -288,11 +294,11 @@ public final class SystemImageEngine {
      */
     public static boolean isTypeMismatch(PartitionItem item, ImageIdentity fileId, ImageIdentity partitionLiveId) {
         if (item == null || fileId == null) return false;
-        String fileType = fileId.typeKey != null ? fileId.typeKey.toLowerCase() : "unknown";
+        String fileType = fileId.typeKey != null ? fileId.typeKey.toLowerCase(java.util.Locale.ROOT) : "unknown";
         if ("unknown".equals(fileType)) return false; // Raw or unidentified data: do not false-alarm
 
         // Determine base partition name without slot suffix
-        String raw = item.rawName != null ? item.rawName.toLowerCase() : "";
+        String raw = item.rawName != null ? item.rawName.toLowerCase(java.util.Locale.ROOT) : "";
         if (raw.endsWith("_a") || raw.endsWith("_b")) {
             raw = raw.substring(0, raw.length() - 2);
         } else if (raw.endsWith("-a") || raw.endsWith("-b")) {
@@ -372,7 +378,7 @@ public final class SystemImageEngine {
 
         // 6. Check against live hardware partition type if available
         if (partitionLiveId != null && !"unknown".equals(partitionLiveId.typeKey)) {
-            String liveKey = partitionLiveId.typeKey.toLowerCase();
+            String liveKey = partitionLiveId.typeKey.toLowerCase(java.util.Locale.ROOT);
             if (partitionLiveId.isFilesystem && fileId.isBootOrRecovery) {
                 return true;
             }

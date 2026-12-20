@@ -1751,7 +1751,7 @@ public class TextEditorActivity extends BaseActivity implements UnifiedEditorFra
             if (tab.file != null) name = tab.file.getName();
             else if (tab.title != null) name = tab.title;
             if (name == null && currentFile != null) name = currentFile.getName();
-            return name != null && name.toLowerCase().endsWith(".xml");
+            return name != null && name.toLowerCase(java.util.Locale.ROOT).endsWith(".xml");
         } catch (Exception e) {
             return false;
         }

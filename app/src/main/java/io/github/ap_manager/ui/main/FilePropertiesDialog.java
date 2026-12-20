@@ -125,7 +125,7 @@ public class FilePropertiesDialog {
                 : (isFolder ? context.getString(R.string.folder) : context.getString(R.string.file));
         propSubtitle.setText(typeStr);
 
-        String ext = '.' + FilenameUtils.getExtension(fileName).toLowerCase();
+        String ext = '.' + FilenameUtils.getExtension(fileName).toLowerCase(java.util.Locale.ROOT);
         boolean isImage = !isInZip && !multi && file != null && file.isFile() && FileUtils.matchExt(ext, FileUtils.IMAGE_EXTS);
         propIcon.setColorFilter(null);
         propIcon.setImageDrawable(FileIconSpec.forPath(fileName, isFolder, context.theme).drawable(context));
@@ -199,7 +199,7 @@ public class FilePropertiesDialog {
         boolean hasAnyImages = false;
         if (!isInZip) {
             for (File sf : selectedFilesList) {
-                if (sf.isFile() && FileUtils.matchExt('.' + FilenameUtils.getExtension(sf.getName()).toLowerCase(), FileUtils.IMAGE_EXTS)) {
+                if (sf.isFile() && FileUtils.matchExt('.' + FilenameUtils.getExtension(sf.getName()).toLowerCase(java.util.Locale.ROOT), FileUtils.IMAGE_EXTS)) {
                     hasAnyImages = true;
                     break;
                 }
@@ -246,7 +246,7 @@ public class FilePropertiesDialog {
                 final TextView[] dateTakenHolder = new TextView[1];
                 File sampleImg = null;
                 for (File sf : selectedFilesList) {
-                    if (sf.isFile() && FileUtils.matchExt('.' + FilenameUtils.getExtension(sf.getName()).toLowerCase(), FileUtils.IMAGE_EXTS)) {
+                    if (sf.isFile() && FileUtils.matchExt('.' + FilenameUtils.getExtension(sf.getName()).toLowerCase(java.util.Locale.ROOT), FileUtils.IMAGE_EXTS)) {
                         sampleImg = sf;
                         break;
                     }
@@ -743,7 +743,7 @@ public class FilePropertiesDialog {
         AppExecutors.io().execute(() -> {
             int successCount = 0;
             for (File file : files) {
-                if (FileUtils.matchExt('.' + FilenameUtils.getExtension(file.getName()).toLowerCase(), FileUtils.IMAGE_EXTS)) {
+                if (FileUtils.matchExt('.' + FilenameUtils.getExtension(file.getName()).toLowerCase(java.util.Locale.ROOT), FileUtils.IMAGE_EXTS)) {
                     try {
                         ExifInterface exif = new ExifInterface(file.getAbsolutePath());
                         exif.setAttribute(ExifInterface.TAG_DATETIME, formatExifDate(newTime));
@@ -773,7 +773,7 @@ public class FilePropertiesDialog {
         if (files == null || files.isEmpty()) return;
         long current = -1;
         for (File f : files) {
-            if (f.isFile() && FileUtils.matchExt('.' + FilenameUtils.getExtension(f.getName()).toLowerCase(), FileUtils.IMAGE_EXTS)) {
+            if (f.isFile() && FileUtils.matchExt('.' + FilenameUtils.getExtension(f.getName()).toLowerCase(java.util.Locale.ROOT), FileUtils.IMAGE_EXTS)) {
                 try {
                     ExifInterface exif = new ExifInterface(f.getAbsolutePath());
                     String dt = exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL);
@@ -846,7 +846,7 @@ public class FilePropertiesDialog {
         AppExecutors.io().execute(() -> {
             int imageCount = 0;
             for (File file : files) {
-                if (!file.isFile() || !FileUtils.matchExt('.' + FilenameUtils.getExtension(file.getName()).toLowerCase(), FileUtils.IMAGE_EXTS)) {
+                if (!file.isFile() || !FileUtils.matchExt('.' + FilenameUtils.getExtension(file.getName()).toLowerCase(java.util.Locale.ROOT), FileUtils.IMAGE_EXTS)) {
                     continue;
                 }
                 try {

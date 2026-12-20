@@ -132,8 +132,8 @@ public class SmaliLabelDialog extends Dialog {
 			
 			// Apply query text bolding if query exists
 			if (!TextUtils.isEmpty(currentQuery)) {
-				String lowerItem = item.toLowerCase();
-				String lowerQuery = currentQuery.toLowerCase();
+				String lowerItem = item.toLowerCase(java.util.Locale.ROOT);
+				String lowerQuery = currentQuery.toLowerCase(java.util.Locale.ROOT);
 				int index = lowerItem.indexOf(lowerQuery);
 				
 				while (index >= 0) {
@@ -175,7 +175,7 @@ public class SmaliLabelDialog extends Dialog {
 			filtered.addAll(originalItems);
 		} else {
 			for (String item : originalItems) {
-				if (item.toLowerCase().contains(query.toLowerCase())) {
+				if (item.toLowerCase(java.util.Locale.ROOT).contains(query.toLowerCase(java.util.Locale.ROOT))) {
 					filtered.add(item);
 				}
 			}

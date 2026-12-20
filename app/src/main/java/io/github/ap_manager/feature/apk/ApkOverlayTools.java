@@ -2702,7 +2702,7 @@ public class ApkOverlayTools {
                         Extensions.showMessage(context, R.string.invalid_hex_color);
                         return;
                     }
-                    hex = hex.toUpperCase();
+                    hex = hex.toUpperCase(java.util.Locale.ROOT);
                     int argb;
                     try {
                         argb = (int) Long.parseLong(hex.substring(1), 16)

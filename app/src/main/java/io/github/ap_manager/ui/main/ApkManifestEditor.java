@@ -104,7 +104,7 @@ public class ApkManifestEditor {
         try {
             return Integer.parseInt(installLoc.trim());
         } catch (Exception ignored) {
-            String l = installLoc.trim().toLowerCase();
+            String l = installLoc.trim().toLowerCase(java.util.Locale.ROOT);
             if (l.startsWith("auto")) return 0;
             if (l.startsWith("internal")) return 1;
             if (l.startsWith("prefer")) return 2;
@@ -395,7 +395,7 @@ public class ApkManifestEditor {
             try {
                 locIdx = Integer.parseInt(installLoc.trim());
             } catch (Exception ignored) {
-                String l = installLoc.trim().toLowerCase();
+                String l = installLoc.trim().toLowerCase(java.util.Locale.ROOT);
                 if (l.startsWith("auto")) locIdx = 0;
                 else if (l.startsWith("internal")) locIdx = 1;
                 else if (l.startsWith("prefer")) locIdx = 2;

@@ -15,7 +15,8 @@
             android:id="@+id/pp_toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:title="@string/tool_web_project_preview_title">
+            app:title="@string/tool_web_project_preview_title"
+        android:background="@drawable/bg_topbar_docked">
 
             <ImageButton
                 android:id="@+id/pp_btn_eruda"

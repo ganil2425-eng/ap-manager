@@ -91,7 +91,7 @@ public class CompareZipDialog {
         listView.setOnItemClickListener((parent, view, position, id) -> {
             DiffItem item = differences.get(position);
             if ("[Modified]".equals(item.status)) {
-                String ext = FilenameUtils.getExtension(item.fileName).toLowerCase();
+                String ext = FilenameUtils.getExtension(item.fileName).toLowerCase(java.util.Locale.ROOT);
                 boolean isZipInner = ext.equals("zip") || ext.equals("apk") || ext.equals("jar");
                 boolean isArscInner = ext.equals("arsc");
                 boolean isTextInner = !isZipInner && !isArscInner;

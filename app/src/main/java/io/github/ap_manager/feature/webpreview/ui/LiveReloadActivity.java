@@ -7,8 +7,14 @@ import android.view.View;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InvalidClassException;
+import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.io.ObjectStreamClass;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -145,13 +151,34 @@ public class LiveReloadActivity extends BaseActivity {
         }
     }
 
+    private static final Set<String> ALLOWED_SNAPSHOT_CLASSES = new HashSet<>(Arrays.asList(
+            "io.github.ap_manager.feature.webpreview.livecoding.WorkspaceStateManager$Snapshot",
+            "io.github.ap_manager.feature.webpreview.livecoding.WorkspaceStateManager$FileBufferState",
+            "io.github.ap_manager.feature.webpreview.livecoding.WorkspaceStateManager$PanelMode",
+            "java.lang.Enum",
+            "java.util.ArrayList",
+            "java.util.LinkedHashMap",
+            "java.util.HashMap",
+            "java.lang.String"
+    ));
+
     private WorkspaceStateManager.Snapshot readSnapshot(long id) {
         File file = snapshotFile(id);
         if (!file.isFile()) return null;
-        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file)) {
+            @Override
+            protected Class<?> resolveClass(ObjectStreamClass desc) throws IOException, ClassNotFoundException {
+                String name = desc.getName();
+                if (!ALLOWED_SNAPSHOT_CLASSES.contains(name)) {
+                    throw new InvalidClassException(name, "Unauthorized deserialization attempt blocked");
+                }
+                return super.resolveClass(desc);
+            }
+        }) {
             Object value = in.readObject();
             return value instanceof WorkspaceStateManager.Snapshot ? (WorkspaceStateManager.Snapshot) value : null;
         } catch (Exception e) {
+            deleteSnapshot(id);
             return null;
         }
     }

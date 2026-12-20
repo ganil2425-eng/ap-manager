@@ -788,7 +788,7 @@ public class DualDiffCanvasView extends View {
         if (firstRow > lastRow) return;
 
         int lineIdx = findLineForVisualRow(startRows, firstRow);
-        String queryLower = searchQuery.isEmpty() ? "" : (searchMatchCase ? searchQuery : searchQuery.toLowerCase());
+        String queryLower = searchQuery.isEmpty() ? "" : (searchMatchCase ? searchQuery : searchQuery.toLowerCase(java.util.Locale.ROOT));
         float charW = Math.max(1f, textPaint.measureText("M"));
 
         int visColStart = wordWrap ? 0 : Math.max(0, (int) Math.floor((paneScrollX - panePaddingH) / charW) - 2);
@@ -843,7 +843,7 @@ public class DualDiffCanvasView extends View {
 
             if (!queryLower.isEmpty()) {
                 String slice = line.text.substring(sliceStart, sliceEnd);
-                String hay = searchMatchCase ? slice : slice.toLowerCase();
+                String hay = searchMatchCase ? slice : slice.toLowerCase(java.util.Locale.ROOT);
                 int idx = hay.indexOf(queryLower);
                 while (idx >= 0) {
                     float hx1 = drawX + idx * charW;

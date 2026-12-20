@@ -1974,10 +1974,12 @@ final View.OnClickListener originalClickListener;
                 }
                 updateFolderCountOnMainScreen(position);
                 rangeStartPosition = null;
+                notifyItemRangeChanged(start, end - start + 1);
             } else {
                 selectedPositions.add(position);
                 rangeStartPosition = position;
                 updateFolderCountOnMainScreen(position);
+                notifyItemChanged(position);
             }
         } else {
             isMultiSelectMode = true;
@@ -1985,13 +1987,14 @@ final View.OnClickListener originalClickListener;
             selectedPositions.add(position);
             updateFolderCountOnMainScreen(position);
             context.setMultiSelectModeUI(true);
+            notifyDataSetChanged();
         }
-        notifyDataSetChanged();
     }
 
     public void handleMultiSelect(int position) {
         if (position <= 0 || position >= values.length) return;
         Haptics.perform(context.getWindow().getDecorView(), Haptics.Event.SELECTION);
+        boolean fullRefresh = false;
         if (selectedPositions.contains(position)) {
             selectedPositions.remove(position);
             if (selectedPositions.isEmpty()) {
@@ -2003,13 +2006,15 @@ final View.OnClickListener originalClickListener;
                     context.setCurrentFolder(currentZipPath, zipEntryInfos);
                 } else
                     context.setCurrentFolder(pane1 ? context.pane1Folder : context.pane2Folder, (File[]) values);
+                fullRefresh = true;
             } else
                 updateFolderCountOnMainScreen(position);
         } else {
             selectedPositions.add(position);
             updateFolderCountOnMainScreen(position);
         }
-        notifyDataSetChanged();
+        if (fullRefresh) notifyDataSetChanged();
+        else notifyItemChanged(position);
     }
 
     public List<Object> getSelectedFiles() {

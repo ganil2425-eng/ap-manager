@@ -611,7 +611,7 @@ public class ToolsHubActivity extends BaseActivity {
         picker.setDialogSelectionListener(files -> {
             if (files == null || files.length == 0 || files[0] == null) return;
             File picked = new File(files[0]);
-            if (!picked.getName().toLowerCase().endsWith(".apk")) {
+            if (!picked.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) {
                 Extensions.showMessage(this, getString(R.string.tools_hub_not_apk));
                 return;
             }

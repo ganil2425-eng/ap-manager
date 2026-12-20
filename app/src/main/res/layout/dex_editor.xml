@@ -14,14 +14,14 @@
             android:id="@+id/_app_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorSurfaceContainerLow"
+            android:background="@drawable/bg_topbar_docked"
             app:elevation="0dp">
 
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/_toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
-                android:background="?attr/colorSurfaceContainerLow"
+                android:background="@android:color/transparent"
                 app:subtitleTextAppearance="@style/ToolbarSmallSubtitle"
                 app:popupTheme="@style/AppTheme.PopupOverlay">
 
@@ -30,13 +30,14 @@
                     android:layout_height="match_parent"
                     android:layout_gravity="end"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:paddingEnd="2dp">
 
                     <ImageButton
                         android:id="@+id/btn_undo"
                         android:enabled="false"
-                        android:layout_width="44dp"
-                        android:layout_height="match_parent"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/undo_24px"
                         app:tint="?attr/colorOnSurface"
@@ -45,8 +46,8 @@
                     <ImageButton
                         android:id="@+id/btn_redo"
                         android:enabled="false"
-                        android:layout_width="44dp"
-                        android:layout_height="match_parent"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/undo_24px"
                         android:scaleX="-1"
@@ -55,8 +56,8 @@
 
                     <ImageButton
                         android:id="@+id/btn_save"
-                        android:layout_width="44dp"
-                        android:layout_height="match_parent"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/save_24px"
                         app:tint="?attr/colorPrimary"
@@ -64,8 +65,8 @@
 
                     <ImageButton
                         android:id="@+id/btn_search"
-                        android:layout_width="42dp"
-                        android:layout_height="match_parent"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/baseline_search_24"
                         app:tint="?attr/colorOnSurface"
@@ -73,8 +74,8 @@
 
                     <ImageButton
                         android:id="@+id/btn_edit"
-                        android:layout_width="44dp"
-                        android:layout_height="match_parent"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/editor_text_select_start"
                         app:tint="?attr/colorOnSurface"
@@ -82,8 +83,8 @@
 
                     <ImageButton
                         android:id="@+id/btn_file"
-                        android:layout_width="44dp"
-                        android:layout_height="match_parent"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/baseline_more_vert_24"
                         app:tint="?attr/colorOnSurface"
@@ -91,11 +92,6 @@
 
                 </LinearLayout>
             </androidx.appcompat.widget.Toolbar>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="?attr/colorOutlineVariant" />
         </com.google.android.material.appbar.AppBarLayout>
 
         <FrameLayout

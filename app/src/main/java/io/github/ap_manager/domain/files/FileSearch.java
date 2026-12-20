@@ -84,8 +84,10 @@ public final class FileSearch {
         } catch (Exception e) {
             return results;
         }
-        searchRecursive(dir, results, matchCase ? query : query.toLowerCase(),
-                subfolders, matchCase, regex, pattern, textInside, minSize, maxSize, lister, callback);
+        String normTextInside = (textInside == null || textInside.isEmpty())
+                ? null : (matchCase ? textInside : textInside.toLowerCase(Locale.ROOT));
+        searchRecursive(dir, results, matchCase ? query : query.toLowerCase(Locale.ROOT),
+                subfolders, matchCase, regex, pattern, normTextInside, minSize, maxSize, lister, callback);
         return results;
     }
 
@@ -110,7 +112,7 @@ public final class FileSearch {
             if (pattern != null) {
                 matchName = pattern.matcher(name).find();
             } else {
-                matchName = mCase ? name.contains(query) : name.toLowerCase().contains(query);
+                matchName = mCase ? name.contains(query) : name.toLowerCase(Locale.ROOT).contains(query);
             }
 
             boolean matchSize = true;
@@ -123,17 +125,28 @@ public final class FileSearch {
             boolean matchText = true;
             if (f.isFile() && textInside != null && !textInside.isEmpty()) {
                 matchText = false;
-                if (f.length() < 10485760) { // Limit to 10MB files to prevent OOM
-                    try (BufferedReader br = new BufferedReader(new FileReader(f))) {
-                        String line;
-                        while ((line = br.readLine()) != null) {
-                            if (mCase ? line.contains(textInside)
-                                    : line.toLowerCase().contains(textInside.toLowerCase())) {
-                                matchText = true;
-                                break;
+                if (!isKnownBinaryExt(name) && f.length() > 0 && f.length() < 10485760) {
+                    List<RustFastCore.SearchHit> nativeHits =
+                            RustFastCore.searchFile(f, textInside, mCase, 1);
+                    if (nativeHits != null) {
+                        matchText = !nativeHits.isEmpty();
+                    } else {
+                        try (BufferedReader br = new BufferedReader(
+                                new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8), 32768)) {
+                            String line;
+                            int lineNo = 0;
+                            while ((line = br.readLine()) != null) {
+                                lineNo++;
+                                if (lineNo == 1 && line.indexOf('\0') >= 0) break;
+                                if (mCase ? line.contains(textInside)
+                                        : line.toLowerCase(Locale.ROOT).contains(textInside)) {
+                                    matchText = true;
+                                    break;
+                                }
+                                if (lineNo > MAX_LINES_PER_FILE) break;
                             }
+                        } catch (Exception ignored) {
                         }
-                    } catch (Exception ignored) {
                     }
                 }
             }
@@ -159,9 +172,9 @@ public final class FileSearch {
         } catch (Exception e) {
             return hits;
         }
-        String normNeedle = matchCase ? needle : needle.toLowerCase();
+        String normNeedle = matchCase ? needle : needle.toLowerCase(Locale.ROOT);
         int[] scanned = {0};
-        if (dir.isFile() && (dir.getName().toLowerCase().endsWith(".zip") || dir.getName().toLowerCase().endsWith(".apk") || dir.getName().toLowerCase().endsWith(".jar"))) {
+        if (dir.isFile() && (dir.getName().toLowerCase(Locale.ROOT).endsWith(".zip") || dir.getName().toLowerCase(Locale.ROOT).endsWith(".apk") || dir.getName().toLowerCase(Locale.ROOT).endsWith(".jar"))) {
             findInArchiveFiles(dir, normNeedle, subfolders, matchCase, regex, pattern, hits, scanned, progress);
         } else {
             findRecursive(dir, normNeedle, subfolders, matchCase, regex, pattern, hits, scanned, progress);
@@ -186,6 +199,15 @@ public final class FileSearch {
                     findRecursive(f, needle, subfolders, matchCase, regex, pattern, hits, scanned, progress);
                 }
             } else if (f.isFile() && f.length() < MAX_CONTENT_BYTES) {
+                String fname = f.getName();
+                String lowerName = fname.toLowerCase(Locale.ROOT);
+                if (lowerName.endsWith(".zip") || lowerName.endsWith(".apk") || lowerName.endsWith(".jar")) {
+                    if (subfolders) {
+                        findInArchiveFiles(f, needle, subfolders, matchCase, regex, pattern, hits, scanned, progress);
+                    }
+                    continue;
+                }
+                if (isKnownBinaryExt(fname)) continue;
                 scanned[0]++;
                 if (scanned[0] % 50 == 0 && progress != null) progress.onProgress(scanned[0]);
                 if (pattern == null) {
@@ -199,7 +221,8 @@ public final class FileSearch {
                         continue;
                     }
                 }
-                try (BufferedReader br = new BufferedReader(new FileReader(f))) {
+                try (BufferedReader br = new BufferedReader(
+                        new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8), 32768)) {
                     String line;
                     int lineNo = 0;
                     while ((line = br.readLine()) != null) {
@@ -207,7 +230,7 @@ public final class FileSearch {
                         if (lineNo == 1 && line.indexOf('\0') >= 0) break;
                         boolean hit;
                         if (pattern != null) hit = pattern.matcher(line).find();
-                        else hit = matchCase ? line.contains(needle) : line.toLowerCase().contains(needle);
+                        else hit = matchCase ? line.contains(needle) : line.toLowerCase(Locale.ROOT).contains(needle);
                         if (hit) {
                             String snippet = line.trim();
                             if (snippet.length() > SNIPPET_LEN)
@@ -219,9 +242,12 @@ public final class FileSearch {
                     }
                 } catch (Exception ignored) {
                 }
-            } else if (f.isFile() && (f.getName().toLowerCase().endsWith(".zip") || f.getName().toLowerCase().endsWith(".apk") || f.getName().toLowerCase().endsWith(".jar"))) {
-                if (subfolders) {
-                    findInArchiveFiles(f, needle, subfolders, matchCase, regex, pattern, hits, scanned, progress);
+            } else if (f.isFile()) {
+                String lowerName = f.getName().toLowerCase(Locale.ROOT);
+                if (lowerName.endsWith(".zip") || lowerName.endsWith(".apk") || lowerName.endsWith(".jar")) {
+                    if (subfolders) {
+                        findInArchiveFiles(f, needle, subfolders, matchCase, regex, pattern, hits, scanned, progress);
+                    }
                 }
             }
         }
@@ -248,12 +274,8 @@ public final class FileSearch {
             if (fh.isDirectory() || fh.getUncompressedSize() > MAX_CONTENT_BYTES) continue;
             if (!searchSubfolders && name.contains("/")) continue;
 
-            // Check text file extensions
-            String lowerName = name.toLowerCase(Locale.ROOT);
-            if (lowerName.endsWith(".png") || lowerName.endsWith(".jpg") || lowerName.endsWith(".webp")
-                    || lowerName.endsWith(".so") || lowerName.endsWith(".dex") || lowerName.endsWith(".arsc")
-                    || lowerName.endsWith(".pdf") || lowerName.endsWith(".gif") || lowerName.endsWith(".mp3")
-                    || lowerName.endsWith(".mp4") || lowerName.endsWith(".ogg") || lowerName.endsWith(".wav")) {
+            // Skip binary file extensions
+            if (isKnownBinaryExt(name)) {
                 continue;
             }
 
@@ -261,7 +283,7 @@ public final class FileSearch {
             if (scanned[0] % 50 == 0 && progress != null) progress.onProgress(scanned[0]);
 
             try (BufferedReader br = new BufferedReader(
-                    new InputStreamReader(ZipCompat.openEntry(archive, name), StandardCharsets.UTF_8))) {
+                    new InputStreamReader(ZipCompat.openEntry(archive, name), StandardCharsets.UTF_8), 32768)) {
                 String line;
                 int lineNo = 0;
                 while ((line = br.readLine()) != null) {
@@ -269,7 +291,7 @@ public final class FileSearch {
                     if (lineNo == 1 && line.indexOf('\0') >= 0) break; // binary check
                     boolean hit;
                     if (pattern != null) hit = pattern.matcher(line).find();
-                    else hit = matchCase ? line.contains(needle) : line.toLowerCase().contains(needle);
+                    else hit = matchCase ? line.contains(needle) : line.toLowerCase(Locale.ROOT).contains(needle);
                     if (hit) {
                         String snippet = line.trim();
                         if (snippet.length() > SNIPPET_LEN)
@@ -282,6 +304,22 @@ public final class FileSearch {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    private static boolean isKnownBinaryExt(String name) {
+        if (name == null) return false;
+        int dot = name.lastIndexOf('.');
+        if (dot < 0 || dot == name.length() - 1) return false;
+        String ext = name.substring(dot + 1).toLowerCase(Locale.ROOT);
+        return switch (ext) {
+            case "png", "jpg", "jpeg", "webp", "gif", "bmp", "ico", "heic",
+                 "so", "dex", "odex", "vdex", "art", "arsc", "bin", "dat",
+                 "mp3", "mp4", "mkv", "avi", "mov", "ogg", "wav", "flac", "aac", "m4a",
+                 "pdf", "ttf", "otf", "woff", "woff2", "eot",
+                 "apk", "apks", "xapk", "zip", "jar", "7z", "rar", "tar", "gz", "xz", "zst",
+                 "pck", "pak", "utoc", "ucas", "obb", "dll", "exe", "class" -> true;
+            default -> false;
+        };
     }
 
     /** Called from worker threads; the caller marshals to the UI thread. */
@@ -298,10 +336,10 @@ public final class FileSearch {
         } catch (Exception e) {
             return hits;
         }
-        String normQuery = matchCase ? query : query.toLowerCase();
+        String normQuery = matchCase ? query : query.toLowerCase(Locale.ROOT);
         int[] scanned = {0};
 
-        if (root.isFile() && (root.getName().toLowerCase().endsWith(".apk") || root.getName().toLowerCase().endsWith(".zip"))) {
+        if (root.isFile() && (root.getName().toLowerCase(Locale.ROOT).endsWith(".apk") || root.getName().toLowerCase(Locale.ROOT).endsWith(".zip"))) {
             searchInArchiveXml(root, normQuery, searchSubfolders, matchCase, regex, pattern, hits, scanned, progress);
         } else {
             searchInDirectoryXml(root, normQuery, searchSubfolders, matchCase, regex, pattern, hits, scanned, progress);
@@ -323,7 +361,7 @@ public final class FileSearch {
                 if (searchSubfolders) {
                     searchInDirectoryXml(f, query, searchSubfolders, matchCase, regex, pattern, hits, scanned, progress);
                 }
-            } else if (f.isFile() && f.getName().toLowerCase().endsWith(".xml") && f.length() < MAX_CONTENT_BYTES) {
+            } else if (f.isFile() && f.getName().toLowerCase(Locale.ROOT).endsWith(".xml") && f.length() < MAX_CONTENT_BYTES) {
                 scanned[0]++;
                 if (progress != null) progress.onProgress(scanned[0]);
                 searchSingleXmlFile(f, f.getName(), query, matchCase, regex, pattern, hits);
@@ -356,7 +394,7 @@ public final class FileSearch {
                         lineNo++;
                         boolean hit;
                         if (pattern != null) hit = pattern.matcher(line).find();
-                        else hit = matchCase ? line.contains(query) : line.toLowerCase().contains(query);
+                        else hit = matchCase ? line.contains(query) : line.toLowerCase(Locale.ROOT).contains(query);
                         if (hit) {
                             String snippet = line.trim();
                             if (snippet.length() > SNIPPET_LEN)
@@ -431,7 +469,7 @@ public final class FileSearch {
             String line = lines[i];
             boolean hit;
             if (pattern != null) hit = pattern.matcher(line).find();
-            else hit = matchCase ? line.contains(query) : line.toLowerCase().contains(query);
+            else hit = matchCase ? line.contains(query) : line.toLowerCase(Locale.ROOT).contains(query);
             if (hit) {
                 String snippet = line.trim();
                 if (snippet.length() > SNIPPET_LEN)

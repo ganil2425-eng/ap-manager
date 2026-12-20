@@ -291,7 +291,7 @@ public class AppOpsEngine {
                     int idx = trimmed.indexOf(": mode=");
                     if (idx > 0) {
                         String op = trimmed.substring(0, idx).trim();
-                        String mode = trimmed.substring(idx + 7).trim().toLowerCase();
+                        String mode = trimmed.substring(idx + 7).trim().toLowerCase(java.util.Locale.ROOT);
                         map.put(op, mode);
                     }
                 }
@@ -401,7 +401,7 @@ public class AppOpsEngine {
                 String rest = line.substring(colon + 1).trim();
 
                 String[] parts = rest.split(";");
-                String mode = parts[0].trim().toLowerCase();
+                String mode = parts[0].trim().toLowerCase(java.util.Locale.ROOT);
                 String time = "";
                 String rejectTime = "";
                 for (int i = 1; i < parts.length; i++) {
@@ -684,7 +684,7 @@ public class AppOpsEngine {
         if (!isPackageNameValid(packageName) || TextUtils.isEmpty(opName) || TextUtils.isEmpty(mode)) return false;
         String pkg = ShellQuote.escapeShellArg(packageName);
         String op = ShellQuote.escapeShellArg(opName);
-        String m = mode.toLowerCase();
+        String m = mode.toLowerCase(java.util.Locale.ROOT);
         ShellSession.ShellResult r = execElevated(context,
                 "cmd appops set " + pkg + " " + op + " " + m, WRITE_TIMEOUT_SECONDS);
         if (!r.isSuccess()) return false;
@@ -707,7 +707,7 @@ public class AppOpsEngine {
     public static boolean setStandbyBucket(Context context, String packageName, String bucket) {
         if (!isPackageNameValid(packageName) || TextUtils.isEmpty(bucket)) return false;
         return execElevated(context,
-                "am set-standby-bucket " + ShellQuote.escapeShellArg(packageName) + " " + bucket.toLowerCase(),
+                "am set-standby-bucket " + ShellQuote.escapeShellArg(packageName) + " " + bucket.toLowerCase(java.util.Locale.ROOT),
                 WRITE_TIMEOUT_SECONDS).isSuccess();
     }
 
@@ -754,7 +754,7 @@ public class AppOpsEngine {
         if (!isPackageNameValid(packageName) || PackageGuards.isCriticalPackage(packageName)) return false;
         ShellSession.ShellResult r = execElevated(context,
                 "pm clear " + ShellQuote.escapeShellArg(packageName), 120);
-        return r.isSuccess() && r.output().toLowerCase().contains("success");
+        return r.isSuccess() && r.output().toLowerCase(java.util.Locale.ROOT).contains("success");
     }
 
     /**
@@ -767,7 +767,7 @@ public class AppOpsEngine {
         ShellSession.ShellResult r = execElevated(context,
                 "pm uninstall " + ShellQuote.escapeShellArg(packageName), 120);
         if (!r.isSuccess()) return false;
-        String out = r.output().toLowerCase();
+        String out = r.output().toLowerCase(java.util.Locale.ROOT);
         if (out.contains("failure")) return false;
         if (out.contains("success")) return true;
         // No clear verdict in the output: trust the package manager.

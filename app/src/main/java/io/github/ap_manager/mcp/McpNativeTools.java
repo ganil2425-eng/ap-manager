@@ -383,7 +383,7 @@ public class McpNativeTools {
 
     private static long parseAddr(String value) throws McpJson.McpToolException {
         try {
-            String v = value.trim().toLowerCase();
+            String v = value.trim().toLowerCase(java.util.Locale.ROOT);
             if (v.startsWith("0x")) v = v.substring(2);
             return Long.parseLong(v, 16);
         } catch (Exception e) {

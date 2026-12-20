@@ -487,7 +487,7 @@ public final class McpFileTools {
         if (maxSize < 0) maxSize = Long.MAX_VALUE;
 
         Pattern namePattern = null;
-        String needle = caseSensitive ? query : query.toLowerCase();
+        String needle = caseSensitive ? query : query.toLowerCase(java.util.Locale.ROOT);
         if (regex) {
             try {
                 namePattern = Pattern.compile(query, caseSensitive ? 0 : Pattern.CASE_INSENSITIVE);
@@ -536,7 +536,7 @@ public final class McpFileTools {
             if (namePattern != null) {
                 nameMatch = namePattern.matcher(child.getName()).find();
             } else {
-                String name = caseSensitive ? child.getName() : child.getName().toLowerCase();
+                String name = caseSensitive ? child.getName() : child.getName().toLowerCase(java.util.Locale.ROOT);
                 nameMatch = name.contains(needle);
             }
             boolean contentMatch = false;
@@ -557,7 +557,7 @@ public final class McpFileTools {
             byte[] bytes = readAll(file);
             String text = new String(bytes, StandardCharsets.UTF_8);
             if (caseSensitive) return text.contains(needle);
-            return text.toLowerCase().contains(needle);
+            return text.toLowerCase(java.util.Locale.ROOT).contains(needle);
         } catch (Exception e) {
             return false;
         }

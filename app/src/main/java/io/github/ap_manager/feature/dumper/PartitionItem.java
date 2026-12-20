@@ -52,7 +52,7 @@ public class PartitionItem implements Serializable {
 
     public boolean isSystemOrVendor() {
         if (rawName == null) return false;
-        String lower = rawName.toLowerCase();
+        String lower = rawName.toLowerCase(java.util.Locale.ROOT);
         return lower.startsWith("system") || lower.startsWith("vendor")
                 || lower.startsWith("product") || lower.startsWith("system_ext")
                 || lower.startsWith("odm");

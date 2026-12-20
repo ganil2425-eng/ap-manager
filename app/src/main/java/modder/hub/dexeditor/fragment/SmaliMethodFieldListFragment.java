@@ -383,7 +383,7 @@ public class SmaliMethodFieldListFragment extends DialogFragment {
             int currentIndex = mapNumber - 1;
             for (int i = 0; i < mapNumber; i++) {
                 String methodName = Objects.requireNonNull(methodOrFieldInfo.get(currentIndex).get("MethodOrFieldName")).toString();
-                if (!(_charSeq.length() > methodName.length()) && methodName.toLowerCase().contains(_charSeq.toLowerCase())) {
+                if (!(_charSeq.length() > methodName.length()) && methodName.toLowerCase(java.util.Locale.ROOT).contains(_charSeq.toLowerCase(java.util.Locale.ROOT))) {
 
                 } else {
                     methodOrFieldInfo.remove(currentIndex);
@@ -410,7 +410,7 @@ public class SmaliMethodFieldListFragment extends DialogFragment {
             int currentIndex = mapNumber - 1;
             for (int i = 0; i < mapNumber; i++) {
                 String stringName = Objects.requireNonNull(stringListInfo.get(currentIndex).get("StringName")).toString();
-                if (!(_charSeq.length() > stringName.length()) && stringName.toLowerCase().contains(_charSeq.toLowerCase())) {
+                if (!(_charSeq.length() > stringName.length()) && stringName.toLowerCase(java.util.Locale.ROOT).contains(_charSeq.toLowerCase(java.util.Locale.ROOT))) {
 
                 } else {
                     stringListInfo.remove(currentIndex);

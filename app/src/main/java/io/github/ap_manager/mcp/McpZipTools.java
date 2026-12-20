@@ -103,7 +103,7 @@ public final class McpZipTools {
             List<FileHeader> headers = zf.getFileHeaders();
             for (FileHeader header : headers) {
                 String name = header.getFileName();
-                if (filter != null && !filter.isEmpty() && !name.toLowerCase().contains(filter.toLowerCase())) {
+                if (filter != null && !filter.isEmpty() && !name.toLowerCase(java.util.Locale.ROOT).contains(filter.toLowerCase(java.util.Locale.ROOT))) {
                     continue;
                 }
                 JsonObject entry = new JsonObject();

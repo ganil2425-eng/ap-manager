@@ -123,7 +123,7 @@ public class TranslationExportDialog {
         AppExecutors.io().execute(() -> {
             try {
                 TranslationExporter.ExportResult result = TranslationExporter.exportStrings(
-                        activity, selectedApkFile, format.toLowerCase(), outputDir);
+                        activity, selectedApkFile, format.toLowerCase(java.util.Locale.ROOT), outputDir);
 
                 AppExecutors.runOnUiIfAlive(activity, () -> {
                     if (result.success) {

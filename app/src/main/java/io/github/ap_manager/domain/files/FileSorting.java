@@ -202,9 +202,24 @@ public final class FileSorting {
 
     private static final ConcurrentHashMap<String, Long> DIR_SIZE_CACHE =
             new ConcurrentHashMap<>();
-    private static final ExecutorService SIZE_POOL =
-            Executors.newFixedThreadPool(
-                    Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors())));
+    // Daemon workers that time out when idle: a plain newFixedThreadPool keeps 2-4
+    // non-daemon threads alive for the whole process after the first size sort.
+    private static final ExecutorService SIZE_POOL = createSizePool();
+
+    private static ExecutorService createSizePool() {
+        int n = Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors()));
+        java.util.concurrent.ThreadPoolExecutor pool = new java.util.concurrent.ThreadPoolExecutor(
+                n, n, 30L, java.util.concurrent.TimeUnit.SECONDS,
+                new java.util.concurrent.LinkedBlockingQueue<>(),
+                r -> {
+                    Thread t = new Thread(r, "mp-dirsize");
+                    t.setDaemon(true);
+                    t.setPriority(Thread.NORM_PRIORITY - 1);
+                    return t;
+                });
+        pool.allowCoreThreadTimeOut(true);
+        return pool;
+    }
 
     private static boolean isVirtualOrSpecialFs(String path) {
         if (path == null || path.isEmpty()) return false;
@@ -375,14 +390,19 @@ public final class FileSorting {
         if (folderPath == null) return false;
         int bang = folderPath.indexOf('!');
         String zipPath = bang == -1 ? folderPath : folderPath.substring(0, bang);
-        return zipPath.toLowerCase().endsWith(".apk");
+        return zipPath.toLowerCase(java.util.Locale.ROOT).endsWith(".apk");
     }
+
+    // Compiled once: String.matches() recompiled this regex on every comparison,
+    // i.e. O(n log n) times while sorting a big APK folder.
+    private static final java.util.regex.Pattern CLASSES_DEX =
+            java.util.regex.Pattern.compile("classes\\d*\\.dex");
 
     private static int apkEntryPriority(ZipEntryInfo entry) {
         if (entry.isDirectory()) return APK_PRIORITY_DIR;
         String name = entry.getName();
         if (name.equalsIgnoreCase("AndroidManifest.xml")) return APK_PRIORITY_MANIFEST;
-        if (name.matches("classes\\d*\\.dex")) return APK_PRIORITY_CLASSES;
+        if (CLASSES_DEX.matcher(name).matches()) return APK_PRIORITY_CLASSES;
         if (name.equals("resources.arsc")) return APK_PRIORITY_ARSC;
         return APK_PRIORITY_OTHER;
     }

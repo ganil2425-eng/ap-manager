@@ -629,8 +629,8 @@ public class TreeAdapter extends RecyclerView.Adapter<TreeAdapter.ViewHolder> {
 
     private void highlightSnippet(TextView textView, TreeNode node, String query) {
         String text = node.getName();
-        String lowerText = text.toLowerCase();
-        String lowerQuery = query.toLowerCase();
+        String lowerText = text.toLowerCase(java.util.Locale.ROOT);
+        String lowerQuery = query.toLowerCase(java.util.Locale.ROOT);
         int firstMatch = lowerText.indexOf(lowerQuery);
 
         if (firstMatch != -1) {
@@ -646,7 +646,7 @@ public class TreeAdapter extends RecyclerView.Adapter<TreeAdapter.ViewHolder> {
 
             int matchColor = resolveAttrColor(com.google.android.material.R.attr.colorTertiaryContainer, 0xFFB3E5FC);
             SpannableString spannable = new SpannableString(displayText);
-            String lowerDisplay = displayText.toLowerCase();
+            String lowerDisplay = displayText.toLowerCase(java.util.Locale.ROOT);
             int s = 0;
             while ((s = lowerDisplay.indexOf(lowerQuery, s)) != -1) {
                 spannable.setSpan(new BackgroundColorSpan(matchColor), s, s + query.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);

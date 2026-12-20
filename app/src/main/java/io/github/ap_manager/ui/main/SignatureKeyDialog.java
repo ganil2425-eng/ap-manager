@@ -602,7 +602,7 @@ public class SignatureKeyDialog {
         List<String> exts = Arrays.asList("jks", "keystore", "p12", "pfx");
         for (File f : files) {
             if (f == null || !f.isFile()) continue;
-            String name = f.getName().toLowerCase();
+            String name = f.getName().toLowerCase(java.util.Locale.ROOT);
             int dot = name.lastIndexOf('.');
             if (dot < 0) continue;
             String ext = name.substring(dot + 1);

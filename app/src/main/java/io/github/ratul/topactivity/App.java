@@ -97,15 +97,13 @@ public class App extends Application {
             } catch (Exception ignored) {
             }
         });
-        AppExecutors.io().execute(() -> {
-            try {
-                // Allow a restored task to claim its existing workspace before orphan cleanup.
-                Thread.sleep(60_000);
-                DexWorkspaceStore.cleanup(getFilesDir(), getCacheDir());
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        });
+        // Allow a restored task to claim its existing workspace before orphan cleanup.
+        // Delay on the main looper instead of Thread.sleep: sleeping 60 s parked one of
+        // the 4-8 shared IO workers for a full minute right after cold start.
+        AppExecutors.mainHandler().postDelayed(
+                () -> AppExecutors.io().execute(
+                        () -> DexWorkspaceStore.cleanup(getFilesDir(), getCacheDir())),
+                60_000);
         clipboardManager = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

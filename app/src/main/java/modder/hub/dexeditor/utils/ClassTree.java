@@ -1662,7 +1662,7 @@ public class ClassTree {
         private final Comparator<String> sortByType = (a, b) -> {
             if (isDirectory(a) && !isDirectory(b)) return -1;
             if (!isDirectory(a) && isDirectory(b)) return 1;
-            return a.toLowerCase().compareTo(b.toLowerCase());
+            return a.toLowerCase(java.util.Locale.ROOT).compareTo(b.toLowerCase(java.util.Locale.ROOT));
         };
 
         @SuppressLint("SuspiciousIndentation")

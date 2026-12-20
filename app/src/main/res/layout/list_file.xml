@@ -6,36 +6,41 @@
     android:layout_height="wrap_content"
     android:paddingStart="10dp"
     android:paddingEnd="10dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp"
+    android:paddingTop="5dp"
+    android:paddingBottom="5dp"
     android:gravity="center_vertical"
     android:foreground="?attr/selectableItemBackground"
     android:orientation="horizontal">
 
     <FrameLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical">
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="center_vertical"
+        android:background="@drawable/bg_icon_badge">
 
         <ImageView
             android:id="@+id/fileIcon"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:contentDescription="@string/file_icon"
-            android:layout_gravity="center_vertical"/>
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="center"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/file_icon" />
 
         <ImageView
             android:id="@+id/appBadge"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
             android:layout_gravity="bottom|end"
+            android:layout_margin="1dp"
             android:contentDescription="@string/app_icon"
             android:visibility="gone" />
+
         <ImageView
             android:id="@+id/rowFolderPin"
-            android:layout_width="14dp"
-            android:layout_height="14dp"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
             android:layout_gravity="top|end"
+            android:layout_margin="2dp"
             android:src="@drawable/keep_24px"
             app:tint="?attr/colorPrimary"
             android:contentDescription="@string/pinned_folder"
@@ -46,7 +51,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginStart="12dp">
+        android:layout_marginStart="11dp">
 
         <TextView
             android:id="@+id/fileName"
@@ -57,19 +62,19 @@
             android:textStyle="bold"
             android:maxLines="2"
             android:ellipsize="middle"
-            android:contentDescription="@string/filename"/>
+            android:contentDescription="@string/filename" />
 
         <TextView
             android:id="@+id/fileDate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
+            android:layout_marginTop="2dp"
             android:fontFamily="monospace"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="10.5sp"
+            android:textSize="10.2sp"
             android:maxLines="1"
             android:ellipsize="end"
-            android:contentDescription="@string/file_info_cd"/>
+            android:contentDescription="@string/file_info_cd" />
     </LinearLayout>
 
 </LinearLayout>

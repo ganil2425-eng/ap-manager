@@ -113,7 +113,7 @@ public class EditorSettingsActivity extends BaseActivity {
             PreferenceScreen screen = getPreferenceScreen();
             if (screen == null) return;
             boolean empty = query == null || query.trim().isEmpty();
-            String q = empty ? "" : query.trim().toLowerCase();
+            String q = empty ? "" : query.trim().toLowerCase(java.util.Locale.ROOT);
 
             for (int i = 0; i < screen.getPreferenceCount(); i++) {
                 Preference p = screen.getPreference(i);
@@ -136,8 +136,8 @@ public class EditorSettingsActivity extends BaseActivity {
         private boolean matchesQuery(Preference p, String q) {
             CharSequence title = p.getTitle();
             CharSequence summary = p.getSummary();
-            return (title != null && title.toString().toLowerCase().contains(q)) ||
-                   (summary != null && summary.toString().toLowerCase().contains(q));
+            return (title != null && title.toString().toLowerCase(java.util.Locale.ROOT).contains(q)) ||
+                   (summary != null && summary.toString().toLowerCase(java.util.Locale.ROOT).contains(q));
         }
 
         private void showSnack(CharSequence msg) {

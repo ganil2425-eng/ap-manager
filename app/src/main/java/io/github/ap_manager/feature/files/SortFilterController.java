@@ -90,8 +90,8 @@ public class SortFilterController {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (activity.lastPaneSelected == 1) currentPane1Filter = s.toString().toLowerCase();
-                else currentPane2Filter = s.toString().toLowerCase();
+                if (activity.lastPaneSelected == 1) currentPane1Filter = s.toString().toLowerCase(java.util.Locale.ROOT);
+                else currentPane2Filter = s.toString().toLowerCase(java.util.Locale.ROOT);
                 applyFilterToCurrentPane();
             }
 
@@ -141,7 +141,7 @@ public class SortFilterController {
             if (entries == null) return;
             List<ZipEntryInfo> filtered = new ArrayList<>();
             for (ZipEntryInfo e : entries) {
-                if (e.getName().toLowerCase().contains(filter) || e.getName().equals("..")) {
+                if (e.getName().toLowerCase(java.util.Locale.ROOT).contains(filter) || e.getName().equals("..")) {
                     filtered.add(e);
                 }
             }
@@ -152,7 +152,7 @@ public class SortFilterController {
             if (files == null) return;
             List<File> filtered = new ArrayList<>();
             for (File f : files) {
-                if (f.getName().toLowerCase().contains(filter) || f.getName().equals("..")) {
+                if (f.getName().toLowerCase(java.util.Locale.ROOT).contains(filter) || f.getName().equals("..")) {
                     filtered.add(f);
                 }
             }
