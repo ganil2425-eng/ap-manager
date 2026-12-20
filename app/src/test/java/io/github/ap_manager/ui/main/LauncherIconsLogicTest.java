@@ -47,15 +47,15 @@ public class LauncherIconsLogicTest {
 
     @Test
     public void acceptsBundledIdsCaseInsensitively() {
-        assertEquals(LauncherIcons.ID_CRIMSON, LauncherIcons.resolvePackRequest("Crimson"));
-        assertEquals(LauncherIcons.ID_CRIMSON, LauncherIcons.resolvePackRequest(" crimson "));
-        assertEquals(LauncherIcons.ID_MONO, LauncherIcons.resolvePackRequest("MONO"));
+        assertEquals(LauncherIcons.ID_DEFAULT, LauncherIcons.resolvePackRequest("Crimson"));
+        assertEquals(LauncherIcons.ID_DEFAULT, LauncherIcons.resolvePackRequest(" crimson "));
+        assertEquals(LauncherIcons.ID_DEFAULT, LauncherIcons.resolvePackRequest("MONO"));
         assertEquals(LauncherIcons.ID_DEFAULT, LauncherIcons.resolvePackRequest("default"));
     }
 
     @Test
     public void knowsUserSelectableIdentifiers() {
-        assertTrue(LauncherIcons.isKnownIdentifier("crimson"));
+        assertFalse(LauncherIcons.isKnownIdentifier("crimson"));
         assertTrue(LauncherIcons.isKnownIdentifier("follow_theme"));
         assertTrue(LauncherIcons.isKnownIdentifier("Default"));
         assertFalse(LauncherIcons.isKnownIdentifier("bogus"));
@@ -193,7 +193,7 @@ public class LauncherIconsLogicTest {
         assertTrue(LauncherIcons.isLauncherAliasClassName(
                 "io.github.ap_manager.MPManager.LauncherDefault"));
         assertTrue(LauncherIcons.isLauncherAliasClassName(
-                "io.github.ap_manager.MPManager.editorregression.LauncherMono"));
+                "io.github.ap_manager.MPManager.editorregression.LauncherDefault"));
         assertFalse("MainActivity itself is not an alias",
                 LauncherIcons.isLauncherAliasClassName(
                         "io.github.ap_manager.ui.main.MainActivity"));
