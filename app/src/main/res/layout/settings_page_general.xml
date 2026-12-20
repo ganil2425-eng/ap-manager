@@ -56,6 +56,7 @@
                             android:id="@+id/lightThemeButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:visibility="gone"
                             app:icon="@drawable/light"
                             app:tooltipText="@string/light_theme"
                             android:contentDescription="@string/light_theme"
@@ -65,28 +66,25 @@
                             android:id="@+id/darkThemeButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            app:icon="@drawable/dark"
-                            app:tooltipText="@string/dark_theme"
-                            android:contentDescription="@string/dark_theme"
-                            style="@style/Widget.Material3.Button.IconButton"/>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/blackThemeButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            app:icon="@drawable/black"
-                            app:tooltipText="@string/black_theme"
-                            android:contentDescription="@string/black_theme"
-                            style="@style/Widget.Material3.Button.IconButton"/>
+                            android:text="Dark"
+                            android:textAllCaps="false"
+                            style="@style/Widget.Material3.Button.OutlinedButton"/>
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/systemThemeButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            app:icon="@drawable/system_theme"
-                            android:contentDescription="@string/system_theme"
-                            app:tooltipText="@string/system_theme"
-                            style="@style/Widget.Material3.Button.IconButton"/>
+                            android:text="Grey"
+                            android:textAllCaps="false"
+                            style="@style/Widget.Material3.Button.OutlinedButton"/>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/blackThemeButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Black"
+                            android:textAllCaps="false"
+                            style="@style/Widget.Material3.Button.OutlinedButton"/>
 
                     </com.google.android.material.button.MaterialButtonToggleGroup>
 
@@ -98,6 +96,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:visibility="gone"
                     android:text="@string/installed_themes" />
 
                 <com.google.android.material.button.MaterialButton
@@ -106,6 +105,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
+                    android:visibility="gone"
                     android:text="@string/my_themes" />
 
                 <com.google.android.material.button.MaterialButton
@@ -114,6 +114,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
+                    android:visibility="gone"
                     android:text="@string/app_icon_title" />
             </LinearLayout>
 

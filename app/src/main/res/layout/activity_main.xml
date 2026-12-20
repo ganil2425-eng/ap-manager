@@ -107,9 +107,9 @@
                     <LinearLayout
                         android:id="@+id/pane1HeaderChip"
                         android:layout_width="0dp"
-                        android:layout_height="30dp"
+                        android:layout_height="28dp"
                         android:layout_weight="1"
-                        android:layout_marginEnd="3dp"
+                        android:layout_marginEnd="1dp"
                         android:background="@drawable/bg_pane_header_chip"
                         android:clickable="true"
                         android:focusable="true"
@@ -144,9 +144,9 @@
                     <LinearLayout
                         android:id="@+id/pane2HeaderChip"
                         android:layout_width="0dp"
-                        android:layout_height="30dp"
+                        android:layout_height="28dp"
                         android:layout_weight="1"
-                        android:layout_marginStart="3dp"
+                        android:layout_marginStart="1dp"
                         android:background="@drawable/bg_pane_header_chip"
                         android:clickable="true"
                         android:focusable="true"

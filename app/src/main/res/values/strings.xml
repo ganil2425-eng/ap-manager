@@ -2786,7 +2786,7 @@ The stub application is replaced with the real one found in the dump and all inj
     <string name="app_icon_title">App Icon</string>
     <string name="app_icon_summary">Choose the launcher icon</string>
     <string name="app_icon_note">The launcher usually refreshes the icon within a minute; some launchers only pick it up after restarting the app or the device.</string>
-    <string name="app_icon_theme_note">Theme plugins can request one of these bundled icons only. Android cannot use arbitrary plugin images as the launcher icon, so unknown requests fall back to the default icon.</string>
+    <string name="app_icon_theme_note">AP Manager uses the clean Mono logo.</string>
     <string name="app_icon_applied">App icon changed. It may take a moment to show in your launcher.</string>
     <string name="app_icon_apply_failed">Could not change the app icon.</string>
     <string name="app_icon_default">Default</string>

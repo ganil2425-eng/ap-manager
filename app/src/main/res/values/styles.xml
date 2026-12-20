@@ -3,67 +3,34 @@
 
     <color name="mp_nav_bar_legacy">#FF1C1B1F</color>
 
-    <style name="Theme.MyApp.Black" parent="Theme.Material3.DynamicColors.Dark.NoActionBar">
-        <item name="colorSurface">@android:color/black</item>
-        <item name="android:windowBackground">@android:color/black</item>
-        <item name="colorSurfaceVariant">@android:color/black</item>
-        <item name="android:statusBarColor">@android:color/black</item>
-        <item name="android:navigationBarColor">@android:color/black</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
-        <item name="android:windowActivityTransitions">true</item>
-        <item name="android:windowContentTransitions">true</item>
-        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MPManager.Small</item>
-        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Medium</item>
-        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MPManager.Large</item>
-        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MPManager.MaterialAlertDialog</item>
-        <item name="alertDialogTheme">@style/ThemeOverlay.MPManager.AlertDialog</item>
-        <item name="materialButtonStyle">@style/Widget.MPManager.Button</item>
-        <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
-    </style>
-    <style name="Theme.MyApp.Dark" parent="Theme.Material3.DynamicColors.Dark.NoActionBar">
-        <item name="android:statusBarColor">?attr/colorSurface</item>
-        <item name="android:navigationBarColor">?attr/colorSurface</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
-        <item name="android:windowActivityTransitions">true</item>
-        <item name="android:windowContentTransitions">true</item>
-        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MPManager.Small</item>
-        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Medium</item>
-        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MPManager.Large</item>
-        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MPManager.MaterialAlertDialog</item>
-        <item name="alertDialogTheme">@style/ThemeOverlay.MPManager.AlertDialog</item>
-        <item name="materialButtonStyle">@style/Widget.MPManager.Button</item>
-        <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
-    </style>
-
-    <!-- AP Manager Pro: distinct MT-inspired Obsidian Cyan Dark & Crisp Daylight Blue styles -->
-    <style name="Theme.MyApp.MTSlate" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">#FF38BDF8</item>
-        <item name="colorOnPrimary">#FF062030</item>
-        <item name="colorPrimaryContainer">#FF0C4A6E</item>
-        <item name="colorOnPrimaryContainer">#FFE0F2FE</item>
-        <item name="colorSecondary">#FF10B981</item>
-        <item name="colorOnSecondary">#FF022C22</item>
-        <item name="colorSecondaryContainer">#FF143547</item>
-        <item name="colorOnSecondaryContainer">#FFD1FAE5</item>
-        <item name="colorSurface">#FF0D1117</item>
-        <item name="colorSurfaceContainerLowest">#FF090D12</item>
-        <item name="colorSurfaceContainerLow">#FF131A24</item>
-        <item name="colorSurfaceContainer">#FF17202C</item>
-        <item name="colorSurfaceContainerHigh">#FF1E2A3A</item>
-        <item name="colorSurfaceContainerHighest">#FF263447</item>
-        <item name="colorSurfaceVariant">#FF1A2432</item>
-        <item name="colorOutlineVariant">#FF2D3D52</item>
+    <!-- AP Manager Pro: Unified 3-theme palette — Dark, Grey, and Black (MT-inspired crisp cyan accent) -->
+    <style name="Theme.MyApp.Black" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#FF29B6F6</item>
+        <item name="colorOnPrimary">#FF001F2E</item>
+        <item name="colorPrimaryContainer">#FF0B3A52</item>
+        <item name="colorOnPrimaryContainer">#FFD6F3FF</item>
+        <item name="colorSecondary">#FF29B6F6</item>
+        <item name="colorOnSecondary">#FF001F2E</item>
+        <item name="colorSecondaryContainer">#FF0F2936</item>
+        <item name="colorOnSecondaryContainer">#FFD6F3FF</item>
+        <item name="colorAccent">#FF29B6F6</item>
+        <item name="colorSurface">#FF000000</item>
+        <item name="colorSurfaceContainerLowest">#FF000000</item>
+        <item name="colorSurfaceContainerLow">#FF0A0D12</item>
+        <item name="colorSurfaceContainer">#FF10141B</item>
+        <item name="colorSurfaceContainerHigh">#FF161C26</item>
+        <item name="colorSurfaceContainerHighest">#FF1D2532</item>
+        <item name="colorSurfaceVariant">#FF12161D</item>
+        <item name="colorOutlineVariant">#FF242D3B</item>
         <item name="colorOnSurface">#FFF1F5F9</item>
         <item name="colorOnSurfaceVariant">#FF94A3B8</item>
-        <item name="android:windowBackground">#FF0D1117</item>
-        <item name="android:statusBarColor">#FF131A24</item>
-        <item name="android:navigationBarColor">#FF17202C</item>
+        <item name="android:windowBackground">#FF000000</item>
+        <item name="android:statusBarColor">#FF000000</item>
+        <item name="android:navigationBarColor">#FF0A0D12</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
-        <item name="android:windowActivityTransitions">true</item>
-        <item name="android:windowContentTransitions">true</item>
+        <item name="android:windowActivityTransitions">false</item>
+        <item name="android:windowContentTransitions">false</item>
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MPManager.Small</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Medium</item>
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MPManager.Large</item>
@@ -73,30 +40,33 @@
         <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
     </style>
 
-    <style name="Theme.MyApp.MTLight" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">#FF2563EB</item>
+    <style name="Theme.MyApp.Dark" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#FF2196F3</item>
         <item name="colorOnPrimary">#FFFFFFFF</item>
-        <item name="colorPrimaryContainer">#FFDBEAFE</item>
-        <item name="colorOnPrimaryContainer">#FF1E3A8A</item>
-        <item name="colorSecondary">#FF0D9488</item>
+        <item name="colorPrimaryContainer">#FF0D3A5C</item>
+        <item name="colorOnPrimaryContainer">#FFD6EEFF</item>
+        <item name="colorSecondary">#FF2196F3</item>
         <item name="colorOnSecondary">#FFFFFFFF</item>
-        <item name="colorSecondaryContainer">#FFCCFBF1</item>
-        <item name="colorOnSecondaryContainer">#FF115E59</item>
-        <item name="colorSurface">#FFF4F6FA</item>
-        <item name="colorSurfaceContainerLowest">#FFFFFFFF</item>
-        <item name="colorSurfaceContainerLow">#FFEDF2F8</item>
-        <item name="colorSurfaceContainer">#FFE6ECF5</item>
-        <item name="colorSurfaceContainerHigh">#FFDCE4F0</item>
-        <item name="colorSurfaceContainerHighest">#FFD0DBEB</item>
-        <item name="colorSurfaceVariant">#FFE2E8F0</item>
-        <item name="colorOutlineVariant">#FFCBD5E1</item>
-        <item name="android:windowBackground">#FFF4F6FA</item>
-        <item name="android:statusBarColor">#FFEDF2F8</item>
-        <item name="android:navigationBarColor">@color/mp_nav_bar_legacy</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:windowActivityTransitions">true</item>
-        <item name="android:windowContentTransitions">true</item>
+        <item name="colorSecondaryContainer">#FF183247</item>
+        <item name="colorOnSecondaryContainer">#FFD6EEFF</item>
+        <item name="colorAccent">#FF2196F3</item>
+        <item name="colorSurface">#FF1E1E1E</item>
+        <item name="colorSurfaceContainerLowest">#FF121212</item>
+        <item name="colorSurfaceContainerLow">#FF212121</item>
+        <item name="colorSurfaceContainer">#FF1E1E1E</item>
+        <item name="colorSurfaceContainerHigh">#FF252525</item>
+        <item name="colorSurfaceContainerHighest">#FF2C2C2C</item>
+        <item name="colorSurfaceVariant">#FF252525</item>
+        <item name="colorOutlineVariant">#FF2C2C2C</item>
+        <item name="colorOnSurface">#FFF3F4F6</item>
+        <item name="colorOnSurfaceVariant">#FF9CA3AF</item>
+        <item name="android:windowBackground">#FF121212</item>
+        <item name="android:statusBarColor">#FF212121</item>
+        <item name="android:navigationBarColor">#FF212121</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActivityTransitions">false</item>
+        <item name="android:windowContentTransitions">false</item>
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MPManager.Small</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Medium</item>
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MPManager.Large</item>
@@ -106,17 +76,34 @@
         <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
     </style>
 
-    <!-- Base (API < 27): windowLightNavigationBar is ignored there, so a
-         surface-colored nav bar would show white icons on white. A dark bar
-         keeps the white system icons visible; values-v27 restores the
-         surface-colored bar with dark icons. -->
-    <style name="Theme.MyApp.System" parent="Theme.Material3.DynamicColors.Light.NoActionBar">
-        <item name="android:statusBarColor">?attr/colorSurface</item>
-        <item name="android:navigationBarColor">@color/mp_nav_bar_legacy</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:windowActivityTransitions">true</item>
-        <item name="android:windowContentTransitions">true</item>
+    <!-- Graphite Grey theme -->
+    <style name="Theme.MyApp.MTSlate" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#FF29B6F6</item>
+        <item name="colorOnPrimary">#FF001F2E</item>
+        <item name="colorPrimaryContainer">#FF14455E</item>
+        <item name="colorOnPrimaryContainer">#FFD6F3FF</item>
+        <item name="colorSecondary">#FF29B6F6</item>
+        <item name="colorOnSecondary">#FF001F2E</item>
+        <item name="colorSecondaryContainer">#FF1B3646</item>
+        <item name="colorOnSecondaryContainer">#FFD6F3FF</item>
+        <item name="colorAccent">#FF29B6F6</item>
+        <item name="colorSurface">#FF1E2228</item>
+        <item name="colorSurfaceContainerLowest">#FF171A1F</item>
+        <item name="colorSurfaceContainerLow">#FF252A32</item>
+        <item name="colorSurfaceContainer">#FF2B313B</item>
+        <item name="colorSurfaceContainerHigh">#FF323945</item>
+        <item name="colorSurfaceContainerHighest">#FF3C4452</item>
+        <item name="colorSurfaceVariant">#FF2E343E</item>
+        <item name="colorOutlineVariant">#FF434C5B</item>
+        <item name="colorOnSurface">#FFF1F5F9</item>
+        <item name="colorOnSurfaceVariant">#FFB0BAC7</item>
+        <item name="android:windowBackground">#FF1E2228</item>
+        <item name="android:statusBarColor">#FF252A32</item>
+        <item name="android:navigationBarColor">#FF252A32</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActivityTransitions">false</item>
+        <item name="android:windowContentTransitions">false</item>
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MPManager.Small</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Medium</item>
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MPManager.Large</item>
@@ -125,21 +112,11 @@
         <item name="materialButtonStyle">@style/Widget.MPManager.Button</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
     </style>
-    <style name="Theme.MyApp.Light" parent="Theme.Material3.DynamicColors.Light.NoActionBar">
-        <item name="android:statusBarColor">?attr/colorSurface</item>
-        <item name="android:navigationBarColor">@color/mp_nav_bar_legacy</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:windowActivityTransitions">true</item>
-        <item name="android:windowContentTransitions">true</item>
-        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MPManager.Small</item>
-        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MPManager.Medium</item>
-        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MPManager.Large</item>
-        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MPManager.MaterialAlertDialog</item>
-        <item name="alertDialogTheme">@style/ThemeOverlay.MPManager.AlertDialog</item>
-        <item name="materialButtonStyle">@style/Widget.MPManager.Button</item>
-        <item name="materialButtonOutlinedStyle">@style/Widget.MPManager.Button.Outlined</item>
-    </style>
+
+    <!-- Legacy theme aliases redirect cleanly to Dark so zero bright white flash ever happens -->
+    <style name="Theme.MyApp.MTLight" parent="Theme.MyApp.Dark" />
+    <style name="Theme.MyApp.System" parent="Theme.MyApp.Dark" />
+    <style name="Theme.MyApp.Light" parent="Theme.MyApp.Dark" />
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.Material3">
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="tint">?attr/colorOnSurface</item>

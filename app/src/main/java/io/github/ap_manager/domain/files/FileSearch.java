@@ -201,10 +201,9 @@ public final class FileSearch {
             } else if (f.isFile() && f.length() < MAX_CONTENT_BYTES) {
                 String fname = f.getName();
                 String lowerName = fname.toLowerCase(Locale.ROOT);
+                // Skip decompressing unrelated APKs/ZIPs/JARs during normal folder text search
+                // (huge speedup on multi-GB storage folders; target an archive directly to search inside it).
                 if (lowerName.endsWith(".zip") || lowerName.endsWith(".apk") || lowerName.endsWith(".jar")) {
-                    if (subfolders) {
-                        findInArchiveFiles(f, needle, subfolders, matchCase, regex, pattern, hits, scanned, progress);
-                    }
                     continue;
                 }
                 if (isKnownBinaryExt(fname)) continue;
@@ -241,13 +240,6 @@ public final class FileSearch {
                         if (lineNo > MAX_LINES_PER_FILE) break;
                     }
                 } catch (Exception ignored) {
-                }
-            } else if (f.isFile()) {
-                String lowerName = f.getName().toLowerCase(Locale.ROOT);
-                if (lowerName.endsWith(".zip") || lowerName.endsWith(".apk") || lowerName.endsWith(".jar")) {
-                    if (subfolders) {
-                        findInArchiveFiles(f, needle, subfolders, matchCase, regex, pattern, hits, scanned, progress);
-                    }
                 }
             }
         }

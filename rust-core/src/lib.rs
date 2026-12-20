@@ -138,12 +138,32 @@ fn search_file_impl(path: &str, query: &str, match_case: bool, max_hits: usize) 
         let q_lower = query.to_ascii_lowercase();
         let q_bytes = q_lower.as_bytes();
         let q_len = q_bytes.len();
+        let first_lo = q_bytes[0];
+        let first_hi = first_lo.to_ascii_uppercase();
+        // Whole-file SIMD fast reject before splitting lines.
+        if first_lo == first_hi {
+            if memchr::memchr(first_lo, data).is_none() {
+                return Ok(String::new());
+            }
+        } else if memchr::memchr2(first_lo, first_hi, data).is_none() {
+            return Ok(String::new());
+        }
         let finder = memmem::Finder::new(q_bytes);
         let mut lower_buf = Vec::with_capacity(512);
         let mut line_no = 1usize;
         for line in data.split(|&b| b == b'\n') {
             if line_no > 20_000 { break; }
             if line.len() < q_len {
+                line_no += 1;
+                continue;
+            }
+            // Per-line SIMD skip: avoid lowercasing lines that lack the first byte.
+            if first_lo == first_hi {
+                if memchr::memchr(first_lo, line).is_none() {
+                    line_no += 1;
+                    continue;
+                }
+            } else if memchr::memchr2(first_lo, first_hi, line).is_none() {
                 line_no += 1;
                 continue;
             }

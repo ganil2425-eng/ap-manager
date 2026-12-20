@@ -292,30 +292,24 @@ public class SettingsController {
         themeButtons.setSelectionRequired(activePack == null);
         if (activePack != null) {
             themeButtons.clearChecked();
-        } else if (BuiltInThemes.LIGHT_ID.equals(currentThemeId)
-                || BuiltInThemes.MT_LIGHT_ID.equals(currentThemeId)) {
-            themeButtons.check(R.id.lightThemeButton);
-        } else if (BuiltInThemes.DARK_ID.equals(currentThemeId)
-                || BuiltInThemes.MT_SLATE_ID.equals(currentThemeId)) {
-            themeButtons.check(R.id.darkThemeButton);
+        } else if (BuiltInThemes.MT_SLATE_ID.equals(currentThemeId)) {
+            themeButtons.check(R.id.systemThemeButton); // Grey
         } else if (BuiltInThemes.BLACK_ID.equals(currentThemeId)) {
-            themeButtons.check(R.id.blackThemeButton);
+            themeButtons.check(R.id.blackThemeButton); // Black
         } else {
-            themeButtons.check(R.id.systemThemeButton);
+            themeButtons.check(R.id.darkThemeButton); // Dark (default)
         }
         for (int i = 0; i < themeButtons.getChildCount(); i++) {
             View child = themeButtons.getChildAt(i);
             if (child instanceof MaterialButton) {
                 child.setOnLongClickListener(v3 -> {
                     int buttonId = v3.getId();
-                    if (buttonId == R.id.lightThemeButton) {
-                        Extensions.showMessage(activity, R.string.light_theme);
-                    } else if (buttonId == R.id.darkThemeButton) {
+                    if (buttonId == R.id.darkThemeButton) {
                         Extensions.showMessage(activity, R.string.dark_theme);
                     } else if (buttonId == R.id.blackThemeButton) {
                         Extensions.showMessage(activity, R.string.black_theme);
                     } else if (buttonId == R.id.systemThemeButton) {
-                        Extensions.showMessage(activity, R.string.system_theme);
+                        Extensions.showMessage(activity, "Grey");
                     }
                     return true;
                 });
@@ -326,15 +320,12 @@ public class SettingsController {
             if (isChecked) {
                 String pluginId;
                 boolean system = false;
-                if (checkedId == R.id.lightThemeButton) {
-                    pluginId = BuiltInThemes.MT_LIGHT_ID;
-                } else if (checkedId == R.id.darkThemeButton) {
-                    pluginId = BuiltInThemes.MT_SLATE_ID;
+                if (checkedId == R.id.systemThemeButton) {
+                    pluginId = BuiltInThemes.MT_SLATE_ID; // Grey
                 } else if (checkedId == R.id.blackThemeButton) {
-                    pluginId = BuiltInThemes.BLACK_ID;
+                    pluginId = BuiltInThemes.BLACK_ID; // Black
                 } else {
-                    system = true;
-                    pluginId = BuiltInThemes.SYSTEM_DEFAULT_ID;
+                    pluginId = BuiltInThemes.DARK_ID; // Dark
                 }
                 if (ThemePacks.active(activity) != null) {
                     ThemePacks.deactivate(activity);

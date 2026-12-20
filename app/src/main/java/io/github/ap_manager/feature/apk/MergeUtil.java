@@ -258,14 +258,28 @@ public class MergeUtil {
         for (String p : base.split("[._\\-]+")) {
             if (!p.isEmpty()) tokens.add(p);
         }
-        // Also normalize compound ABI tokens such as arm64_v8a -> arm64-v8a
+        // Also normalize compound ABI tokens such as arm64_v8a -> arm64-v8a without compiling regex per entry
         String normalized = base.replace('_', '-');
         for (String abi : KNOWN_ABIS) {
-            if (normalized.matches(".*(^|[.\\-])" + java.util.regex.Pattern.quote(abi) + "($|[.\\-]).*")) {
+            if (containsBoundedToken(normalized, abi)) {
                 tokens.add(abi);
             }
         }
         return tokens;
+    }
+
+    private static boolean containsBoundedToken(String haystack, String token) {
+        int len = token.length();
+        int from = 0;
+        while (true) {
+            int idx = haystack.indexOf(token, from);
+            if (idx < 0) return false;
+            boolean leftOk = idx == 0 || haystack.charAt(idx - 1) == '.' || haystack.charAt(idx - 1) == '-';
+            int end = idx + len;
+            boolean rightOk = end == haystack.length() || haystack.charAt(end) == '.' || haystack.charAt(end) == '-';
+            if (leftOk && rightOk) return true;
+            from = idx + 1;
+        }
     }
 
     private static String extractAbiTag(String entryName) {
@@ -753,7 +767,7 @@ public class MergeUtil {
 
             }
         }
-        System.gc();
+        // Removed blocking System.gc() pause to keep AntiSplit merges fast and responsive.
         try(ApkModule mergedModule = bundle.mergeModules(false)) {
             sanitizeManifest(mergedModule);
             if (context != null) {

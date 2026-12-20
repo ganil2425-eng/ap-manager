@@ -24,19 +24,19 @@ public final class BuiltInThemes {
     }
 
     public static void registerAll() {
-        ThemeRegistry.register(new Simple(SYSTEM_DEFAULT_ID, "System default",
-                R.style.Theme_MyApp_System,
-                AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
-        ThemeRegistry.register(new Simple(LIGHT_ID, "Light",
-                R.style.Theme_MyApp_Light, AppCompatDelegate.MODE_NIGHT_NO));
+        // Simplified to crisp AP Manager Dark, Grey, and Black themes (all IDs kept for safe migration).
         ThemeRegistry.register(new Simple(DARK_ID, "Dark",
                 R.style.Theme_MyApp_Dark, AppCompatDelegate.MODE_NIGHT_YES));
+        ThemeRegistry.register(new Simple(MT_SLATE_ID, "Grey",
+                R.style.Theme_MyApp_MTSlate, AppCompatDelegate.MODE_NIGHT_YES));
         ThemeRegistry.register(new Simple(BLACK_ID, "Black",
                 R.style.Theme_MyApp_Black, AppCompatDelegate.MODE_NIGHT_YES));
-        ThemeRegistry.register(new Simple(MT_SLATE_ID, "AP Pro Dark (Obsidian Cyan)",
-                R.style.Theme_MyApp_MTSlate, AppCompatDelegate.MODE_NIGHT_YES));
-        ThemeRegistry.register(new Simple(MT_LIGHT_ID, "AP Pro Light (Daylight Blue)",
-                R.style.Theme_MyApp_MTLight, AppCompatDelegate.MODE_NIGHT_NO));
+        ThemeRegistry.register(new Simple(SYSTEM_DEFAULT_ID, "Dark",
+                R.style.Theme_MyApp_Dark, AppCompatDelegate.MODE_NIGHT_YES));
+        ThemeRegistry.register(new Simple(LIGHT_ID, "Dark",
+                R.style.Theme_MyApp_Dark, AppCompatDelegate.MODE_NIGHT_YES));
+        ThemeRegistry.register(new Simple(MT_LIGHT_ID, "Dark",
+                R.style.Theme_MyApp_Dark, AppCompatDelegate.MODE_NIGHT_YES));
     }
 
     private static final class Simple implements ThemePlugin {

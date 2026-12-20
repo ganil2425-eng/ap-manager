@@ -171,20 +171,10 @@ public final class LauncherIcons {
         }
     }
 
-    /** Display order for the settings dialog; ICONS[0] is the fallback. */
+    /** Display order for the settings dialog; AP Manager uses only the clean Mono logo. */
     private static final Choice[] ICONS = {
             new Choice(ID_DEFAULT, "LauncherDefault",
-                    R.string.app_icon_default, R.mipmap.ic_launcher),
-            new Choice(ID_CRIMSON, "LauncherCrimson",
-                    R.string.app_icon_crimson, R.mipmap.ic_launcher_crimson),
-            new Choice(ID_EMERALD, "LauncherEmerald",
-                    R.string.app_icon_emerald, R.mipmap.ic_launcher_emerald),
-            new Choice(ID_AMBER, "LauncherAmber",
-                    R.string.app_icon_amber, R.mipmap.ic_launcher_amber),
-            new Choice(ID_VIOLET, "LauncherViolet",
-                    R.string.app_icon_violet, R.mipmap.ic_launcher_violet),
-            new Choice(ID_MONO, "LauncherMono",
-                    R.string.app_icon_mono, R.mipmap.ic_launcher_mono),
+                    R.string.app_icon_mono, R.mipmap.ic_launcher),
     };
 
     /** One planned alias transition: enable ({@code true}) or disable. */
